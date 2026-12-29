@@ -1,0 +1,14 @@
+'use strict';
+const {appSource}=require('./ui-source.js');
+const assert=require('node:assert/strict');
+const {toShellMouse}=require('../electron/chrome-input.js');
+assert.deepEqual(toShellMouse({type:'mouseDown',x:300,y:200,button:'left',clickCount:1},{x:0,y:132}),{type:'mouseDown',x:300,y:332,button:'left',clickCount:1});
+assert.deepEqual(toShellMouse({type:'mouseMove',x:20,y:-30,modifiers:['leftButtonDown',false]},{x:48,y:100}),{type:'mouseMove',x:68,y:70,modifiers:['leftButtonDown']});
+for(const input of [null,{type:'keyDown',x:1,y:1},{type:'mouseDown',x:NaN,y:1},{type:'mouseMove',x:1e7,y:1}])assert.equal(toShellMouse(input,{x:0,y:0}),null);
+const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..');
+const main=fs.readFileSync(path.join(root,'electron/main.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'electron/view-layout.js'),'utf8'),ui=appSource();
+assert(main.includes("wc.on('before-mouse-event'")&&main.includes('!route||(!captured&&!p.win.contentView.children.includes(view))')&&main.includes('function shellRaised(p){return !!p.overlayOpen&&!p.overlayPassive}'),'native input rerouting requires an open overlay and attached underlay');
+assert(!fs.readFileSync(path.join(root,'electron/preload.js'),'utf8').includes('sendInputEvent'),'websites cannot request native shell pointer input through UI API');
+assert(ui.includes("activeModal==='kinan-customize'?$('customizeModal'):$('dialogRoot')"),'Customize closes on an outside press like every sheet (UI audit B5): the press is tested against its own sheet');
+assert(!ui.includes("'</b><small dir=\"ltr\">'+esc(item.url)"),'history does not render the URL');
+console.log('PASS chrome input: native-coordinate conversion, captured drag modifiers, invalid-input rejection, overlay-only routing, no public pointer bridge, customization exception and compact history rows.');

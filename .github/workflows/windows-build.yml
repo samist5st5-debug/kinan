@@ -1,0 +1,87 @@
+name: Windows Build
+# Runs on the owner's self-hosted Windows runner (label kinan-pc, docs/project/self-hosted-runner.md): billing blocks GitHub's machines.
+# Manual only: GitHub Actions cannot run (billing). The local gate is LOCAL_GATE.cmd on the owner's Windows PC.
+on:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: [self-hosted, Windows, X64, kinan-pc]
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Syntax checks
+        run: npm run check
+      # Real Electron on a Windows desktop (window manager, fullscreen, DPI):
+      # downloads list controls, forms/autofill, panels and page geometry.
+      - name: Verify browser regression flows
+        shell: bash
+        env:
+          KINAN_QA_SCREENSHOTS: ${{ runner.temp }}/kinan-regression-shots
+        run: |
+          set +e
+          ./node_modules/.bin/electron scripts/browser-regression-runtime.js > regression.log 2>&1
+          status=$?
+          cat regression.log
+          if [ $status -ne 0 ]; then echo "::error title=Browser regression flows::$(grep -E 'FAILED|Error|assert|expected|actual|\+|-   ' regression.log | tail -n 25 | cut -c1-300 | tr '\n' '|' )"; fi
+          exit $status
+      - name: Verify one-click downloads, history and video skipping before packaging
+        run: |
+          node scripts/verify-reliability.js
+      - name: Read the current package version
+        id: app_version
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Verify native setup pages before packaging
+        shell: bash
+        run: |
+          set +e
+          { node scripts/build-installer-ui.js && node scripts/installer-page-runtime-qa.js --lifecycle-fixture; } > setup-pages.log 2>&1
+          status=$?
+          cat setup-pages.log
+          if [ $status -ne 0 ]; then echo "::error title=Native setup pages::$(grep -v '^\s*$' setup-pages.log | tail -n 30 | cut -c1-300 | tr '\n' '|' )"; fi
+          exit $status
+      - name: Build Windows installer and portable app
+        shell: bash
+        run: |
+          set +e
+          npm run dist > dist.log 2>&1
+          status=$?
+          cat dist.log
+          if [ $status -ne 0 ]; then echo "::error title=Windows packaging::$(grep -v '^\s*$' dist.log | tail -n 30 | cut -c1-300 | tr '\n' '|' )"; fi
+          exit $status
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # The agent lifecycle check below runs the unpacked program; keep it in CI only.
+          KINAN_KEEP_UNPACKED: '1'
+      - name: Verify the in-browser VPN engine end to end (real WireGuard on loopback)
+        run: node scripts/browser-tunnel-e2e.js build/vpn/wireproxy.exe
+      - name: Exercise the actual custom installer pages and options
+        run: node scripts/installer-runtime-qa.js
+      - name: Validate Windows EXEs with Defender and SHA-256
+        run: node scripts/verify-windows-build.js
+      - name: Keep the failure screenshots and logs
+        if: failure()
+        continue-on-error: true   # the account's artifact storage can be full; never hide the real failure
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: build-failure-${{ github.run_attempt }}
+          path: |
+            regression.log
+            setup-pages.log
+            dist.log
+            ${{ runner.temp }}/kinan-regression-shots
+          retention-days: 5
+          if-no-files-found: ignore

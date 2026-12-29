@@ -1,0 +1,8 @@
+﻿.agents/
+node_modules/
+dist/
+build/
+vendor/
+docs/
+web-preview/dist/
+.claude/

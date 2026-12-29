@@ -1,0 +1,36 @@
+/* Floating tabs (2026-12-16): the theme tokens the main window's tab strip rules read (floating-tabs.css, generated), given
+   the grey glass values of floating-surface.css instead of the main theme's. Every size, radius and timing is the main
+   theme's own (ui/phase4-themes default values); only the colours change: graphite ink over the grey sheet, the current tab
+   the glass's white pill with dark ink, as in the bar's pressed buttons. The main window is not affected (this file is
+   only loaded by floating-bar.html and floating-tabcard.html). */
+:root{
+ /* sizes: the main theme's (motion: the motion tokens floating-tabs.css copies from ui/kinan-motion.css) */
+ /* corners: the main theme's tokens on the corner setting's scale (--r-k, floating-surface.css), as ui/design-v2.css */
+ --tab-r:var(--r-md);--flow-r:10px;--tab-tile:40px;--tab-h:40px;--tab-width:40px;
+ --icon-s:14px;--icon-m:20px;--ki-stroke:1.25;--layer-menu:110;
+ --grad-angle:225deg;--grad-a:#6f81ba;--grad-b:#ffd3a5;--group-l:.8;
+ /* ink */
+ --text:var(--g-ink);--muted:var(--g-sec);--icon-ink:var(--g-ink);
+ --accent:#374454;--accent-text:var(--g-ink);--accent-dark:var(--g-ink);--on-accent:#fff;--danger-fill:#c33c52;--on-danger:#fff;
+ /* fills and lines: white over the grey sheet */
+ --border:rgb(255 255 255 / .14);--border-strong:rgb(255 255 255 / .22);--sheet-line:rgb(23 27 34 / .12);
+ --tint:rgb(255 255 255 / .08);--hover-bg:rgb(255 255 255 / .10);--state-hover:rgb(255 255 255 / .10);--state-press:rgb(255 255 255 / .16);
+ --accent-soft:rgb(255 255 255 / .16);--bg-accent:rgb(255 255 255 / .16);--flow-fill:rgb(255 255 255 / .16);
+ --surface:rgb(224 226 230);--surface-2:rgb(255 255 255 / .10);--pop-surface:rgb(224 226 230);--chrome-2:rgb(255 255 255 / .10);
+ --bar-1:rgb(255 255 255 / .06);--bar-2:rgb(255 255 255 / .12);--bar-edge:rgb(255 255 255 / .20);
+ --shadow:0 16px 50px rgba(0,0,0,.38);
+ /* tiles: the glass capsule at rest, the white pill for the current tab */
+ --tile-bg:rgb(255 255 255 / .10);--tile-awake:rgb(255 255 255 / .07);--tile-asleep:rgb(255 255 255 / .035);--tile-loaded:rgb(255 255 255 / .09);
+ --tile-edge:rgb(255 255 255 / .15);--tile-current:rgb(255 255 255 / .22);
+ --tile-on:#fff;--tile-on-ink:#16181c;--tile-on-ring:0 0 0 1px rgb(255 255 255/.10),0 1px 3px rgb(0 0 0/.12)
+}
+/* The tab row sits in the sheet's first row: the main strip's own rules lay out the tiles and buttons; only the container
+   (the main window's header, which also holds the window buttons there) is the floating window's. */
+#browserChrome{display:flex;align-items:stretch;min-width:0;height:46px;padding:0 8px;-webkit-app-region:drag;color:var(--text)}
+#browserChrome .tabstrip{flex:1;min-width:0;height:46px;box-shadow:none}
+#browserChrome .tabs,#browserChrome .tab-action{-webkit-app-region:no-drag}
+#browserChrome .window-drag-spacer{flex:1 1 auto;min-width:24px;align-self:stretch}
+#browserChrome .tab-action[hidden]{display:none}
+@media(forced-colors:active){#browserChrome .tab.current{forced-color-adjust:none;background:Highlight;color:HighlightText}}
+
+#tabs .tab.multi-selected{outline:2px solid var(--accent);outline-offset:-2px}

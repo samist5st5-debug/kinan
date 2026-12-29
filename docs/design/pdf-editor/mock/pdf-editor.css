@@ -1,0 +1,213 @@
+/* PDF editor mock styles (design only, NOT loaded by the app). Every UI colour is a theme token from
+   ui/theme-system.css / design-v2.css / zen-sheet.css, so light, dark, private and high contrast follow on their own.
+   Logical properties only (inline-start/end), so Arabic and English mirror without extra rules.
+   The one exception is the paper (.doc): it stands for the PDF's own pixels drawn by pdf.js, which keep the file's
+   colours in every theme, exactly like Chromium's viewer. */
+
+.kpdf-view{position:fixed;inset:var(--kpdf-top,130px) 0 0 0;z-index:5;display:grid;grid-template-rows:auto 1fr auto;
+  background:var(--page);color:var(--text);font:inherit;font-size:14px}
+.kpdf-view[hidden]{display:none}
+
+/* ---------- Tool bar inside the page: the same icon buttons (.k-ib) as the screenshot editor. */
+.kpdf-toolbar{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;background:var(--surface);
+  border-block-end:1px solid var(--border)}
+.kpdf-tools{display:flex;align-items:center;gap:2px}
+.kpdf-tools-end{margin-inline-start:auto}
+.kpdf-sep{width:1px;height:20px;margin-inline:6px;background:var(--border);flex:none}
+/* The selected tool reads as selected (state-selected + accent line), like the capture editor's tools. */
+.kpdf-toolbar .k-ib[aria-pressed="false"]{border-color:transparent;background:transparent}
+/* Zoom: the zoom bubble's look (experience-v2.css .zoom-bubble) set inline in the bar. */
+.kpdf-zoom{display:flex;align-items:center;gap:2px;margin-inline-start:16px;padding:2px;border:1px solid var(--border);
+  border-radius:calc(11px*var(--r-k,1));background:var(--surface)}
+.kpdf-zoom button{display:grid;place-items:center;min-width:30px;height:30px;padding:0;border:0;border-radius:calc(9px*var(--r-k,1));background:transparent;color:var(--text)}
+.kpdf-zoom output{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.kpdf-zoom .ki{color:var(--ki-ink)}
+.kpdf-save{display:inline-flex;margin-inline-start:8px;border-radius:var(--btn-r);overflow:hidden;background:var(--accent);color:var(--on-accent)}
+.kpdf-save button{display:inline-flex;align-items:center;gap:6px;height:var(--btn-h);border:0;background:transparent;color:inherit;font:inherit;font-weight:600}
+.kpdf-save-main{padding-inline:12px 14px}
+.kpdf-save-more{padding-inline:8px;border-inline-start:1px solid color-mix(in oklch,var(--on-accent) 35%,transparent)!important}
+.kpdf-save .ki{color:var(--on-accent);--ki-accent:var(--on-accent)}
+
+/* ---------- Body: side panel at the start side (right in Arabic), the paper area beside it. */
+.kpdf-body{display:grid;grid-template-columns:280px 1fr;min-height:0}
+.kpdf-panel{display:flex;flex-direction:column;min-height:0;padding:12px;gap:12px;background:var(--surface);border-inline-end:1px solid var(--border);position:relative}
+.kpdf-seg{display:grid!important;grid-template-columns:repeat(3,1fr);width:100%;box-sizing:border-box}
+.kpdf-seg button,.kpdf-seg-sm button{min-width:0;height:32px;padding:0 6px;border:0;border-radius:calc(9px*var(--r-k,1));background:transparent;color:var(--text);font:inherit;font-weight:600}
+.kpdf-seg-sm{display:grid!important;grid-template-columns:1fr 1fr;width:100%;box-sizing:border-box}
+.kpdf-panel-body{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1}
+.kpdf-panel-head{display:flex;align-items:center;gap:10px;min-height:34px}
+.kpdf-panel-head-col{flex-direction:column;align-items:stretch}
+.kpdf-muted{color:var(--muted);font-size:13px}
+.kpdf-progress{flex:1;height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.kpdf-progress span{display:block;height:100%;width:calc(var(--p)*100%);background:var(--accent);border-radius:inherit}
+.kpdf-flist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.kpdf-frow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-sm)}
+.kpdf-frow.is-current{background:var(--state-selected);color:var(--state-selected-ink)}
+.kpdf-frow-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:var(--r-xs);background:var(--surface-2);flex:none}
+.kpdf-frow-icon .ki{color:var(--ki-ink)}
+.kpdf-frow.is-current .kpdf-frow-icon .ki{color:var(--ki-hover)}
+.kpdf-frow-text{display:flex;flex-direction:column;min-width:0;flex:1}
+.kpdf-frow-name{font-weight:600}
+.kpdf-frow-val{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpdf-frow.is-current .kpdf-frow-val{color:inherit}
+.kpdf-frow .kx-card-chip{font-size:12px}
+.kpdf-panel-foot{margin-top:auto}
+.kpdf-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--btn-h);padding:0 12px;border:1px solid var(--border);
+  border-radius:var(--btn-r);background:var(--surface);color:var(--text);font:inherit;font-weight:600;white-space:nowrap}
+.kpdf-btn .ki{color:var(--ki-ink)}
+.kpdf-panel-foot .kpdf-btn{width:100%}
+.kpdf-row-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kpdf-row-btns .kpdf-btn{padding:0 8px;font-size:13px}
+.kpdf-text{overflow:auto;padding:4px 6px;line-height:1.75;font-size:13.5px;user-select:text}
+.kpdf-text p{margin:0 0 10px}
+.kpdf-pmark{font-weight:600}
+.kpdf-sel{background:var(--accent-soft);color:inherit;border-radius:3px;outline:1px solid color-mix(in oklch,var(--accent) 40%,transparent)}
+.kpdf-note{margin:0;display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:var(--r-sm);background:var(--surface-2);color:var(--muted);font-size:12.5px;line-height:1.6}
+.kpdf-note .ki{flex:none;margin-top:3px;color:var(--ki-ink)}
+
+/* Pages */
+.kpdf-pages-actions{flex-wrap:wrap;gap:6px;position:relative}
+.kpdf-sel-count{flex-basis:100%;font-weight:600;font-size:13px}
+.kpdf-pages-tools{display:flex;gap:2px;position:relative}
+.kpdf-del{display:inline-flex;align-items:center;gap:4px;height:var(--btn-h);padding:0 10px;margin-inline-start:4px;border:1px solid var(--border);border-radius:var(--btn-r);background:transparent;color:var(--text);font:inherit;font-weight:600}
+.kpdf-del .ki{color:var(--ki-ink)}
+.kpdf-del.is-hot{border-color:color-mix(in oklch,var(--danger) 45%,transparent);background:color-mix(in oklch,var(--danger) 10%,transparent);color:color-mix(in oklch,var(--danger) 78%,var(--text))}
+.kpdf-del.is-hot .ki{color:var(--danger);--ki-accent:var(--danger)}
+.kpdf-thumbs{list-style:none;margin:0;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;overflow:auto}
+.kpdf-thumb{display:flex;flex-direction:column;align-items:center;gap:6px}
+.kpdf-thumb-paper{position:relative;display:flex;flex-direction:column;gap:5px;width:104px;aspect-ratio:1/1.414;box-sizing:border-box;padding:12px 10px;
+  border-radius:4px;background:var(--sheet-field-on);box-shadow:var(--elev-1)}
+.kpdf-thumb.is-current .kpdf-thumb-paper{outline:2px solid var(--border-strong);outline-offset:3px}
+.kpdf-thumb.is-selected .kpdf-thumb-paper{outline:2px solid var(--accent);outline-offset:3px}
+.kpdf-thumb.is-ghost .kpdf-thumb-paper{opacity:.35;outline:2px dashed var(--border-strong);outline-offset:3px;box-shadow:none}
+.th-head{height:8px;width:70%;border-radius:2px;background:color-mix(in oklch,var(--text) 30%,transparent)}
+.th-l{height:3px;border-radius:2px;background:color-mix(in oklch,var(--text) 16%,transparent)}
+.th-l:nth-child(3n){width:75%}
+.th-box{height:18px;border:1px solid color-mix(in oklch,var(--text) 20%,transparent);border-radius:2px}
+.th-scan{flex:1;border-radius:2px;background:repeating-linear-gradient(0deg,color-mix(in oklch,var(--text) 14%,transparent) 0 3px,transparent 3px 7px)}
+.kpdf-thumb-check{position:absolute;inset-block-start:-8px;inset-inline-end:-8px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+  background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 2px var(--surface)}
+.kpdf-thumb-check .ki{color:var(--on-accent);--ki-stroke:2.2}
+.kpdf-thumb-n{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kpdf-thumb.is-selected .kpdf-thumb-n{color:var(--accent-text);font-weight:700}
+/* The drop place while dragging: an accent bar between the pages. */
+.kpdf-drop{grid-column:1/-1;height:4px;margin-block:-4px 0;border-radius:99px;background:var(--accent);box-shadow:0 0 0 3px color-mix(in oklch,var(--accent) 22%,transparent)}
+.kpdf-dragging{position:absolute;inset-block-start:522px;inset-inline-start:78px;z-index:4;pointer-events:none;transform:rotate(-3deg)}
+.kpdf-thumb.is-lifted .kpdf-thumb-paper{box-shadow:var(--elev-3);outline:2px solid var(--accent);outline-offset:3px}
+.kpdf-thumb.is-lifted .kpdf-thumb-n{visibility:hidden}
+.kpdf-hint{margin:auto 0 0;text-align:center}
+
+/* ---------- Paper area */
+.kpdf-main{overflow:hidden;position:relative}
+.kpdf-paper-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px 0}
+.kpdf-paper{position:relative;width:680px;min-height:960px;box-shadow:var(--elev-2);border-radius:2px;background:var(--sheet-field-on)}
+
+/* The file's own look (pdf.js draws it). Fixed document colours: the page does not follow the theme. */
+.kpdf-paper{--doc-ink:#1d2330;--doc-muted:#4d5566;--doc-line:#9aa3b2;--doc-brand:#0f5c4c;--doc-paper:#ffffff;
+  /* Text colours written INTO the file: fixed print-safe inks (≥4.5:1 on white) plus the theme accent pulled down
+     to a print-safe lightness, so a dark theme never writes pale text on white paper. */
+  --doc-accent:oklch(from var(--accent-base) min(l,.48) c h);--doc-red:#b42318;--doc-green:#11704a}
+.doc{position:absolute;inset:0;padding:40px 48px;background:var(--doc-paper);color:var(--doc-ink);font-family:"IBM Plex Sans Arabic",sans-serif;font-size:13px;line-height:1.5}
+.doc-head{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:2px solid var(--doc-brand)}
+.doc-logo{width:44px;height:44px;border-radius:10px;background:var(--doc-brand);display:grid;place-items:center}
+.doc-logo span{width:20px;height:20px;border:3px solid var(--doc-paper);border-radius:50% 50% 4px 50%}
+.doc-bank{font-weight:700;color:var(--doc-brand);font-size:14px}
+.doc-title{font-weight:700;font-size:20px}
+.doc-no{margin-inline-start:auto;font-size:11px;color:var(--doc-muted);text-align:end}
+.doc-h{margin:18px 0 8px;font-size:14px;color:var(--doc-brand)}
+.doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.doc-field{display:flex;flex-direction:column;gap:3px}
+.doc-field.w2{grid-column:1/-1}
+.doc-label{font-size:11.5px;color:var(--doc-muted)}
+.doc-box{display:block;height:28px;border:1px solid var(--doc-line);border-radius:3px;position:relative}
+.doc-row{display:flex;gap:28px;align-items:center}
+.doc-check{display:inline-flex;align-items:center;gap:8px}
+.doc-square{position:relative;display:inline-block;width:16px;height:16px;border:1.5px solid var(--doc-ink);border-radius:2px}
+.doc-line{display:flex;align-items:flex-end;gap:8px;height:30px;position:relative}
+.doc-rule{flex:1;border-bottom:1px dotted var(--doc-ink);height:18px;position:relative}
+.doc-p{margin:0 0 10px;text-align:justify}
+.doc-confirm{margin-top:4px}
+.doc-sign{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;margin-top:22px}
+.doc-sign>div{display:flex;align-items:flex-end;gap:8px}
+.doc-rule-sign{height:40px}
+
+/* ---------- Editor layer over the page (theme tokens again: it is KINAN's UI, not the file). */
+/* A fillable form field (AcroForm): a soft accent wash so the person sees where they can type. */
+.kpdf-field{position:absolute;inset:1px;border-radius:2px;background:color-mix(in oklch,var(--accent) 12%,transparent);display:flex;align-items:center;padding-inline:8px}
+.kpdf-field.is-filled{background:color-mix(in oklch,var(--accent) 6%,transparent)}
+.kpdf-value{font-size:13.5px;color:var(--doc-ink)}
+.kpdf-field.is-focus{outline:2px solid var(--accent);outline-offset:1px;background:var(--doc-paper);box-shadow:0 0 0 5px color-mix(in oklch,var(--accent) 18%,transparent)}
+.kpdf-caret{width:1.5px;height:16px;margin-inline-start:1px;background:var(--doc-ink)}
+.kpdf-field-check{inset:-1px;padding:0;justify-content:center}
+.kpdf-field-check .ki{color:var(--doc-ink);--ki-stroke:2.4;--ki-tone:0}
+/* Typed text placed anywhere (a FreeText that becomes real page text on save). */
+.kpdf-annot{position:absolute;inset-inline-start:76px;inset-block-end:9px;padding:1px 6px;font-size:14px;color:var(--doc-ink)}
+.kpdf-annot.is-selected{outline:1.5px dashed var(--accent);outline-offset:2px;border-radius:2px}
+.kpdf-annot .h{position:absolute;width:8px;height:8px;border-radius:2px;background:var(--surface);border:1.5px solid var(--accent)}
+.kpdf-annot .h1{inset-block-start:-7px;inset-inline-start:-7px}.kpdf-annot .h2{inset-block-start:-7px;inset-inline-end:-7px}
+.kpdf-annot .h3{inset-block-end:-7px;inset-inline-start:-7px}.kpdf-annot .h4{inset-block-end:-7px;inset-inline-end:-7px}
+.kpdf-hl{background:color-mix(in oklch,var(--warning) 34%,transparent);color:inherit;border-radius:2px}
+.kpdf-mark{position:absolute;inset:-6px -4px -4px -6px;display:grid;place-items:center}
+.kpdf-mark .ki{color:var(--doc-ink);--ki-stroke:2.6;--ki-tone:0}
+.kpdf-ink{position:absolute;inset-inline-start:10px;inset-block-end:-4px;width:170px;height:46px;fill:none;stroke:var(--doc-ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Floating format bar for the selected text: the zoom-bubble surface (radius, border, elevation). */
+.kpdf-fmt{position:absolute;z-index:2;inset-block-start:440px;inset-inline-start:150px;display:flex;align-items:center;gap:2px;padding:5px 6px;
+  border-radius:calc(14px*var(--r-k,1));background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:var(--elev-3)}
+.kpdf-fmt .kpdf-sep{margin-inline:4px}
+.kpdf-fmt .k-ib{--btn-h:30px}
+.kpdf-size{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 8px;border:1px solid var(--field-border);border-radius:var(--r-xs);background:var(--surface);color:var(--text);font:inherit;font-variant-numeric:tabular-nums}
+.kpdf-size .ki{color:var(--ki-ink)}
+.kpdf-swatch{width:22px;height:22px;margin:0 2px;border-radius:50%;border:2px solid var(--surface);background:var(--sw);box-shadow:0 0 0 1px var(--border)}
+.kpdf-swatch.is-on{box-shadow:0 0 0 2px var(--accent)}
+
+/* ---------- Status bar */
+.kpdf-status{display:flex;align-items:center;gap:16px;min-height:32px;padding:0 14px;background:var(--surface);border-block-start:1px solid var(--border);font-size:13px;color:var(--muted)}
+.kpdf-status-end{display:flex;align-items:center;gap:18px;margin-inline-start:auto}
+.kpdf-unsaved{display:inline-flex;align-items:center;gap:7px;color:var(--warning);font-weight:600}
+.kpdf-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.kpdf-private{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.kpdf-private .ki{color:var(--ki-ink)}
+
+/* ---------- Empty tab */
+.kpdf-view.is-start{grid-template-rows:1fr}
+.kpdf-start{display:grid;place-items:center;overflow:auto;padding:24px}
+.kpdf-start-card{width:560px;box-sizing:border-box;padding:24px;border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--elev-2);border:1px solid var(--border)}
+.kpdf-drop-zone{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 20px 18px;border:2px dashed var(--field-border);border-radius:var(--r-lg);text-align:center;
+  background:color-mix(in oklch,var(--accent) 5%,transparent)}
+.kpdf-start-icon{display:grid;place-items:center;width:64px;height:64px;border-radius:var(--r-lg);background:var(--accent-soft)}
+.kpdf-start-icon .ki{color:var(--ki-hover);--ki-tone:.3}
+.kpdf-start h1{margin:6px 0 0;font-size:20px}
+.kpdf-start p{margin:0}
+.kpdf-primary{display:inline-flex;align-items:center;gap:8px;height:38px;margin-top:8px;padding:0 18px;border:0;border-radius:var(--btn-r);background:var(--accent);color:var(--on-accent);font:inherit;font-weight:600}
+.kpdf-primary .ki{color:var(--on-accent);--ki-accent:var(--on-accent)}
+.kpdf-drop-hint{display:inline-flex;align-items:center;gap:6px}
+.kpdf-drop-hint .ki{color:var(--ki-ink)}
+.kpdf-start h2{display:flex;align-items:center;gap:8px;margin:20px 0 8px;font-size:14px}
+.kpdf-start h2 .ki{color:var(--ki-ink)}
+.kpdf-recent{list-style:none;margin:0;padding:0;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden}
+.kpdf-recent-row{display:flex;align-items:center;gap:12px;padding:9px 12px}
+.kpdf-recent-row+.kpdf-recent-row{border-top:1px solid var(--border)}
+.kpdf-recent-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:var(--r-sm);background:var(--surface-2)}
+.kpdf-recent-icon .ki{color:var(--ki-ink)}
+.kpdf-recent-text{display:flex;flex-direction:column;flex:1;min-width:0}
+.kpdf-recent-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpdf-recent .kpdf-btn{height:30px;padding:0 10px}
+.kpdf-link{display:flex;gap:8px}
+.kpdf-link input{flex:1;height:36px;padding:0 12px;border:1px solid var(--field-border);border-radius:var(--btn-r);background:var(--input);color:var(--text);font:inherit}
+.kpdf-link input::placeholder{color:var(--muted)}
+:dir(rtl) .kpdf-link input::placeholder{direction:rtl;text-align:right}
+.kpdf-start-private{justify-content:center;margin-top:16px!important;font-size:13px}
+
+/* ---------- Settings card, customize tile, shortcut row */
+.kpdf-settings-card kbd,.kpdf-short-status kbd{font-family:Consolas,monospace;font-size:12.5px;padding:2px 6px;border:1px solid var(--border);border-radius:var(--r-xs);background:var(--surface-2)}
+.kpdf-shortcut-link{gap:10px}
+.kpdf-shortcut-link kbd{margin-inline-start:auto}
+.kpdf-settings-note{display:flex;align-items:center;gap:8px;margin:0;padding:10px 16px;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
+.kpdf-settings-note .ki{color:var(--ki-ink)}
+.kpdf-tile-new{outline:2px solid var(--accent);outline-offset:2px}
+.kpdf-tile-tip{position:fixed;z-index:9999;transform:translateX(-50%);padding:6px 10px;border-radius:var(--r-sm);background:var(--text);color:var(--surface);font-size:12.5px;white-space:nowrap;box-shadow:var(--elev-2)}
+.kpdf-short.is-new{background:var(--state-selected)}
+.kpdf-recording{outline:2px solid var(--danger)!important;outline-offset:1px;color:var(--danger)!important}
+.kpdf-short-status{display:flex;align-items:center;gap:8px;margin:0;padding:8px 0;color:var(--danger);font-size:13px}
+.kpdf-short-status .ki{color:var(--danger);--ki-accent:var(--danger)}

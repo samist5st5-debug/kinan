@@ -1,0 +1,24 @@
+/* A ready colour with a sky of its own (Dusk Sky, 2026-12-21; owner: solid surfaces, no glass): theme-preferences.js apply()
+   writes --backdrop (the sky: CSS gradient layers with a warm glow high up and low down, a night version in dark) and marks the body data-look-backdrop.
+   Colours only: no shape, size, control, translucency or blur changes.
+   - The sky with its peach glow shows only where a background shows: Home (the new tab), behind the setup window and
+     wherever the window has nothing on it. It is fixed to the window, so the bars cover its top.
+   - The bars, the vertical rail and the side panel are the same soft gradient as for every set (zen-sheet.css --wash from
+     --bar-stops), so tint «none» keeps the set's soft gradient and each level adds colour as for every other set. Home's fade under
+     the bars starts from the bars' lower colour (--bar-low).
+   - Menus, popovers, panels, Settings and the setup window keep the theme's own surfaces (theme-system.css), tinted by the
+     seed like every set; Settings and Bookmarks are the tinted page, not the bar colour.
+   - Home's sky starts in the bar colour and reaches the sky 80px down, with no hairline at the card's top, so the bar's lower
+     edge never shows a seam. The Home cards are not touched.
+   Not in high contrast or a private window, which keep their own plain fabric. Loaded before the design files, so every rule
+   here wins on specificity, not on order. */
+body[data-look-backdrop="true"]:not(.kx-high-contrast):not(.private-mode){
+  --dusk-bar:var(--bar-low,var(--tint-bar));
+  --sheet-fill:linear-gradient(transparent,transparent);--home-sky:var(--backdrop);--wash-sky:var(--wash)}
+/* Settings and Bookmarks: the tinted page colour, as before; the PDF editor continues the bars (--wash-sky). */
+body[data-look-backdrop="true"]:not(.kx-high-contrast):not(.private-mode) :is(#settingsView,#bookmarkExplorerView){
+  background:var(--page)!important}
+body[data-look-backdrop="true"]:not(.kx-high-contrast):not(.private-mode)[data-wall-mode="gradient"] .homeview .background::before{
+  background:var(--backdrop)!important;background-attachment:fixed!important;inset:0!important;filter:none!important;opacity:1!important}
+body[data-look-backdrop="true"]:not(.kx-high-contrast):not(.private-mode)[data-wall-mode="gradient"] .homeview .background:not(#_)::after{
+  background:linear-gradient(var(--dusk-bar),color-mix(in oklab,var(--dusk-bar) 45%,transparent) 28px,transparent 80px);box-shadow:none}

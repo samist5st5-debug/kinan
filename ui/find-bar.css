@@ -1,0 +1,29 @@
+/* «بحث في الصفحة»: a small floating bar over the page (Brave's find window), never a modal.
+   It sits at the page's top-right corner: the vertical rail's width is already in --page-inset-right. */
+.find-bar{position:fixed;z-index:var(--layer-popover,100);
+  inset-block-start:calc(var(--shell-height,88px) + 10px);
+  right:calc(var(--page-inset-right,0px) + 16px);
+  display:flex;align-items:center;gap:2px;height:44px;padding:0 5px 0 8px;box-sizing:border-box;
+  border:1px solid var(--border-strong,var(--border));border-radius:calc(14px*var(--r-k,1));
+  background:var(--surface);color:var(--text);box-shadow:0 16px 36px -20px rgba(0,0,0,.5),0 2px 8px -4px rgba(0,0,0,.18);
+  animation:find-bar-in var(--t-fast) var(--ease-settle)}
+.find-bar[hidden]{display:none}
+.find-bar:focus-within{border-color:var(--accent)}
+@keyframes find-bar-in{from{opacity:0;translate:0 -6px}to{opacity:1;translate:0 0}}
+.find-bar .find-leading{display:grid;place-items:center;width:22px;height:22px;color:color-mix(in oklch,var(--text) 55%,transparent)}
+.find-bar .find-leading svg{width:16px;height:16px}
+.find-bar input{width:186px;min-width:0;height:30px;padding:0 6px;border:0;background:transparent;color:var(--text);
+  font:inherit;font-size:13.5px;outline:none}
+.find-bar input::placeholder{color:color-mix(in oklch,var(--text) 45%,transparent)}
+.find-bar .find-count{min-width:46px;padding:0 4px;text-align:center;font-variant-numeric:tabular-nums;font-size:12.5px;
+  color:color-mix(in oklch,var(--text) 62%,transparent);user-select:none}
+.find-bar.is-empty .find-count{color:var(--destructive,#d33)}
+.find-bar button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--zen-r-in);
+  background:transparent;color:color-mix(in oklch,var(--text) 72%,transparent);cursor:pointer}
+.find-bar button:hover{background:var(--hover-bg,color-mix(in oklch,var(--text) 8%,transparent));color:var(--text)}
+.find-bar button:disabled{opacity:.35;cursor:default}
+.find-bar button svg{width:15px;height:15px}
+.find-bar .find-close{margin-inline-start:2px}
+.find-bar.is-empty input{animation:find-bar-nudge var(--t-quick) var(--ease-settle)}
+@keyframes find-bar-nudge{25%{translate:-2px 0}75%{translate:2px 0}}
+body.kinan-canvas-open .find-bar{display:none}

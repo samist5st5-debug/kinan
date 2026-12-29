@@ -1,0 +1,38 @@
+/* The «مظهر الموقع» window (ui/site-dark.js): site dark mode, and the site style editor unfolding under it. The popover shell, heading and body are the chrome popover's own
+   (experience-v2.css, design-v2.css); only the rows are here. Theme colours only, no blur, nothing below 11px. */
+.site-dark-popover .site-dark-toggle{min-height:var(--btn-h);cursor:pointer}
+.site-dark-host{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;font-weight:600}
+.site-dark-icon{display:grid;place-items:center;flex:none;width:18px;height:18px}
+.site-dark-icon svg{width:var(--icon-m);height:var(--icon-m)}
+.site-dark-row{display:flex;align-items:center;gap:8px;min-height:var(--btn-h);padding-inline:8px;border-radius:var(--zen-r-in);background:var(--surface-2);font-size:12px;color:var(--text)}
+.site-dark-row input[type=range]{flex:1;min-width:0;accent-color:var(--accent);cursor:pointer}
+.site-dark-label{flex:none;min-width:54px;white-space:nowrap}
+.site-dark-value{flex:none;min-width:30px;font-size:11px;color:var(--muted);text-align:end;font-variant-numeric:tabular-nums}
+.site-dark-mode select{flex:1;min-width:0;block-size:28px;min-block-size:0;padding-block:0!important;border:0!important;background:transparent!important;color:var(--text);font:inherit;font-size:12px;text-align:end}
+.site-dark-button.is-active{color:var(--accent-text)}
+/* One window that grows in place: a fixed width, the heading stays and only the body scrolls. */
+.site-dark-popover{width:min(340px,calc(100vw - 16px));display:flex;flex-direction:column;overflow:hidden}
+.site-dark-popover[hidden]{display:none}
+.site-dark-popover .chrome-popover-heading{flex:none}
+.site-dark-popover .site-info-body{min-height:0;overflow-y:auto;overflow-x:hidden}
+.site-dark-popover .site-info-body>*{flex:none}
+.site-dark-part{display:flex;flex-direction:column;gap:8px}
+.site-dark-row.is-off{opacity:.5}
+.site-dark-row input[type=range]:disabled{cursor:default}
+.site-dark-own{display:flex;align-items:center;gap:8px}
+.site-dark-own p{flex:1;min-width:0}
+.site-look-more{display:flex;align-items:center;gap:8px;min-height:var(--btn-h);padding-inline:8px;border:0;background:var(--surface-2);border-radius:var(--zen-r-in); /* UI audit G10: filled like .site-dark-row */font:inherit;font-size:12px;color:var(--text);text-align:start;cursor:pointer}
+.site-look-more[hidden],.site-look-editor[hidden]{display:none}
+.site-look-more:hover{background:var(--hover-bg)}
+.site-look-more>span:not(.site-dark-icon){flex:1}
+.site-look-more[aria-expanded="true"]>.site-dark-icon:last-child{transform:rotate(180deg)}
+.site-look-editor .ss-options{grid-template-columns:1fr 1fr;gap:10px;margin-block:10px 8px}
+.site-look-editor .ss-inherit{margin-block:0 8px}
+.site-look-editor textarea{min-block-size:76px}
+/* The numbered steps in Settings. */
+.kx-group ol.ss-steps{margin:0;padding-block:6px 10px;padding-inline:calc(var(--card-pad,18px) + 20px) var(--card-pad,18px);line-height:1.9}
+.ss-target-text code.is-whole,.ss-field textarea::placeholder{font-family:inherit;unicode-bidi:plaintext}
+.ss-steps kbd{font-family:inherit;font-size:12px;padding:1px 6px;border:1px solid var(--border);border-radius:var(--r-xs)}
+/* Dark mode in Settings › Site styles: one card row per site, a choice and a remove button. */
+.kx-site-dark-host{min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-site-dark-tools{display:flex;align-items:center;gap:6px;flex:none}

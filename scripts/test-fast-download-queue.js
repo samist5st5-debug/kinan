@@ -1,0 +1,4 @@
+'use strict';
+const assert=require('node:assert/strict'),{createLimiter}=require('../electron/fast-download');
+(async()=>{const l=createLimiter(6,{perHost:2});await l.acquire('a');await l.acquire('a');let third=false;const wait=l.acquire('a').then(()=>third=true);await new Promise(r=>setImmediate(r));assert.equal(third,false,'host limit enforced');await l.acquire('b');l.release('a');await wait;assert.equal(third,true);l.release('a');l.release('a');l.release('b');assert.equal(l.busy,0);
+const {createQueue}=require('../electron/fast-download/queue');const q=createQueue(3);let busy=0,peak=0;const results=await Promise.all(Array.from({length:9},(_,i)=>q.run(async()=>{peak=Math.max(peak,++busy);await new Promise(r=>setTimeout(r,5));busy--;return i})));assert.equal(peak,3);assert.deepEqual(results,[0,1,2,3,4,5,6,7,8]);console.log('PASS per-host fairness and three-job queue');})().catch(e=>{console.error(e);process.exitCode=1});

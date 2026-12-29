@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict');
+const origin='https://form.example.test',sender={getURL:()=>origin};
+const listeners={},offers=[],owner={tab:{id:1},p:{activeId:1,private:false,win:{webContents:{send:(_,offer)=>offers.push(offer)}}}};
+require('./page-channels-harness.js')(listeners,{store:{},findPageOwner:()=>owner});
+const offer=phone=>listeners['kinan:page-form-candidate']({sender},{origin,category:'contact',values:{phone}});
+for(let n=0;n<8;n++)for(const prefix of ['5','05','+966 5','٠٥'])offer(prefix+'0'.repeat(n));
+assert.equal(offers.length,0,'no partial mobile numbers');
+offer('5'+'0'.repeat(8));
+assert.equal(offers.length,1);

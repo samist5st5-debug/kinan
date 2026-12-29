@@ -1,0 +1,60 @@
+/* The properties panel both editors share (review 2026-12-12, Sami: «the order of the tool properties»;
+   KinanEditorTools.propsKit in ui/editor-tools.js builds it). Sections in a fixed order with dividers between them;
+   every row a label with its current value on one line and its control under it; the destructive action last. */
+.kx-props-title{margin:0;font-size:14px;font-weight:700;color:var(--text)}
+.kx-props-sec{display:flex;flex-direction:column;gap:12px;margin:0}
+.kx-props-head{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.01em;color:var(--muted)}
+.kx-props-row{display:flex;flex-direction:column;gap:6px}
+.kx-props-row.is-stack{gap:6px}
+.kx-props-line{display:flex;align-items:baseline;gap:8px;min-height:18px}
+.kx-props-label{flex:1;min-width:0;font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-props-value{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kx-props-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kx-props-chips{display:flex;flex-wrap:wrap;gap:4px}
+.kx-props-chip{min-width:30px;height:28px;padding:0 6px;border:1px solid var(--border);border-radius:calc(7px*var(--r-k,1));background:transparent;color:var(--text);font:inherit;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer}
+.kx-props-chip:hover{background:var(--hover-bg,color-mix(in oklab,var(--text) 7%,transparent))}
+.kx-props-chip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in oklab,var(--accent) 16%,transparent);color:var(--accent-text,var(--accent));font-weight:700}
+.kx-props-seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1))}
+.kx-props-segbtn{width:34px;height:28px;border-radius:calc(7px*var(--r-k,1))}
+.kx-props-segbtn[aria-pressed="true"]{background:color-mix(in oklab,var(--accent) 18%,transparent);color:var(--accent-text,var(--accent))}
+.kx-props-slider{display:flex;align-items:center;width:100%}
+.kx-props-range{width:100%;accent-color:var(--accent);cursor:pointer}
+.kx-props-div{height:1px;margin:4px 0;background:var(--border)}
+.kx-props-danger{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:34px;margin-top:2px;border:1px solid color-mix(in oklch,var(--danger,#d93025) 40%,transparent);border-radius:calc(9px*var(--r-k,1));
+ background:transparent;color:var(--danger-text,var(--danger,#d93025));font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.kx-props-ico{display:inline-grid;place-items:center}
+.kx-props-ico svg{width:16px;height:16px}
+
+/* The floating rail and options pill both editors share (Sami 2026-12-13, PDF24's layout; KinanEditorTools.floatKit
+   moves them): small white cards with a light shadow floating in the work area, each moved by its own grip and kept
+   where it was put. The selectors carry «body … .k-ib.k-ib» so the shell's own icon button rule (zen-sheet.css) does
+   not resize the rail's buttons in the picture editor: one rail, drawn the same in both editors. */
+.kx-float{position:absolute;z-index:30;box-sizing:border-box;background:var(--surface);border:1px solid color-mix(in oklch,var(--border) 70%,transparent);
+ box-shadow:0 1px 2px color-mix(in oklab,#000 8%,transparent),0 6px 18px color-mix(in oklab,#000 12%,transparent)}
+.kx-float.is-moving{box-shadow:0 2px 4px color-mix(in oklab,#000 10%,transparent),0 12px 30px color-mix(in oklab,#000 20%,transparent)}
+.kx-grip{display:grid;place-items:center;flex:none;width:32px;height:18px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:grab;touch-action:none}
+.kx-grip:hover{background:var(--state-hover);color:var(--text)}
+.kx-grip:active,.kx-float.is-moving .kx-grip{cursor:grabbing}
+/* The rail: 44px wide, every tool a 32px square with a 20px icon, the groups split by thin lines, the current tool a
+   light tint with a 2px accent line under it; the current colour and the grip at the bottom. PDF24's weight (Sami
+   2026-12-13: «ours look thin and faint»): every icon a 2px line (2.4 in the 24-unit box at 20px) in near-black without
+   the soft tone in the light theme, the theme text in dark, midnight, private and high contrast; hover and the current
+   tool keep the accent. */
+.kx-rail{top:12px;inset-inline-start:12px;width:44px;max-height:calc(100% - 24px);display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 0;
+ border-radius:calc(12px*var(--r-k,1));overflow-y:auto;scrollbar-width:none;--ki-ink:#1c1f24}
+:where(body.dark,body.theme-midnight,body.private-mode,body.kx-high-contrast) .kx-rail{--ki-ink:var(--text)}
+.kx-rail-group{display:flex;flex-direction:column;align-items:center;gap:2px}
+.kx-rail-sep{width:22px;height:1px;margin:5px 0;background:var(--border);flex:none}
+body .kx-rail .k-ib.k-ib{position:relative;box-sizing:border-box;flex:0 0 32px;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;border-radius:8px}
+body .kx-rail .k-ib.k-ib svg{width:20px;height:20px}
+body .kx-rail .k-ib .ki{--ki-stroke:2.4;--ki-tone:0}
+body .kx-rail .k-ib:not(:hover):not([aria-pressed="true"]) .ki{color:var(--ki-ink)}
+/* the drawing tools are geometry, drawn alike in both languages: the arrows lean as the line does (not mirrored) */
+[dir="rtl"] .kx-rail .ki-flip{transform:none}
+body .kx-rail .k-ib.k-ib[aria-pressed="true"]{background:color-mix(in oklch,var(--accent) 13%,transparent);color:var(--accent-text,var(--accent))}
+body .kx-rail .k-ib[aria-pressed="true"]::after{content:"";position:absolute;inset-inline:8px;bottom:2px;height:2px;border-radius:1px;background:var(--accent)}
+.kx-rail-colour{flex:none;width:20px;height:20px;margin:4px 0 6px;padding:0;border-radius:50%;border:2px solid var(--surface);background:var(--sw);box-shadow:0 0 0 1px var(--border);cursor:pointer}
+.kx-rail-colour:disabled{opacity:.45;cursor:default}
+/* The options pill: one row 40px high, its grip at the start, 8px between groups, a thin line between groups. */
+.kx-pill{width:max-content;max-width:calc(100% - 24px);display:flex;flex-direction:row;align-items:center;height:40px;padding:0 6px 0 2px;gap:4px;border-radius:calc(20px*var(--r-k,1))}
+.kx-pill>.kx-grip{width:14px;height:28px}

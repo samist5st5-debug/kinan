@@ -1,0 +1,42 @@
+# node_modules (folder, or a symlink to a shared folder): never tracked; a committed symlink breaks npm install on Windows.
+node_modules
+node_modules/
+dist/
+build/
+.cache/
+*.log
+.env*
+!.env.example
+*.sqlite
+*.db
+*.tmp
+.DS_Store
+web-preview/dist/
+
+# Electron runtime test output (results and screenshots): written on every run, never documentation.
+docs/*.json
+docs/screenshots/
+
+KINAN-Browser-Source*.zip
+KINAN-SHA256SUMS.txt
+KINAN-SOURCE-COMMIT.txt
+
+
+# .NET / C# build output
+bin/
+obj/
+*.pdb
+
+# Update signing key: never commit (scripts/update-keygen.js keeps it outside the repository)
+kinan-update-signing-key.pem
+*.kinan-key.pem
+
+# Claude Code's per-machine settings.
+.claude/settings.local.json
+
+# Editors
+.vs/
+.vscode/
+*.suo
+*.user
+Thumbs.db

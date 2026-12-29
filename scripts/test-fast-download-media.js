@@ -1,0 +1,5 @@
+'use strict';
+const assert=require('node:assert/strict'),{isDirectMedia}=require('../electron/fast-download/media');
+for(const mime of ['video/mp4','video/webm'])assert.ok(isDirectMedia({url:'https://media.test/movie',mime,kind:'video'}));
+for(const extra of [{url:'blob:https://media.test/id'},{url:'https://media.test/master.m3u8'},{url:'https://media.test/chunk.m4s'},{url:'https://media.test/file.mp4?range=0-100'},{mime:'application/dash+xml'},{mime:'audio/mp4'},{drm:true},{encrypted:true},{kind:'hls'}])assert.equal(isDirectMedia({url:'https://media.test/movie.mp4',mime:'video/mp4',kind:'video',...extra}),false,JSON.stringify(extra));
+const {createMediaCatalog}=require('../electron/media-download');const c=createMediaCatalog();c.observe({webContentsId:1,url:'https://media.test/movie.mp4',statusCode:200,responseHeaders:{'content-type':['video/mp4'],'content-length':['8388608']}});assert.equal(c.directList(1).length,1);assert.equal(c.directList(2).length,0);c.clear(1);assert.equal(c.directList(1).length,0);console.log('PASS direct mp4/webm capture, tab scope, encrypted/manifests/segments refused');

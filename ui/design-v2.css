@@ -1,0 +1,212 @@
+
+
+/* ---------- §3 Tokens ---------- */
+body{
+  /* Shape, scaled by the corner setting (look.radius): sharp ×0.5, soft ×1, round ×1.35. */
+  --r-k:1;
+  --r-xs:calc(6px * var(--r-k));--r-sm:calc(9px * var(--r-k));--r-md:calc(12px * var(--r-k));
+  --r-lg:calc(16px * var(--r-k));--r-xl:calc(20px * var(--r-k));--flow-r:10px;
+  /* Elevation: never coloured. */
+  --elev-1:0 0 0 1px color-mix(in oklch,var(--text) 8%,transparent),0 1px 2px rgb(0 0 0 / .06);
+  --elev-2:0 1px 2px rgb(0 0 0 / .06),0 10px 28px -8px rgb(0 0 0 / .2);
+  --elev-3:0 2px 6px rgb(0 0 0 / .08),0 28px 64px -14px rgb(0 0 0 / .3);
+  /* Motion: every duration, curve and distance is a token in ui/kinan-motion.css (the motion system). */
+  /* State layers: the only hover, press and selected colours. */
+  --state-hover:color-mix(in oklch,var(--text) 7%,transparent); --caption-action-hover:color-mix(in srgb,color-mix(in srgb,var(--text) 65%,var(--accent)) 18%,transparent);
+  --state-press:color-mix(in oklch,var(--text) 11%,transparent);
+  --state-selected:var(--accent-soft);--state-selected-ink:var(--accent-text);
+  /* Popover, menu and dialog sizes (§5). */
+  --menu-min:220px;--menu-max:320px;--menu-item-h:34px;
+  --pop-s:300px;--pop-m:360px;
+  --dlg-s:420px;--dlg-m:560px;--dlg-l:760px;
+  --bar-filter:none;--mat-filter:none;
+  --mat-fill:var(--surface);--mat-card:var(--surface);--mat-lens:0 0 0 0 transparent;
+  --pop-surface:var(--surface);
+}
+body[data-look-radius="sharp"]{--r-k:.5}
+body[data-look-radius="round"]{--r-k:1.35}
+/* Every hover in the shell becomes the state layer (theme-system.css's dark rule outranks a bare body selector). */
+body:not(.kx-high-contrast){
+  --hover-bg:var(--state-hover);
+  --hover-selected-bg:color-mix(in oklch,var(--state-selected),var(--text) 8%);
+}
+body.dark,body.theme-midnight,body.private-mode{
+  --elev-1:0 0 0 1px color-mix(in oklch,var(--text) 10%,transparent),0 1px 2px rgb(0 0 0 / .3);
+  --elev-2:0 1px 2px rgb(0 0 0 / .3),0 12px 32px -8px rgb(0 0 0 / .5);
+  --elev-3:0 2px 6px rgb(0 0 0 / .3),0 30px 70px -14px rgb(0 0 0 / .6);
+}
+
+/* Medium weight (look.fontWeight): body text 500, titles keep their own 600. Interface size is the existing shell zoom.
+   Owner 2026-12-12: medium looked the same as regular with Almarai (only 400 and 700 bundled, the 400 face covers 300-599),
+   Tahoma (Regular and Bold only), the system font and most device fonts (no 500). Those ask 600, which CSS resolves to the
+   next heavier face they have. scripts/font-weight-medium-qa.js checks it. */
+body[data-font-weight="medium"]{--k-fw-medium:500;font-weight:var(--k-fw-medium)}
+body:is([data-look-font="almarai"],[data-look-font="tahoma"],[data-look-font="system"],[data-look-font="local"])[data-font-weight="medium"]{--k-fw-medium:600}
+body[data-font-weight="medium"] :where(.kx-action,.kx-toggle,.kx-select,.kx-permission,.kx-choices button){font-weight:var(--k-fw-medium)}
+
+/* ---------- §5 One shell for every popover, menu and dialog ---------- */
+:is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.kn-menu,.bm-context-menu,.home-add-menu,
+  .downloads-popover,.autofill-save-bubble,.kx-translate-hint,.zoom-bubble,.snap-layouts,.tab-preview,.km-select-menu,.kx-font-panel,.cv-menu,.capture-editor-shape-menu,.media-clip-editor){
+  background:var(--pop-surface)!important;color:var(--text)!important;
+  border:1px solid var(--border)!important;border-radius:var(--r-lg)!important;
+  box-shadow:var(--mat-lens),var(--elev-2)!important;backdrop-filter:var(--mat-filter)!important;-webkit-backdrop-filter:var(--mat-filter)!important;
+  text-shadow:none;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;overscroll-behavior:contain}
+:is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,#kxSubmenu,.kn-menu,.bm-context-menu,.home-add-menu){padding:6px!important}
+.tab-preview{border-radius:var(--r-md)!important}
+.update-bubble{border-radius:var(--r-lg);box-shadow:var(--elev-2)}
+.notice{border-radius:999px;box-shadow:var(--elev-2);backdrop-filter:none}
+.k-hint-tip{background:var(--pop-surface);border-color:var(--border);border-radius:var(--r-sm);box-shadow:var(--elev-2);backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* Sizes (exact). Menus fit their words between 220 and 320px; the main menu keeps its 300px. */
+:is(.tab-context-menu,.toolbar-more-menu,.bookmark-bar-menu,#kxSubmenu.kx-submenu,.kn-menu,.bm-context-menu,.home-add-menu){
+  width:max-content;min-width:var(--menu-min);max-width:min(var(--menu-max),calc(100vw - 16px))}
+.kinan-main-menu{width:300px}
+:is(.tab-overflow-menu,.downloads-popover,.kx-translate-hint){width:min(var(--pop-m),calc(100vw - 16px))}
+.downloads-popover:is(.site-info-popover,.note-popover){width:min(var(--pop-m),calc(100vw - 16px))}
+.downloads-popover.reader-popover,.tab-context-menu.group-popover,.update-bubble{width:min(var(--pop-s),calc(100vw - 16px))}
+/* Site bubbles (saved logins, blocked windows, translate hint) share one width. */
+.autofill-save-bubble,.kx-translate-hint{width:min(var(--pop-m),calc(100vw - 16px))}
+
+/* Menu rows: 34px, the motion system's 8px corners × the corner setting (--zen-r-in, owner 2026-12-20), 16px icon slot, gap 10px, shortcut muted at the end. The long main menu keeps 32px rows
+   so it never has to scroll on a laptop screen. */
+:is(.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,#kxSubmenu,.kn-menu,.bm-context-menu,.home-add-menu) :is(button,[role="menuitem"]):not(.gp-color),
+:is(.kinan-main-menu,.kn-menu) .kx-menu-section button{
+  min-height:var(--menu-item-h);padding-block:6px;padding-inline:10px;gap:10px;border-radius:var(--zen-r-in);
+  font-size:13px;color:var(--text);background:transparent;
+  transition:background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle)}
+.kinan-main-menu .kx-menu-section button{min-height:32px;padding-block:4px;grid-template-columns:16px 1fr auto}
+/* Bookmark folders indent by depth: the menu-row padding above must not flatten it (visual audit 2026-12-28, item 9). */
+#bookmarkBarMenu.bookmark-bar-menu button[data-bookmark-menu-url]{padding-inline-start:calc(8px + var(--bookmark-depth,0) * 16px)!important}
+.tab-overflow-menu button{min-height:40px}
+/* Download rows already show hover; their filename is a plain-text drag/open target, not a second filled button. */
+:is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,#kxSubmenu,.kn-menu,.bm-context-menu,.home-add-menu,.snap-layouts,.zoom-bubble,.downloads-popover,.kx-translate-hint)
+  :is(button,[role="menuitem"]):not(.gp-color,.recent-file-name):not(:disabled):hover{background:var(--state-hover);color:var(--text)}
+:is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,#kxSubmenu,.kn-menu,.bm-context-menu,.home-add-menu,.snap-layouts,.zoom-bubble,.downloads-popover,.kx-translate-hint)
+  :is(button,[role="menuitem"]):not(:disabled,.recent-file-name):active{background:var(--state-press)}
+:is(.kinan-main-menu,.kn-menu) .kx-menu-icon{width:16px;color:var(--muted);display:grid;place-items:center}
+:is(.kinan-main-menu,.kn-menu,.toolbar-more-menu,.tab-context-menu,#kxSubmenu) :is(.kx-menu-icon svg,svg.ki){width:16px;height:16px}
+:is(.kinan-main-menu,.tab-context-menu,#kxSubmenu,.kn-menu) kbd{font:500 11px/1 "Segoe UI",system-ui,sans-serif;color:var(--muted);background:none;border:0;padding:0;margin-inline-start:auto}
+/* Windows feedback bug 17 (owner, 0.9.166): a shortcut is written left to right (<kbd dir="ltr">), so its own
+   margin-inline-start is its LEFT margin even in an Arabic menu: there it sat right after the label, in the middle of the
+   row, instead of at the row's left end. In a right-to-left menu the free space goes on its right. */
+html[dir="rtl"] :is(.kinan-main-menu,.tab-context-menu,#kxSubmenu,.kn-menu) kbd{margin-left:0;margin-right:auto}
+/* Checked and selected: the state layer only, never a filled accent bar. */
+:is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,#kxSubmenu,.kn-menu) :is(button.selected,[aria-checked="true"],[aria-current="true"],[aria-pressed="true"]):not(.gp-color){
+  background:var(--state-selected);color:var(--state-selected-ink);font-weight:600}
+/* (under the pointer and the press the checked row keeps this look: kinan-motion.css §15) */
+/* Separators and section labels. */
+.tab-menu-divider{height:1px;margin:6px 4px;background:var(--border)}
+:is(.kinan-main-menu,.kn-menu) .kx-menu-section{padding:0;border-bottom:0;position:relative}
+:is(.kinan-main-menu,.kn-menu) .kx-menu-section+.kx-menu-section{margin-top:13px}
+:is(.kinan-main-menu,.kn-menu) .kx-menu-section+.kx-menu-section::before{content:"";position:absolute;inset-block-start:-7px;inset-inline:4px;height:1px;background:var(--border)}
+:is(.home-add-title,.tab-context-heading small){font-size:11.5px;font-weight:600;color:var(--muted)}
+.tab-context-heading{padding:8px 10px}
+/* UX audit 2026-12-11 (item 1): a window too short for the whole menu (900px and less) gets 30px rows and 9px gaps (kx-menu-tight,
+ set by fitMenu in ui/kinan-experience.js) so every item shows (before the default rules: a class more wins, and the defaults stay the last word for ui-audit-qa G2); shorter still, the menu scrolls with the thin bar below. */
+.kinan-main-menu.kx-menu-tight .kx-menu-section button{min-height:30px;padding-block:3px}
+.kinan-main-menu.kx-menu-tight .kx-zoom{height:30px}
+.kinan-main-menu.kx-menu-tight :is(.kx-menu-section,.kx-zoom)+:is(.kx-menu-section,.kx-zoom){margin-top:9px}
+.kinan-main-menu.kx-menu-tight :is(.kx-menu-section,.kx-zoom)+:is(.kx-menu-section,.kx-zoom)::before{inset-block-start:-5px}
+.kinan-main-menu::-webkit-scrollbar{width:6px}
+.kinan-main-menu .kx-zoom button{display:grid;place-items:center} /* UX audit 2026-12-11 (item 1): the inline svg sat on the text baseline, 1.1px low */
+/* The zoom row is a group of its own (UI audit G2): the same 13px gap and rule as between the other groups before and
+ after it, a 32px row like the others, its label in the label column (10px inset + 16px icon + 10px gap). */
+.kinan-main-menu .kx-zoom{position:relative;height:32px;padding-block:0;padding-inline:36px 10px}
+.kinan-main-menu :is(.kx-menu-section,.kx-zoom)+:is(.kx-menu-section,.kx-zoom){margin-top:13px}
+.kinan-main-menu :is(.kx-menu-section,.kx-zoom)+:is(.kx-menu-section,.kx-zoom)::before{content:"";position:absolute;inset-block-start:-7px;inset-inline:4px;height:1px;background:var(--border)}
+
+/* Popover headings and footers. */
+.chrome-popover-heading{padding-block:10px;padding-inline:16px 10px;border-bottom-color:var(--border)} /* one header: the dialog sheets below match it */
+.chrome-popover-heading strong{font-size:14px;font-weight:600}
+.chrome-popover-heading button{width:32px;height:32px;border-radius:var(--r-sm)}
+.recent-download-list{padding:6px}
+.recent-download-row{border-radius:var(--r-md)}
+:is(.recent-download-row,.recent-download-history):hover{background:var(--state-hover)}
+.recent-download-history{border-top-color:var(--border)}
+
+/* Suggestions under the address bar: the same surface as the menus. Home's own suggest list keeps Home's look. */
+.address-suggest:not(.home-suggest){--suggest-r:var(--r-lg);border-color:var(--border);box-shadow:var(--elev-2)}
+.address-suggest:not(.home-suggest) .address-suggest-list{background:var(--pop-surface);border-top-color:var(--border)}
+.address.suggest-open{background:var(--pop-surface)!important}
+
+/* Dialogs: header band 52px (title 15px 600, close 32px), S 420 / M 560 / L 760, capped at 92vw by 88vh. */
+:is(#dialogRoot,#confirmRoot,#customizeModal) .shade{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* A dialog starts under the chrome, never on top of the tabs and the toolbar: in a short window the centred box
+   climbed over the bars and covered their buttons. The shade reserves the shell's measured height, and the box is
+   capped to what is left, so it stays centred in the space below the bars instead of over them. */
+:is(#dialogRoot,#confirmRoot) .shade{background:var(--dim);padding-block:calc(var(--shell-height,88px) + 12px) 20px}
+@media (max-height:420px){:is(#dialogRoot,#confirmRoot) .shade{padding-block:12px 12px}}
+:is(#dialogRoot,#confirmRoot) .modal,#customizeModal .modal{
+  background:var(--pop-surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-xl);
+  box-shadow:var(--mat-lens),var(--elev-3);backdrop-filter:var(--mat-filter);-webkit-backdrop-filter:var(--mat-filter);
+  scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+:is(#dialogRoot,#confirmRoot) .modal{min-width:min(var(--dlg-s),92vw);max-width:var(--dlg-max,min(var(--dlg-m),92vw));max-height:calc(100vh - var(--shell-height,88px) - 56px);padding:52px 20px 20px}
+:is(#dialogRoot,#confirmRoot) .modal h2{font-size:15px;font-weight:600;line-height:1.4}
+/* A question (KINAN box, kinanConfirm): its card, width and padding are dialogs-v3.css; its first line keeps clear of the X (UI audit G3). */
+.kx-box>h2:first-child,.kx-box>.kx-box-title:first-child{padding-inline-end:28px}
+#dialogRoot[data-dialog-kind="command-bar"] .modal{width:min(var(--dlg-m),calc(100vw - 32px))}
+#dialogRoot:is([data-dialog-kind="sessions"],[data-dialog-kind="notes"],[data-dialog-kind="history-search"],[data-dialog-kind="bookmarks-manager"],[data-dialog-kind="sites"],[data-dialog-kind="tab-search"],[data-dialog-kind="download-manager"]) .modal{
+  width:min(var(--dlg-l),92vw);max-height:calc(100vh - var(--shell-height,88px) - 56px)}
+#dialogRoot[data-dialog-kind="download-manager"] .modal{height:min(650px,calc(100vh - var(--shell-height,88px) - 56px))}
+.dialog-close{top:10px;inset-inline-end:10px;width:32px;height:32px;border-radius:var(--r-sm);background:transparent;color:var(--muted)}
+.dialog-close:hover{background:var(--state-hover);color:var(--text)}
+.dialog-close:active{background:var(--state-press)}
+.modalactions{justify-content:flex-end;gap:8px;margin-top:20px}
+.kx-default-bar .modalactions{margin:0}
+
+/* Open motion: unfold from the anchor (scale .96 → 1, 4px travel, fade). The [hidden] toggles restart it. */
+@keyframes kx-unfold{from{opacity:0;scale:.96;translate:0 -4px}to{opacity:1;scale:1;translate:0 0}}
+@keyframes kx-fade{from{opacity:0}to{opacity:1}}
+:is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.kn-menu,.bm-context-menu,.home-add-menu,
+  .downloads-popover,.autofill-save-bubble,.kx-translate-hint,.zoom-bubble,.update-bubble,.snap-layouts):not([hidden]){
+  animation:kx-unfold var(--t-med) var(--ease-settle) both;transform-origin:top right}
+html[dir="ltr"] :is(.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.kn-menu,.bm-context-menu,.home-add-menu,
+  .downloads-popover,.autofill-save-bubble,.kx-translate-hint,.zoom-bubble,.update-bubble,.snap-layouts){transform-origin:top left}
+/* The main menu opens from the toolbar's far end (left in Arabic). */
+.kinan-main-menu{transform-origin:top left}
+html[dir="ltr"] .kinan-main-menu{transform-origin:top right}
+/* The cascading panel only fades: it is shown and moved while the pointer travels toward it, and a scale or slide there read as a shake. */
+#kxSubmenu:not([hidden]){animation:kx-fade var(--t-fast) var(--ease-settle) both}
+:is(#dialogRoot,#confirmRoot) .shade{animation:kx-fade var(--t-med) var(--ease-settle) both}
+:is(#dialogRoot:not([data-dialog-kind="league-drawer"]),#confirmRoot) .modal{animation:kx-unfold var(--t-med) var(--ease-settle) both;transform-origin:center}
+/* The screenshot editor is a dialog too: its shade fades and its panel unfolds like every dialog (it opened with no motion).
+   The panel's fill is backwards, not both: a kept scale/translate would make the panel the containing block of the rail's
+   fixed shapes menu (editor.js places it on the screen) and push the menu away by the panel's offset. */
+#captureEditor:not([hidden]){animation:kx-fade var(--t-med) var(--ease-settle) both}
+#captureEditor:not([hidden]) .capture-editor-panel{animation:kx-unfold var(--t-med) var(--ease-settle) backwards;transform-origin:center}
+
+/* High contrast wins: opaque surfaces, 2px edges. */
+body.kx-high-contrast :is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,#kxSubmenu,.kn-menu,.bm-context-menu,.home-add-menu,
+  .downloads-popover,.autofill-save-bubble,.kx-translate-hint,.zoom-bubble,.snap-layouts,.tab-preview,.km-select-menu,.kx-font-panel,.cv-menu,.capture-editor-shape-menu,.media-clip-editor){
+  background:var(--surface)!important;border:2px solid var(--border-strong)!important}
+body.kx-high-contrast :is(#dialogRoot,#confirmRoot,#customizeModal) .modal{background:var(--surface);border:2px solid var(--border-strong)}
+
+/* ---------- Global controls ---------- */
+::selection{background:var(--accent-soft);color:var(--text)}
+*{scrollbar-color:var(--border-strong) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{border:0;border-radius:999px;background:var(--border-strong)}
+/* Buttons: primary (accent fill), secondary (state layer with a hairline), danger. */
+:is(.modalactions,.chrome-popover-actions) button{
+  min-height:34px;padding:7px 16px;border:1px solid var(--border);border-radius:var(--r-sm);
+  background:var(--state-hover);color:var(--text);font-weight:600;transition:background-color var(--t-fast) var(--ease-settle)}
+:is(.modalactions,.chrome-popover-actions) button:not(.primary):not(:disabled):hover{background:var(--state-press)}
+.primary,.modalactions .primary,.chrome-popover-actions .primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+:is(.modalactions,.chrome-popover-actions) :is(.danger,.kx-danger){background:var(--danger-fill);border-color:var(--danger);color:var(--on-accent)}
+/* Fields in dialogs and popovers. */
+:is(#dialogRoot,#confirmRoot,.downloads-popover) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="button"],[type="submit"]),textarea,select){
+  border:1px solid var(--field-border);border-radius:var(--r-sm);background:var(--input);color:var(--text)}
+:is(#dialogRoot,#confirmRoot,.downloads-popover) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="button"],[type="submit"]),textarea):focus,:is(#dialogRoot,#confirmRoot,.downloads-popover) select:focus-visible{border-color:var(--accent)}
+:is(input[type="checkbox"],input[type="radio"],input[type="range"]){accent-color:var(--accent)}
+/* Segmented controls: the selected segment is the state layer. */
+:is(.kx-seg,.kx-theme-switch) button.selected{background:var(--km-on-bg);color:var(--km-on-ink);box-shadow:var(--km-on-shadow);font-weight:600}
+
+/* History opens at its final size (sami, 2026-11-23): it opened small with «loading…», then grew and re-centred when the
+   visits arrived, which read as the window opening twice. The list scrolls inside a fixed-height window instead. */
+#dialogRoot[data-dialog-kind="history-search"] .modal{height:min(760px,88vh);display:flex;flex-direction:column}
+#dialogRoot[data-dialog-kind="history-search"] #historyResultList{flex:1 1 auto;min-height:0;overflow:auto}
+
+/* ---------- Bars v4: one translucent sheet, two hairlines (the bars' tokens live here) ---------- */
+body{--sheet-white:oklch(from var(--seed) .995 min(calc(c * .1 * var(--tint-k)), calc(.034 * var(--tint-k)), .075) h);--sheet-fill:linear-gradient(180deg,color-mix(in oklch,var(--sheet-white) 74%,transparent),color-mix(in oklch,var(--sheet-white) 58%,transparent));--sheet-line:rgb(17 24 39/.07);--sheet-line-2:rgb(17 24 39/.06);--sheet-field:rgb(17 24 39/.055);--sheet-field-edge:rgb(17 24 39/.075);--sheet-field-on:rgb(255 255 255);--sheet-chip:rgb(17 24 39/.06)}
+body:is(.dark,.theme-midnight,.private-mode){--sheet-white:oklch(from var(--seed) .86 min(calc(c * .1 * var(--tint-k)), calc(.03 * var(--tint-k)), .06) h);--sheet-fill:linear-gradient(180deg,color-mix(in oklch,var(--sheet-white) 10%,transparent),color-mix(in oklch,var(--sheet-white) 6%,transparent));--sheet-line:rgb(255 255 255/.08);--sheet-line-2:rgb(255 255 255/.07);--sheet-field:rgb(255 255 255/.07);--sheet-field-edge:rgb(255 255 255/.10);--sheet-field-on:color-mix(in oklch,var(--surface) 82%,rgb(255 255 255));--sheet-chip:rgb(255 255 255/.08)}
+body.kx-high-contrast{--sheet-line:var(--border-strong);--sheet-line-2:var(--border-strong);}

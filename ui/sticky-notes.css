@@ -1,0 +1,67 @@
+/* Sticky notes on Home (ui/app-sticky-notes.js). Each note keeps the paper colour the person picked (yellow, pink...),
+   in every theme; only the frame (edge, shadow), the bar's tint, the ink and the controls follow the theme. In a dark
+   theme the paper is dimmed 12% toward the theme's page so it does not glare, and the ink is the theme's dark page colour
+   (sticky-notes-theme-runtime.js measures ink on paper at 4.5:1 or more). The note's × keeps its own ink. */
+.kn-layer{position:absolute;inset:0;z-index:calc(var(--layer-content) + 5);pointer-events:none;overflow:hidden;--kn-ink:var(--text);--kn-ink-soft:color-mix(in oklch,var(--text) 64%,transparent);--kn-fs:13px}
+body:is(.dark,.theme-midnight,.private-mode) .kn-layer{--kn-ink:var(--page);--kn-ink-soft:color-mix(in oklch,var(--page) 70%,transparent)}
+.kn-layer[data-kn-size="small"]{--kn-fs:12px}
+.kn-layer[data-kn-size="large"]{--kn-fs:15px}
+.kn-layer[hidden]{display:none}
+.kn-note{--kn-paper:var(--kn-c,#FFF1A6);position:absolute;pointer-events:auto;width:232px;border-radius:calc(10px*var(--r-k,1));background:var(--kn-paper);color:var(--kn-ink);text-shadow:none;
+ box-shadow:0 0 0 1px color-mix(in oklch,var(--kn-ink) 10%,transparent),var(--elev-2);overflow:hidden;font-family:inherit}
+body:is(.dark,.theme-midnight,.private-mode) .kn-note{--kn-paper:color-mix(in oklch,var(--kn-c,#FFF1A6) 88%,var(--page))}
+.kn-note.kn-dragging{box-shadow:0 0 0 1px color-mix(in oklch,var(--kn-ink) 12%,transparent),var(--elev-3);opacity:.97}
+.kn-bar{height:28px;display:flex;align-items:center;gap:6px;padding-inline:10px 6px;background:color-mix(in oklch,var(--kn-paper) 86%,var(--kn-ink));cursor:grab;touch-action:none;user-select:none}
+.kn-dragging .kn-bar{cursor:grabbing}
+.kn-dots{display:flex;gap:5px;align-items:center}
+.kn-dot{width:12px;height:12px;min-height:0;border-radius:50%;background:var(--d,#FFF1A6);border:1px solid color-mix(in oklch,var(--kn-ink) 30%,transparent);padding:0;cursor:pointer}
+.kn-dot[aria-pressed="true"]{outline:2px solid color-mix(in oklch,var(--kn-ink) 60%,transparent);outline-offset:1px}
+.kn-grip{flex:1;align-self:stretch;background:radial-gradient(circle,color-mix(in oklch,var(--kn-ink) 30%,transparent) 1px,transparent 1.4px) center/6px 6px repeat-x;opacity:.8;margin-inline:6px}
+.kn-x{width:22px;height:22px;min-height:0;display:grid;place-items:center;border-radius:calc(6px*var(--r-k,1));color:#3a3326;padding:0;background:transparent;border:0;cursor:pointer}
+.kn-x:hover{background:rgba(40,30,10,.1)}
+.kn-x svg{width:14px;height:14px}
+.kn-body{padding:8px 12px 10px;font-size:var(--kn-fs);line-height:1.65}
+.kn-text{display:block;width:100%;min-height:52px;margin:0;padding:2px 0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;color:inherit;font:inherit;line-height:1.65;box-shadow:none}
+.kn-text::placeholder{color:var(--kn-ink-soft)}
+.kn-has-items .kn-text{min-height:0}
+.kn-text.kn-heading{font-weight:700}
+.kn-head-row{display:flex;align-items:flex-start;gap:8px;padding:3px 0}.kn-head-row .kn-text{flex:1;min-width:0;padding:0}
+.kn-text.kn-heading-done{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.55}
+.kn-items{list-style:none;margin:0;padding:0}
+.kn-item{display:flex;align-items:flex-start;gap:8px;padding:3px 0}
+.kn-check{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;min-height:0;margin:calc((1.65em - 16px)/2) 0 0;border:1.6px solid color-mix(in oklch,var(--kn-ink) 72%,var(--kn-paper));border-radius:calc(4px*var(--r-k,1));background:transparent;display:grid;place-items:center;cursor:pointer}
+.kn-check:checked{background:var(--kn-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff6d8' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--kn-ink)}
+.kn-txt{flex:1;min-width:0;outline:0;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+.kn-item.done .kn-txt{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.55}
+.kn-add{display:none;align-items:center;gap:8px;min-height:0;margin-top:2px;padding:2px 0;color:var(--kn-ink-soft);font:inherit;font-size:calc(var(--kn-fs) - 1px);background:transparent;border:0;cursor:pointer}
+.kn-add svg{width:14px;height:14px}
+.kn-add:hover{color:var(--kn-ink)}
+.kn-has-items .kn-add,.kn-note:hover .kn-add,.kn-note:focus-within .kn-add{display:flex}
+/* The floating button beside customise and Hark, and its menu. */
+.home-notes-floating{position:fixed;bottom:20px;z-index:30;width:36px;height:36px;padding:0;display:grid;place-items:center;border:1px solid var(--home-border);border-radius:50%;background:var(--home-surface);color:var(--home-ink);backdrop-filter:blur(8px)}
+.home-notes-floating:hover,.home-notes-floating.kn-active{background:color-mix(in srgb,var(--home-ink) 15%,transparent)}
+.home-notes-floating[hidden]{display:none}
+body[data-kx-side="left"] .home-notes-floating{left:calc(116px + var(--kx-sidebar-reserve));right:auto}
+body[data-kx-side="right"] .home-notes-floating{right:calc(116px + var(--kx-sidebar-reserve));left:auto}
+@media(max-width:1000px){
+ .home-notes-floating{bottom:22px}
+ body[data-kx-side="left"] .home-notes-floating{left:calc(120px + var(--kx-sidebar-reserve))}body[data-kx-side="right"] .home-notes-floating{right:calc(120px + var(--kx-sidebar-reserve))}}
+@media(max-width:700px){
+ body[data-kx-side="left"] .home-notes-floating{left:calc(112px + var(--kx-sidebar-reserve))}body[data-kx-side="right"] .home-notes-floating{right:calc(112px + var(--kx-sidebar-reserve))}}
+.kn-menu{position:fixed;z-index:var(--layer-menu);width:230px;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:calc(7px*var(--r-k,1));box-shadow:var(--elev-3);color:var(--text)}
+.kn-menu[hidden]{display:none}
+.kn-menu .kx-menu-section{padding:4px 0;border:0}
+.kn-menu .kx-menu-section button{min-height:31px;padding:3px 8px;gap:6px;grid-template-columns:22px 1fr auto}
+.kn-menu .kx-menu-icon svg{width:16px;height:16px}
+/* The notice with one action («تراجع»). */
+.notice.has-action{display:flex;align-items:center;gap:14px}
+.notice.has-action[hidden]{display:none}
+.notice-action{flex:0 0 auto;white-space:nowrap;color:inherit;font:inherit;font-weight:700;background:transparent;border:0;padding:0 2px;min-height:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* Settings → الملاحظات اللاصقة */
+.kn-swatches{display:flex;gap:8px;flex-wrap:wrap}
+.kn-sw{width:26px;height:26px;min-height:0;border-radius:50%;background:var(--d,#FFF1A6);border:1px solid color-mix(in oklch,var(--text) 22%,transparent);display:grid;place-items:center;color:#2a2620;padding:0;cursor:pointer}
+.kn-sw[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px}
+.kn-sw svg{width:14px;height:14px}
+.kx-select.kn-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+body.kx-reduced-motion .kn-note{transition:none}
+@media (forced-colors:active){.kn-note{border:1px solid CanvasText}.kn-check:checked{background:Highlight}}

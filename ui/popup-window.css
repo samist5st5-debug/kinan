@@ -1,0 +1,19 @@
+/* window.open popups (a window opened with features: popup, width, height; p.popupWindow in main): one compact bar
+   with the read-only address and the window buttons. No tabs, toolbar, bookmarks, side list or sidebar. Arabic keeps
+   the window buttons on the left and English on the right (experience-v2.css .window-controls), so the bar leaves
+   room on that side. Loaded last so it wins over the chrome sheets before it; theme variables only. */
+html[dir] body.popup-window.popup-window .tabstrip:not(#verticalTabs){height:0!important;min-height:0!important;padding:0!important;overflow:visible;box-shadow:none;border:0}
+body.popup-window .tabstrip>:not(.window-controls){display:none!important}
+body.popup-window .window-controls,body.popup-window .window-controls button{height:40px}
+body.popup-window .navigation{height:40px!important;min-height:40px;grid-template-columns:minmax(0,1fr);gap:0;padding-block:4px;-webkit-app-region:drag}
+/* The room for the window buttons (3 x 48px) is a margin, not padding: .navigation is a drag region and comes after
+   .window-controls in the document, so a drag box that reached under the buttons would win over their no-drag and the
+   OS would swallow real clicks on close, maximize and minimize. The address keeps its place (144 + 8 = 152). */
+html[dir="rtl"] body.popup-window .navigation{margin-left:144px;padding-left:8px;padding-right:8px}
+html[dir="ltr"] body.popup-window .navigation{margin-right:144px;padding-right:8px;padding-left:8px}
+body.popup-window .navigation>.toolbar-cluster{display:none!important}
+body.popup-window .omnibox-wrap{display:flex;justify-content:stretch;min-width:0;width:100%}
+body.popup-window .omnibox-wrap>.address{width:100%;max-width:none;flex:1 1 auto}
+body.popup-window #addressForm .connection-button:not(#secure){display:none!important}
+body.popup-window #address{cursor:default;color:var(--text)}
+body.popup-window :is(#bookmarkBar,#verticalTabs,#quickSidebar,#addressSuggest){display:none!important}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <!-- KINAN PDF editor page (electron/pdf/pdf-editor.js serves it as kinan-pdf://app/editor/ with its own CSP header). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>PDF</title>
+  <link rel="stylesheet" href="../ui/kinan-motion.css">
+  <link rel="stylesheet" href="../ui/kinan-icons.css">
+  <link rel="stylesheet" href="../ui/editor-props.css">
+  <link rel="stylesheet" href="pdf-editor.css">
+  <script src="../ui/i18n.js"></script>
+  <script src="../ui/kinan-icons.js"></script>
+  <script src="../ui/motion-curve.js"></script>
+  <script src="../ui/kinan-motion.js"></script>
+  <script src="../ui/kinan-select.js"></script>
+  <script src="../ui/editor-tools.js"></script>
+  <script src="../ui/image-dimensions.js"></script>
+  <script src="pdf-picture-gate.js"></script>
+  <script src="pdf-text-layout.js"></script>
+  <script src="pdf-shapes.js"></script>
+  <script src="pdf-geometry.js"></script>
+  <script src="pdf-compose.js"></script>
+  <script src="pdf-dialog.js"></script>
+  <script src="pdf-color.js"></script>
+  <script src="pdf-fields.js"></script>
+  <script src="pdf-editor.js" defer></script>
+</head>
+<body><div id="app"></div></body>
+</html>

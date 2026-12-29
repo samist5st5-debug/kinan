@@ -1,0 +1,89 @@
+/* First-party bookmark manager; bookmarks bar has an independent layout. */
+#bookmarkExplorerView{position:relative;inset:auto;z-index:20;height:calc(100vh - var(--shell-height));min-height:0;overflow:hidden;display:flex;flex-direction:column;background:var(--page);color:var(--text);font-family:inherit}
+#bookmarkExplorerView[hidden]{display:none!important}
+#bookmarkExplorerView *{box-sizing:border-box}
+#bookmarkExplorerView :is(button,input,select){font:inherit;color:inherit}
+#bookmarkExplorerView button{cursor:pointer}
+#bookmarkExplorerView button:disabled{opacity:.4;cursor:default}
+.bm-toolbar{flex:0 0 auto;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 22px;background:var(--surface);border-bottom:1px solid var(--border)}
+.bm-page-title{display:flex;align-items:center;gap:10px;min-width:0}
+.bm-page-title>span{font-size:25px;color:var(--muted)}.bm-page-title strong{font-size:17px}.bm-page-title small{font-size:11px;color:var(--muted)}
+.bm-toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.bm-toolbar-actions>button{min-height:36px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface)}
+.bm-toolbar-actions>.bm-menu-trigger{width:36px;padding:0;font-size:23px}
+.bm-workspace{flex:1;min-height:0;display:grid;grid-template-columns:260px minmax(0,1fr);overflow:hidden;direction:inherit}
+.bm-sidebar{min-width:0;overflow:auto;overscroll-behavior:contain;background:var(--surface);border-inline-end:1px solid var(--border);padding:12px 8px;scrollbar-width:thin}
+/* Rows sat flush, so two highlighted ones made one block of colour. Each keeps its own gap. */
+.bm-sidebar>*+*{margin-block-start:4px}
+.bm-folder-wrap{display:flex;align-items:center;min-width:0;position:relative;gap:1px;padding-inline-start:calc(var(--bm-level,0) * 12px)}
+.bm-folder{display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:40px;border:0;border-radius:var(--zen-r-in);background:transparent;padding:6px 8px;text-align:start}
+.bm-folder-wrap>.bm-folder{flex:1;width:auto}
+.bm-folder-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.bm-folder-symbol{font-size:18px;color:var(--muted)}.bm-folder small{color:var(--muted);font-size:12px}
+.bm-folder-edit-btn,.bm-tree-toggle{flex:0 0 26px;width:26px;height:32px;border:0;border-radius:calc(6px*var(--r-k,1));background:transparent;color:var(--muted)}
+.bm-folder-edit-btn{font-size:22px}.bm-tree-toggle{font-size:12px}.bm-folder-edit-btn:hover,.bm-tree-toggle:hover{background:var(--hover-bg)}
+.bm-pane{min-width:0;min-height:0;display:flex;flex-direction:column;padding:18px 22px 8px;overflow:hidden}
+.bm-pane-tools{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bm-search{height:40px;min-width:0;flex:1;max-width:600px;display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:var(--zen-r-page);background:var(--surface);padding:0 12px;color:var(--muted)}
+.bm-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:12px}
+.bm-sort{display:flex;align-items:center;gap:6px;margin-inline-start:auto;font-size:12px;color:var(--muted)}
+.bm-sort select{height:30px;padding:0 8px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface);color:var(--text);font:inherit;font-size:12px}
+.bm-view-switch{display:flex;align-items:center;gap:3px;border:1px solid var(--border);border-radius:var(--r-sm,9px);padding:3px;background:var(--surface)}
+.bm-view-switch button{width:32px;height:30px;border:0;border-radius:max(2px,calc(var(--r-sm,9px) - 3px));background:transparent;color:var(--muted);font-size:19px}.bm-view-switch button[aria-pressed=true]{background:var(--surface-3);color:var(--text)}
+.bm-pane-body{flex:1;min-height:0;display:flex;flex-direction:column}.bm-layer{display:contents}
+.bm-head-slot{flex:0 0 auto;min-height:56px;display:flex;align-items:center}.bm-head-slot>*{flex:1;min-width:0;margin:0}
+.bm-location{padding:0 2px;font-size:12px;color:var(--muted)}
+.bm-selection-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:0 0 auto;padding:8px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));background:var(--surface)}
+.bm-selection-tools>span{font-size:11px;margin-inline-end:auto;color:var(--muted)}.bm-selection-tools>button{min-height:30px;padding:4px 9px;border:1px solid var(--border);border-radius:calc(7px*var(--r-k,1));background:transparent;font-size:11px}
+.bm-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;align-content:start}
+.bm-details .bm-item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:51px;padding:8px 10px;border-bottom:1px solid var(--border);border-radius:var(--zen-r-in)}
+.bm-item{position:relative;min-width:0;cursor:pointer;user-select:none}.bm-item:hover,.bm-item.selected{background:var(--hover-bg)}.bm-item.selected{box-shadow:inset 0 0 0 1px var(--border-strong)}
+.bm-name{display:flex;align-items:center;gap:10px;min-width:0}
+.bm-icon{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border-radius:calc(7px*var(--r-k,1));overflow:hidden;background:var(--surface);color:var(--muted);font-size:13px;font-weight:650}
+.bm-icon img{width:24px;height:24px;object-fit:contain}.bm-icon img.bm-late{animation:bm-fade var(--t-quick) var(--ease-settle)}@keyframes bm-fade{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.bm-icon img.bm-late{animation:none}}
+.bm-site-label{min-width:0;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;unicode-bidi:plaintext;text-align:start}
+
+.bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.bm-grid .bm-item{min-height:110px;padding:18px 12px 14px;border:1px solid var(--border);border-radius:calc(12px*var(--r-k,1));background:var(--surface);display:flex;align-items:center;justify-content:center}.bm-grid .bm-item.selected{background:var(--surface-3)}
+.bm-grid .bm-name{flex-direction:column;width:100%;gap:12px}.bm-grid .bm-site-label{max-width:100%;width:100%;text-align:center}
+.bm-grid .bm-icon{width:32px;height:32px;flex-basis:32px}.bm-grid .bm-icon img{width:28px;height:28px}.bm-grid .bm-item-actions{position:absolute;top:5px;inset-inline-end:4px}
+.bm-no-results{padding:55px 16px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+.bm-status{flex:0 0 auto;padding:10px 2px;font-size:12px;color:var(--muted)}
+.bm-context-menu{position:fixed;z-index:180;width:215px;max-height:calc(100vh - 16px);overflow:auto;padding:5px;border:1px solid var(--border-strong);border-radius:calc(10px*var(--r-k,1));background:var(--surface);box-shadow:0 12px 35px #0002}
+.bm-context-menu button{display:block;width:100%;text-align:start;padding:10px 12px;border:0;border-radius:calc(6px*var(--r-k,1));background:transparent;font-size:12px}.bm-context-menu button:hover{background:var(--hover-bg)}
+.bm-editor-overlay{position:absolute;inset:0;z-index:190;display:grid;place-items:center;padding:20px;background:var(--dim,rgb(0 0 0/.18))}
+.bm-editor{position:relative;width:min(460px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid var(--border);border-radius:calc(14px*var(--r-k,1));background:var(--surface);box-shadow:var(--shadow)}
+.bm-editor h3{margin:0;padding-inline-end:30px;font-size:16px}.bm-editor p{margin:0;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.bm-editor label{display:flex;flex-direction:column;gap:7px;font-size:12px}
+.bm-editor input,.bm-editor select{width:100%;min-width:0;min-height:39px;padding:7px 10px;border:1px solid var(--border-strong);border-radius:var(--zen-r-in);background:var(--surface);color:var(--text)}
+.bm-editor-actions{display:flex;justify-content:flex-end;gap:8px;flex:0 0 auto}
+.bm-editor-actions button{min-height:38px;padding:8px 16px;border:1px solid var(--border-strong);border-radius:var(--zen-r-in);background:var(--surface)}
+.bm-editor-actions .bm-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.bm-editor-actions .bm-danger{background:var(--danger-fill);color:var(--on-danger,#fff);border-color:var(--danger)}
+#bookmarkExplorerView .bm-editor-actions .bm-primary{color:var(--on-accent)}
+.bm-editor-error{color:var(--danger)}
+.bm-drop-before::before,.bm-drop-after::after{content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--accent);pointer-events:none;z-index:2}
+.bm-drop-before::before{top:0}.bm-drop-after::after{bottom:0}.bm-drop-inside{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:1000px){.bm-workspace{grid-template-columns:220px minmax(0,1fr)}.bm-pane{padding:14px 14px 8px}}
+@media(max-width:650px){.bm-workspace{grid-template-columns:180px minmax(0,1fr)}.bm-toolbar{padding:10px 12px}.bm-page-title strong{font-size:14px}}
+/* Duplicate review */
+.bm-dupe-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bm-dupe-tools .bm-location{margin-inline-end:auto}
+#bookmarkExplorerView .bm-dupe-tools button,#bookmarkExplorerView .bm-dupe-head button{padding:5px 10px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface);color:var(--text);font-size:11px}
+.bm-dupe-tools button:hover,.bm-dupe-head button:hover{background:var(--hover-bg)}
+.bm-dupe-group{border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1));margin:0 0 10px;overflow:hidden}
+.bm-dupe-head{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface);font-size:12px;color:var(--muted)}
+.bm-dupe-head>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.bm-dupe-detail{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;font-size:11px;color:var(--muted)}
+.bm-dupe-detail span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Rubber-band selection */
+.bm-marquee{position:fixed;z-index:30;pointer-events:none;border:1px solid var(--accent);border-radius:3px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.bm-banding,.bm-banding *{user-select:none!important}
+
+.bm-editor-close{position:absolute;top:10px;inset-inline-end:12px;width:32px;height:32px;display:grid;place-items:center;padding:0;line-height:1;border:0;border-radius:var(--r-sm,9px);background:var(--surface-3);color:var(--text)}
+.bm-editor-close svg{display:block;width:18px;height:18px;margin:0}
+
+/* Theme match (design v2): solid themes get the Settings page's wash instead of a bare white page. */
+#bookmarkExplorerView{background:linear-gradient(180deg,color-mix(in oklab,var(--bar-1) 70%,var(--page)) 0,var(--page) 260px),var(--page)}
+.bm-toolbar{background:transparent}
+.bm-view-switch button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-text)}
+body.private-mode #bookmarkExplorerView,body.kx-high-contrast #bookmarkExplorerView{background:var(--page)}

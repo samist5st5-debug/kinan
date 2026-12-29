@@ -1,0 +1,114 @@
+/* ---------- KINAN dialogs v3 (approved mockup, owner Sami, 2026-12-16) ----------
+   One card for every question a site or KINAN asks and for the site bubbles: the KINAN box (#dialogRoot kinan-box,
+   electron/kinan-dialog.js), kinanConfirm (#confirmRoot), the translate hint (#translateHint), blocked windows
+   (#popupBlockedBubble) and saved logins (#autofillSaveBubble). The markup comes from kd3Head/kd3Well/kd3Note
+   (app-toolbar.js); everything about how it looks is here, loaded last. Corners follow the corner setting through the
+   radius tokens (--r-k in design-v2.css). Placement is unchanged: questions at the top centre of the page, bubbles at
+   their anchor. High contrast keeps its own button colours (zen-sheet.css). */
+
+/* The card. */
+body{--kd3-w:var(--pop-m,360px)}
+/* The main button follows the button-gradient setting like the rest of the shell (--btn-soft, zen-sheet.css): soft
+   gradient when it is on, a flat accent when it is off, high contrast or a private window. */
+#dialogRoot[data-dialog-kind="kinan-box"] .modal:has(>.kd3),#confirmRoot .modal:has(>.kd3),
+:is(#translateHint,#popupBlockedBubble,#autofillSaveBubble).kd3{
+  box-sizing:border-box;width:min(var(--kd3-w),calc(100vw - 16px));min-width:0;max-width:min(var(--kd3-w),calc(100vw - 16px));
+  border-radius:var(--r-lg);border:1px solid color-mix(in oklch,var(--text) 9%,transparent);
+  background:var(--pop-surface,var(--surface));color:var(--text);box-shadow:var(--elev-3);
+  font-size:13.5px;line-height:1.7}
+/* Questions keep the 18/18/16 padding (UI audit G3 reads these two selectors); bubbles get the same. */
+#dialogRoot[data-dialog-kind="kinan-box"] .modal,#confirmRoot .modal{padding:18px 18px 16px}
+:is(#translateHint,#popupBlockedBubble,#autofillSaveBubble).kd3{padding:18px 18px 16px;overflow:auto;
+  --elev-2:var(--elev-3)} /* the shared popover shell (design-v2.css §5) draws --elev-2 with !important: here it reads the card's --elev-3 */
+/* The bookmark import asks with a list of browsers to choose from: that one question keeps the wider frame. */
+#confirmRoot .modal:has(>.kd3 .kx-choice-list){width:min(var(--dlg-s),92vw);max-width:min(var(--dlg-s),92vw)}
+/* Questions sit at the top centre of the page, under the bars, not in the middle of it. A very short window keeps
+   the centred placement: its shade drops the bars' padding (design-v2.css), so a top-aligned card would cover them. */
+@media (min-height:421px){:is(#dialogRoot[data-dialog-kind="kinan-box"],#confirmRoot) .shade:has(.kd3){place-items:start center}}
+body.kx-high-contrast :is(#dialogRoot[data-dialog-kind="kinan-box"] .modal:has(>.kd3),#confirmRoot .modal:has(>.kd3),:is(#translateHint,#popupBlockedBubble,#autofillSaveBubble).kd3){border:2px solid var(--border-strong);background:var(--surface)}
+
+/* Head: 40px icon tile, title with the site chip under it, × at the end. */
+.kd3-head{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}
+#dialogRoot .kd3>.kd3-head,#confirmRoot .kd3>.kd3-head{padding-inline-end:34px} /* the dialog's own × sits in this space */
+.kd3-ico{width:40px;height:40px;border-radius:var(--r-md);display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text);--ki-ink:currentColor;--ki-accent:currentColor}
+.kd3-ico svg{width:20px;height:20px;display:block}
+.kd3[data-tone="danger"] .kd3-ico{background:color-mix(in oklch,var(--danger-fill,#c33c52) 14%,var(--surface));color:var(--danger,#c33c52)}
+:is(.kd3[data-tone="ok"],.kd3.kx-hint-is-done) .kd3-ico{background:color-mix(in oklch,var(--success,#1f9d55) 14%,var(--surface));color:var(--success,#1f9d55)}
+.kd3-heading{min-width:0}
+.kd3 .kd3-title,:is(#dialogRoot,#confirmRoot) .kd3 h2.kd3-title{margin:0;padding:0;font-size:15px;font-weight:700;line-height:1.35;color:var(--text);overflow-wrap:anywhere}
+.kd3-site,.kd3-sub{display:flex;align-items:center;gap:6px;margin:3px 0 0;font-size:12.5px;line-height:1.25;color:var(--muted);min-width:0}
+.kd3-site i{flex:none;width:14px;height:14px;border-radius:var(--r-xs);background:var(--surface-3,var(--surface-2));display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:700;line-height:1;color:var(--muted)}
+.kd3-site bdi{direction:ltr;unicode-bidi:isolate;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* × : the bubbles' close sits in the head; the dialogs' own (showDialog, kinanConfirm) is placed on the same spot. */
+.kd3-tools{display:flex;align-items:center;gap:2px;align-self:start}
+.kd3 .kd3-head .dialog-close.kd3-x{position:static;align-self:start;width:28px;height:28px;padding:0;display:grid;place-items:center;border:0;border-radius:var(--r-sm);background:transparent;color:var(--muted)}
+#dialogRoot .modal:has(>.kd3)>.dialog-close,#confirmRoot .modal:has(>.kd3)>.dialog-close{top:18px;inset-inline-end:16px;width:28px;height:28px;border-radius:var(--r-sm);background:transparent;color:var(--muted)}
+:is(.kd3 .kd3-head .dialog-close.kd3-x,#dialogRoot .modal:has(>.kd3)>.dialog-close,#confirmRoot .modal:has(>.kd3)>.dialog-close):hover{background:var(--state-hover);color:var(--text)}
+:is(.kd3 .kd3-head .dialog-close.kd3-x,#dialogRoot .modal:has(>.kd3)>.dialog-close,#confirmRoot .modal:has(>.kd3)>.dialog-close) svg{width:16px;height:16px}
+
+/* Body text, detail well, pill, fields, checkbox. */
+.kd3 :is(.kx-box-detail,.kd3-body,.kx-hint-body){margin:14px 0 0;padding:0;font-size:13.5px;line-height:1.7;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+.kd3 .kx-hint-body{display:block}
+.kd3-well{margin-top:12px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-md);background:var(--surface-2)}
+.kd3-well-ico{flex:none;width:32px;height:32px;border-radius:var(--r-sm);display:grid;place-items:center;background:var(--surface);color:var(--muted);--ki-ink:currentColor}
+.kd3-well-ico svg{width:17px;height:17px}
+.kd3-well-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.kd3-well-title{font-size:13px;font-weight:600;line-height:1.35;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:isolate}
+.kd3-well-meta{font-size:12px;line-height:1.4;color:var(--muted)}
+.kd3-code{display:block;direction:ltr;unicode-bidi:isolate;text-align:end;font:12px/1.5 ui-monospace,Consolas,"Cascadia Mono",monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* A file name or link reads left to right but lines up with the card's own start edge. */
+html[dir="rtl"] :is(.kd3-code,.kd3-well-title){text-align:right}
+html[dir="ltr"] :is(.kd3-code,.kd3-well-title){text-align:left}
+.kd3-pill{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;margin:10px 0 0;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.5;--ki-ink:currentColor;--ki-accent:currentColor}
+.kd3-pill svg{width:13px;height:13px;flex:none}
+.kd3-pill[data-tone="ok"]{background:color-mix(in oklch,var(--success,#1f9d55) 13%,transparent);color:color-mix(in oklch,var(--success,#1f9d55) 78%,var(--text))}
+.kd3-pill[data-tone="warn"]{background:color-mix(in oklch,var(--warning-fill) 15%,transparent);color:var(--warning)}
+.kd3 .kx-box-field,.kd3 .kd3-field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.kd3 :is(.kx-box-field,.kd3-field)>span{font-size:12px;font-weight:600;line-height:1.3;color:var(--muted)}
+:is(#dialogRoot,#confirmRoot,#autofillSaveBubble) .kd3 :is(.kx-box-field,.kd3-field) :is(input,select),#autofillSaveBubble.kd3 .kd3-field select{box-sizing:border-box;width:100%;height:38px;padding:0 12px;border:1px solid transparent;border-radius:var(--r-sm);background:var(--surface-2);color:var(--text);font:inherit;font-size:13.5px}
+:is(#dialogRoot,#confirmRoot,#autofillSaveBubble) .kd3 :is(.kx-box-field,.kd3-field) :is(input:focus,select:focus-visible),#autofillSaveBubble.kd3 .kd3-field select:focus-visible{outline:none;border-color:var(--accent);background:var(--surface)}
+.kd3 .kx-box-check{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;line-height:1.5;color:var(--text)}
+.kd3 .kx-box-check input{flex:none;width:18px;height:18px;margin:0;border-radius:var(--r-xs);accent-color:var(--accent)}
+.kd3 .kx-hint-bar{margin-top:14px}
+.kd3 .kd3-list,.kd3 .popup-blocked-list{list-style:none;margin:12px 0 0;padding:4px;display:block;border-radius:var(--r-md);background:var(--surface-2)}
+.kd3 .kd3-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;font-size:13px;min-width:0}
+.kd3 .kd3-list li+li{border-top:1px solid color-mix(in oklch,var(--text) 6%,transparent)}
+.kd3 .kd3-list bdi{font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.kd3 .kd3-list span{flex:none;font-size:12px;color:var(--muted)}
+
+/* Buttons: 36px (13px/600, 20px line, 8px 16px), --r-sm corners, the main one last (the visual end). Secondary is a
+   tonal fill without a border, the main one the accent (gradient per the setting), delete the fixed red, extra choices a quiet
+   text button. min-height stays --btn-h like every button (theme-contrast-runtime.js). When they do not fit in one row
+   (kd3FitActions) they stack full width with the main one on top. */
+.kd3 :is(.modalactions,.chrome-popover-actions){display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:8px;margin:18px 0 0;padding:0}
+.kd3 :is(.modalactions,.chrome-popover-actions)[data-stack]{flex-direction:column-reverse;align-items:stretch;gap:6px}
+.kd3 :is(.modalactions,.chrome-popover-actions)>button:not(#_):not(#_),
+.ks-btns>.ks-next,.ks-welcome>.ks-go{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;box-sizing:border-box;margin:0;
+  min-height:var(--btn-h,34px);padding:8px 16px;border:0;border-radius:var(--r-sm);
+  font:inherit;font-size:13px;font-weight:600;line-height:20px;white-space:nowrap}
+.kd3 :is(.modalactions,.chrome-popover-actions)>button:not(#_):not(#_) svg{width:16px;height:16px;flex:none}
+.kd3 :is(.modalactions,.chrome-popover-actions)[data-stack]>button:not(#_):not(#_){width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere} /* a label longer than the card wraps inside its button */
+.kd3 #confirmRoot .modalactions>.kx-confirm-extra,.kd3 .modalactions>.kx-confirm-extra{margin-inline-end:auto}
+body:not(.kx-high-contrast) .kd3 :is(.modalactions,.chrome-popover-actions)>button:not(.primary,.danger,.kd3-quiet,.kx-confirm-extra):not(#_):not(#_){
+  background-color:color-mix(in oklch,var(--text) 6.5%,transparent);background-image:none;border-color:transparent;color:var(--text)}
+body:not(.kx-high-contrast) .kd3 :is(.modalactions,.chrome-popover-actions)>button:not(.primary,.danger,.kd3-quiet,.kx-confirm-extra):not(#_):not(#_):not(:disabled):hover{background-color:var(--km-press)}
+body:not(.kx-high-contrast) .kd3 :is(.modalactions,.chrome-popover-actions)>button:not(.primary,.danger,.kd3-quiet,.kx-confirm-extra):not(#_):not(#_):not(:disabled):active{background-color:var(--km-press);box-shadow:inset 0 0 0 100vmax var(--km-hl)}
+body:not(.kx-high-contrast) .kd3 :is(.modalactions,.chrome-popover-actions)>button.primary:not(.danger):not(#_):not(#_){
+  background-color:var(--accent);background-image:var(--btn-soft,none);border-color:transparent;color:var(--on-accent)}
+body:not(.kx-high-contrast) .kd3 :is(.modalactions,.chrome-popover-actions)>button:is(.kd3-quiet,.kx-confirm-extra):not(#_):not(#_){
+  background-color:transparent;background-image:none;border-color:transparent;color:var(--muted);box-shadow:none}
+body:not(.kx-high-contrast) .kd3 :is(.modalactions,.chrome-popover-actions)>button:is(.kd3-quiet,.kx-confirm-extra):not(#_):not(#_):not(:disabled):hover{background-color:var(--state-hover);color:var(--text)}
+body:not(.kx-high-contrast) .kd3 .modalactions>button.kx-confirm-extra:not(#_):not(#_){color:var(--accent-text,var(--accent))}
+.kd3 :is(.modalactions,.chrome-popover-actions)>button:focus:not(:focus-visible){outline:none}
+
+/* Center the icon in the existing square, regardless of inherited line height or text direction. */
+body :is(.dialog-close,.kx-custom-close,.kd3-ico,.kd3-well-ico):has(>svg:only-child){
+  place-content:center;place-items:center;justify-content:center;line-height:0
+}
+body :is(.dialog-close,.kx-custom-close,.kd3-ico,.kd3-well-ico)>svg:only-child{
+  display:block;flex:none;align-self:center;justify-self:center;margin:0
+}
+body:not(.kx-high-contrast) #confirmRoot .kd3 .modalactions>button.kx-confirm-extra.danger:not(#_):not(#_){
+  background-color:var(--btn-danger);background-image:none;color:var(--on-danger,#fff)!important
+}

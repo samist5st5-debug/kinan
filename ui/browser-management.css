@@ -1,0 +1,112 @@
+
+.history-filters input,.history-filters select{
+  width:100%;min-width:0;border:1px solid var(--border);background:var(--input);
+  padding:11px 13px;border-radius:calc(11px*var(--r-k,1));color:var(--text);font:inherit;font-size:13px
+}
+.tab-search-results,.browser-management-list{
+ display:flex;flex-direction:column;gap:6px;max-height:min(58vh,530px);
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+.tab-search-result,.browser-management-row{
+ display:flex;align-items:center;gap:10px;justify-content:space-between;
+ border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));padding:9px 11px;
+ min-height:45px;background:var(--surface);color:var(--text);text-align:start
+}
+.tab-search-result{width:100%;flex-direction:column;align-items:stretch;gap:4px}
+/* Rows live in a scrolling flex column: they must never shrink below their text,
+   or the title and address are clipped when many tabs are open. */
+.tab-search-result,.browser-management-row{flex:0 0 auto}
+.tab-search-result:hover,.tab-search-result:focus-visible{
+ border-color:var(--accent);background:var(--hover-bg)
+}
+/* One-line, ellipsised text clips anything outside its line box: give Arabic
+   dots and marks above/below the letters room (buttons inherit a tight one). */
+.tab-search-result strong,.browser-management-row b{
+ display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.browser-management-row .download-file-name{
+ display:block;max-width:100%;padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:12px;font-weight:700;line-height:1.7;
+ text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer
+}
+.browser-management-row .download-file-name{user-select:none;-webkit-user-select:none}
+[data-dl-row] .recent-file-name,[data-dl-row] .download-file-name,[data-dl-row] > div > b{
+ user-select:none;-webkit-user-select:none
+}
+[data-dl-row] button:is(.recent-file-name,.download-file-name):focus:not(:focus-visible){outline:none;box-shadow:none}
+.browser-management-row .download-file-name:hover{text-decoration:underline;background:none}
+.tab-search-result small,.browser-management-row small{
+ color:var(--muted);font-size:11px;line-height:1.6;max-width:100%;display:block;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.browser-management-row>div{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px}
+.browser-management-row button{flex:0 0 auto;min-height:32px;
+ padding:6px 9px;border:1px solid var(--border);border-radius:var(--zen-r-in);
+ background:var(--input);color:var(--text);font:inherit;font-size:11px
+}
+.browser-management-row button:hover{background:var(--hover-bg)}
+.browser-switch{display:flex;align-items:center;gap:11px;min-height:35px;
+ padding:12px 0;font-size:12px;color:var(--text)}
+.browser-switch input{accent-color:var(--accent)}
+.history-filters{display:flex;gap:10px;margin:12px 0}
+.history-filters input{flex:1}
+.history-filters select{width:150px;flex:0 0 150px}
+#tabSearchButton{min-width:27px;height:25px}
+.bm-toolbar-actions{gap:4px}
+.bm-toolbar-actions button{white-space:nowrap}
+.bm-item.selected{background:var(--surface-3)!important;border-color:var(--accent)!important}
+@media(max-width:850px){
+ .browser-management-row{flex-wrap:wrap}
+ .history-filters{flex-wrap:wrap}
+ .history-filters select{flex:1 0 100%}
+}
+/* Arabic: dots, hamza and tashkeel need vertical room, and letter-spacing
+   breaks the joins between letters. Dialog text, fields and one-line rows get
+   a generous line box so nothing is cut by a box edge or an ellipsis clip. */
+html[lang="ar"] *{letter-spacing:0!important}
+html[lang="ar"] #kinanSetup :is(.kx-gchip,.kx-mode-tile),
+html[lang="ar"] :is(.modal,.shade) :is(h2,h3,p,button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,strong,b,small){line-height:1.75}
+html[lang="ar"] .modal h2{padding-block:.12em;overflow:visible}
+html[lang="ar"] .modal :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){height:auto;min-height:42px;padding-block:9px}
+html[lang="ar"] :is(.tab-search-result,.browser-management-row){min-height:52px;padding-block:10px}
+html[lang="ar"] :is(.tab-search-result small,.browser-management-row small){line-height:1.8;padding-block:.1em}
+.history-filters input,.history-filters select{line-height:1.8;min-height:42px;padding-block:8px}
+.tab-search-result strong,.browser-management-row b{line-height:1.9;padding-block:.2em}
+@media(prefers-reduced-motion:reduce){.tab-search-result{transition:none}}
+/* A website is showing: the shell view is transparent, so panels open over the live page. */
+html.site-live,body.site-live{background:transparent!important}
+/* Home with a panel open: the shell is cut open where the Hark card sits (the card is under it then). */
+html.hark-hole,html.hark-hole body{background:transparent!important}
+/* «Delete selected» in History is a real button: bordered, padded, red text, dimmed until something is selected. */
+#historyDeleteSelected{min-height:34px;padding:6px 14px;border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1));background:var(--surface);color:var(--danger);font:inherit;font-weight:600;cursor:pointer}
+#historyDeleteSelected:hover:not(:disabled){border-color:color-mix(in oklab,var(--danger) 45%,var(--border))}
+#historyDeleteSelected:disabled{color:var(--muted);cursor:default;opacity:.7}
+/* ---- History dialog (Brave's): a «keep local history» row in the header, then one card per local day. ---- */
+.history-keep{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;margin:0 0 12px;border:1px solid var(--border);border-radius:calc(14px*var(--r-k,1));background:var(--surface-2)}
+.history-keep-text{min-width:0}
+.history-keep-text label{display:block;font-size:13px;font-weight:600;color:var(--text)}
+.history-keep-text p{margin:2px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.history-keep select{flex:0 0 150px;width:150px}
+/* flex:none: in the scrolling list (a flex column) a day card must keep its height, or it shrinks, clips its own rows and leaves nothing to scroll. */
+.history-day{flex:none;border:1px solid var(--border);border-radius:calc(14px*var(--r-k,1));overflow:hidden;background:var(--surface)}
+.history-day+.history-day{margin-top:12px}
+.history-day-head{margin:0;padding:10px 14px;font-size:13px;font-weight:600;color:var(--text);background:var(--surface-2);border-bottom:1px solid var(--border)}
+/* A row is a separator inside its day card: tick, time, site icon, title over site, then the ⋮ button. Two classes
+   beat `.browser-management-row button`, which would otherwise draw every button of the row as a bordered box. */
+.history-day .history-day-row{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;min-height:50px;padding:6px 14px;border:0;border-radius:0;border-bottom:1px solid var(--border);background:transparent;position:relative}
+.history-day .history-day-row:last-child{border-bottom:0}
+.history-day .history-day-row:hover{background:var(--hover-bg)}
+.history-day-row input{appearance:auto;width:17px;height:17px;margin:0;accent-color:var(--accent);flex:0 0 auto}
+.history-day-row .history-row-time{flex:0 0 56px;text-align:start;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.history-day-row .history-site-icon{flex:0 0 22px;width:22px;height:22px;display:grid;place-items:center;color:var(--muted)}
+.history-day-row .history-site-icon img{width:18px;height:18px;border-radius:calc(4px*var(--r-k,1));object-fit:contain}
+.history-day-row .history-site-icon svg{width:18px;height:18px}
+.history-day .history-day-row .history-row-main{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:1 1 auto;min-width:0;min-height:0;padding:0;border:0;border-radius:calc(6px*var(--r-k,1));background:none;box-shadow:none;color:var(--text);font:inherit;text-align:start;cursor:pointer}
+.history-day-row .history-row-main b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;padding:0;line-height:1.6}
+.history-day-row .history-row-main small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11.5px;line-height:1.5;padding:0}
+.history-day .history-day-row .history-row-main:hover b{text-decoration:underline}
+.history-linked::before{content:"";position:absolute;inset-inline-start:121px;top:-9px;height:16px;width:2px;border-radius:1px;background:var(--border-strong)}
+.download-segments{display:flex;gap:2px;height:5px;margin-block:9px;width:100%;direction:inherit}
+.download-segments>span{display:block;flex-basis:0;overflow:hidden;background:var(--border);border-radius:var(--radius-sm,2px)}
+.download-segments i{display:block;height:100%;background:var(--accent);width:0}
+
+.browser-management-row .download-metrics,.recent-file-info .download-metrics{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}

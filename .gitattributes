@@ -1,0 +1,17 @@
+# Binary files: never converted, diffed or merged as text.
+# Deliberately no "text" or "eol" rule: many files are stored with CRLF, and such a rule would rewrite them all.
+*.png binary
+*.jpg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.bmp binary
+*.woff2 binary
+*.ttf binary
+*.mp4 binary
+*.webm binary
+*.wasm binary
+*.bin binary
+*.exe binary
+*.dll binary
+/scripts/wireproxy-stdin-1.patch -text -whitespace

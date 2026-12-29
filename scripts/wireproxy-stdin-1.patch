@@ -1,0 +1,119 @@
+--- a/config.go
++++ b/config.go
+@@ -534,13 +534,22 @@
+ 
+ // ParseConfig takes the path of a configuration file and parses it into Configuration
+ func ParseConfig(path string) (*Configuration, error) {
++	return parseConfig(path, path, false)
++}
++
++// ParseConfigBytes accepts a self-contained KINAN config from memory.
++func ParseConfigBytes(data []byte) (*Configuration, error) {
++	return parseConfig(data, "", true)
++}
++
++func parseConfig(source interface{}, path string, inMemory bool) (*Configuration, error) {
+ 	iniOpt := ini.LoadOptions{
+ 		Insensitive:            true,
+ 		AllowShadows:           true,
+ 		AllowNonUniqueSections: true,
+ 	}
+ 
+-	cfg, err := ini.LoadSources(iniOpt, path)
++	cfg, err := ini.LoadSources(iniOpt, source)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -557,6 +566,9 @@
+ 	wgConf, err := root.GetKey("WGConfig")
+ 	wgCfg := cfg
+ 	if err == nil {
++		if inMemory {
++			return nil, errors.New("WGConfig unsupported for stdin")
++		}
+ 		wgPath := wgConf.String()
+ 		// A bare filename (no path separators) is resolved relative to the
+ 		// directory of the parent config file, so the wg config can sit
+@@ -580,6 +592,19 @@
+ 		return nil, err
+ 	}
+ 
++	if inMemory {
++		for _, section := range cfg.Sections() {
++			switch strings.ToLower(section.Name()) {
++			case "default", "", "interface", "peer", "http":
++			default:
++				return nil, errors.New("unsupported stdin config section")
++			}
++			if strings.EqualFold(section.Name(), "http") &&
++				(section.HasKey("CertFile") || section.HasKey("KeyFile")) {
++				return nil, errors.New("external files unsupported for stdin")
++			}
++		}
++	}
+ 	var routinesSpawners []RoutineSpawner
+ 
+ 	err = parseRoutinesConfig(&routinesSpawners, cfg, "TCPClientTunnel", parseTCPClientTunnelConfig)
+--- a/cmd/wireproxy/main.go
++++ b/cmd/wireproxy/main.go
+@@ -2,6 +2,8 @@
+ 
+ import (
+ 	"context"
++	"encoding/binary"
++	"io"
+ 	"fmt"
+ 	"log"
+ 	"net"
+@@ -209,6 +211,7 @@
+ 	}
+ 	parser := argparse.NewParser("wireproxy", "Userspace wireguard client for proxying")
+ 
++	configStdin := parser.Flag("", "config-stdin", &argparse.Options{Help: "Read one bounded framed config from inherited stdin"})
+ 	config := parser.String("c", "config", &argparse.Options{Help: "Path of configuration file"})
+ 	silent := parser.Flag("s", "silent", &argparse.Options{Help: "Silent mode"})
+ 	daemon := parser.Flag("d", "daemon", &argparse.Options{Help: "Make wireproxy run in background"})
+@@ -227,7 +230,10 @@
+ 		return
+ 	}
+ 
+-	if *config == "" {
++	if *configStdin && (*config != "" || *daemon || isDaemonProcess) {
++		log.Fatal("config stdin cannot be combined with file or daemon mode")
++	}
++	if !*configStdin && *config == "" {
+ 		if path, config_exist := configFilePath(); config_exist {
+ 			*config = path
+ 		} else {
+@@ -240,9 +246,28 @@
+ 		lock("read-config")
+ 	}
+ 
+-	conf, err := wireproxy.ParseConfig(*config)
+-	if err != nil {
+-		log.Fatal(err)
++	var conf *wireproxy.Configuration
++	if *configStdin {
++		const maxConfig = 16384
++		// 4-byte big-endian payload length, exact payload, then EOF. An
++		// interrupted writer cannot turn a valid prefix into a complete config.
++		frame, readErr := io.ReadAll(io.LimitReader(os.Stdin, maxConfig+5))
++		if readErr != nil || len(frame) <= 4 || len(frame) > maxConfig+4 ||
++			int(binary.BigEndian.Uint32(frame[:4])) != len(frame)-4 {
++			clear(frame)
++			log.Fatal("invalid stdin config frame")
++		}
++		conf, err = wireproxy.ParseConfigBytes(frame[4:])
++		clear(frame)
++		if err != nil {
++			// Parser errors can contain a private key. Never echo them.
++			log.Fatal("invalid stdin configuration")
++		}
++	} else {
++		conf, err = wireproxy.ParseConfig(*config)
++		if err != nil {
++			log.Fatal(err)
++		}
+ 	}
+ 
+ 	if *configTest {

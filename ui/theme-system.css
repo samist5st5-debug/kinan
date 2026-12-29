@@ -1,0 +1,376 @@
+/* KINAN theme system. Loaded after experience-v2.css.
+   Token contract: every color a component reads is defined here or in experience-v2.css :root, in every theme. */
+
+/* ---------- Contract: names components used without a definition ---------- */
+:root{
+  --input:var(--surface);
+  --hover-bg:color-mix(in oklab,var(--accent) 14%,transparent);
+  --hover-selected-bg:color-mix(in oklab,var(--accent) 26%,transparent);
+  
+  --tint:color-mix(in srgb,var(--accent) 10%,transparent);
+  --muted-border:var(--border);
+  --accent-dark:var(--accent-ink);
+  --bg-accent:var(--accent-soft);
+  /* White first for engines without contrast-color(); Chromium 152 picks whichever of white/black reads better. */
+  --on-accent:#fff;
+  --on-accent:contrast-color(var(--accent));
+  --focus-ring:color-mix(in srgb,var(--accent) 75%,black);
+  --field-border:color-mix(in srgb,var(--text) 55%,var(--surface));
+  --field-ring:color-mix(in srgb,var(--text) 65%,var(--surface));
+  
+  --accent-text:var(--accent);
+  --icon-ink:var(--muted);
+  --dark-lift:0;
+}
+/* The derived names are re-declared on body so they follow the theme tokens set there, not the :root values. */
+body{
+  /* One hover color for the whole shell: a tint of the theme color, so every button, row, tab and menu item
+     answers the pointer the same way. A selected item under the pointer takes a stronger tint of the same color. */
+  --hover-bg:color-mix(in oklab,var(--accent) 14%,transparent);
+  --hover-selected-bg:color-mix(in oklab,var(--accent) 26%,transparent);
+  --input:var(--surface);
+  /* Native-style window close feedback uses fixed colors in every theme. */
+  --caption-close-hover:#e81123; --caption-close-press:#b50d1b; --caption-close-ink:#fff;
+  --tint:color-mix(in srgb,var(--accent) 10%,transparent);--muted-border:var(--border);
+  --accent-dark:var(--accent-ink);--bg-accent:var(--accent-soft);
+  --focus-ring:color-mix(in srgb,var(--accent) 75%,black);
+  /* A field's boundary and focus ring are mixed with the surface, not left semi-transparent: at 3:1 they must
+     stay visible on the page, the chrome and the raised settings cards alike. */
+  --field-border:color-mix(in srgb,var(--text) 55%,var(--surface));
+  --field-ring:color-mix(in srgb,var(--text) 65%,var(--surface));
+  --on-accent:#fff;
+  --on-accent:contrast-color(var(--accent));
+}
+
+
+body{--seed:#5848e8;--accent-base:#5848e8;--tint-k:1;--tint-h:0;--tint-c:0;--tint-c-soft:0;--tint-c-bar:0;--tint-c-bar-soft:0;--tint-s:0;--tint-cap:.042}
+/* Tint (look.tint): four levels. The windows and surfaces (page, chrome, cards, menus, fields, borders) keep the
+   surface tint exactly as before (owner 2026-12-22): none is neutral grey, soft the calm trace, medium and strong more of
+   the chosen color, all through --tint-k. The bars always wear the set's soft gradient (--bar-stops), «none» included,
+   and each level adds an equal step of colour to them (--tint-c-bar). Text and the accent never change with it. */
+body[data-look-tint="none"]{--tint-k:0}
+body[data-look-tint="medium"]{--tint-k:2.4}
+body[data-look-tint="strong"]{--tint-k:5.5}
+:where(body){
+  /* Surfaces: the seed's hue, one lightness per brightness, chroma scaled by --tint-k (unchanged, owner 2026-12-22).
+     Bars: --tint-bar is the bars' middle colour (bar-1, and the fallback), in the set's hue (--tint-h) with the bars' step
+     (--tint-c-bar); the bars themselves paint the gradient of theme-preferences.js fabricStops (--bar-stops, zen-sheet.css
+     --wash). --bar-2 follows the level's step (--tint-c, --tint-s).
+     Calm surfaces (2026-11): the chosen color is only a trace on the page, cards and fields, so the accent alone
+     marks selections, switches and primary actions. The bars are the exception (themes refresh, 2026-11-14): they
+     carry a clear but quiet trace of the color through --bar-1 (tab row), --bar-2 (address and bookmark rows, the
+     current tab, the quick sidebar) and --bar-edge (the lines between them), scaled by the bars' step. High
+     contrast and private windows map them back to --chrome / --chrome-2 / --border, exactly today's grey bars. The
+     current tab is still marked by the accent line under its title. Layers: page, bars, the current tab and cards
+     (near white), and fields and rows (a step darker). */
+  --page:oklch(from var(--seed) calc(.972 - 0.006 * var(--tint-k)) min(calc(c * 0.08 * var(--tint-k)), calc(0.012 * var(--tint-k)), 0.051) h);
+  --chrome:oklch(from var(--seed) calc(.945 - 0.006 * var(--tint-k)) min(calc(c * 0.09 * var(--tint-k)), calc(0.015 * var(--tint-k)), 0.058) h);
+  --chrome-2:oklch(from var(--seed) calc(.995 - 0.007 * var(--tint-k)) min(calc(c * 0.04 * var(--tint-k)), calc(0.008 * var(--tint-k)), 0.044) h);
+  --tint-bar:oklch(0.9 calc(var(--tint-c-bar) * var(--tint-cap)) var(--tint-h));
+  --bar-1:var(--tint-bar);
+  --bar-2:oklch(calc(.985 - .006 * var(--tint-s)) calc(var(--tint-c) * .0059) var(--tint-h));
+  --bar-edge:oklch(0.82 calc(var(--tint-c-bar) * var(--tint-cap) * 0.9) var(--tint-h));
+  --surface:oklch(from var(--seed) calc(.997 - 0.007 * var(--tint-k)) min(calc(c * 0.04 * var(--tint-k)), calc(0.007 * var(--tint-k)), 0.044) h);
+  --surface-2:oklch(from var(--seed) calc(.962 - 0.005 * var(--tint-k)) min(calc(c * 0.08 * var(--tint-k)), calc(0.013 * var(--tint-k)), 0.058) h);
+  --surface-3:oklch(from var(--seed) calc(.932 - 0.004 * var(--tint-k)) min(calc(c * 0.09 * var(--tint-k)), calc(0.016 * var(--tint-k)), 0.065) h);
+  --border:oklch(from var(--seed) .885 min(calc(c * 0.09 * var(--tint-k)), calc(0.016 * var(--tint-k)), 0.065) h);
+  --border-strong:oklch(from var(--seed) .8 min(calc(c * 0.09 * var(--tint-k)), calc(0.018 * var(--tint-k)), 0.072) h);
+  --text:oklch(from var(--seed) .22 min(calc(c * .04), .008) h);
+  --muted:oklch(from var(--seed) calc(.47 - .008 * var(--tint-k)) min(calc(c * .05), .01) h);
+  --faint:oklch(from var(--seed) calc(.52 - .01 * var(--tint-k)) min(calc(c * .05), .01) h);
+  --accent:oklch(from var(--accent-base) clamp(.42, l, .55) c h);
+  --accent-ink:oklch(from var(--accent-base) min(l, .46) c h);
+  /* Selected is the same tint as hover (--hover-bg 14%), only stronger, so the two never read as different hues. */
+  --accent-soft:color-mix(in oklab,var(--accent) 17%,var(--surface));
+  /* The pill tab keeps its own fill (Sami, 2026-11-11: the tab stays as it was). */
+  
+  --kinan:var(--accent);
+  --accent-text:var(--accent);
+  /* Toolbar, tab-strip and sidebar icons at rest: a deep ink of the theme colour (Sami, 2026-11-15: every icon
+     follows the theme, not a neutral black), quieter than the accent they take on hover, focus and when on. */
+  --icon-ink:oklch(from var(--accent-base) .42 min(calc(c * .45), .1) h);
+  --on-accent:#fff;
+  --on-accent:contrast-color(var(--accent));
+  --shadow:0 14px 44px oklch(from var(--seed) .25 .02 h / .16);
+}
+/* Dark surfaces need a stronger tint for the same visible step. Stated on body so it outranks the body defaults. */
+body:is(.dark,.theme-midnight,.private-mode){
+  --hover-bg:color-mix(in oklab,var(--accent) 24%,transparent);
+  --hover-selected-bg:color-mix(in oklab,var(--accent) 40%,transparent);
+}
+:where(body.dark,body.theme-midnight,body.private-mode){
+  /* Private windows are always dark and get every dark token, the accent tint and ink included.
+     Dark surfaces carry a visible trace of the chosen color while staying clearly neutral grey, never a colored
+     brown or red; the color itself is strongest on the accent, the current tab and selections.
+     --dark-lift is the dark tone (look.darkTone): 0 keeps the deep default, "dim" lifts every surface to Chrome's
+     dark grey and "gray" to a softer charcoal. Text, muted text and the accent ink rise with it so every
+     label, icon and boundary keeps its WCAG AA contrast on the lighter surfaces. */
+  --page:oklch(from var(--seed) calc(.165 + var(--dark-lift)) min(calc(c * 0.08 * var(--tint-k)), calc(0.012 * var(--tint-k)), 0.04) h);
+  --chrome:oklch(from var(--seed) calc(.2 + var(--dark-lift)) min(calc(c * 0.09 * var(--tint-k)), calc(0.016 * var(--tint-k)), 0.047) h);
+  --chrome-2:oklch(from var(--seed) calc(.262 + var(--dark-lift)) min(calc(c * 0.09 * var(--tint-k)), calc(0.018 * var(--tint-k)), 0.054) h);
+  --tint-bar:oklch(calc(0.25 + var(--dark-lift)) calc(var(--tint-c-bar) * var(--tint-cap)) var(--tint-h));
+  --bar-1:var(--tint-bar);
+  --bar-2:oklch(calc(.27 + var(--dark-lift)) calc(var(--tint-c) * .0104) var(--tint-h));
+  --bar-edge:oklch(calc(0.36 + var(--dark-lift)) calc(var(--tint-c-bar) * var(--tint-cap) * 0.8) var(--tint-h));
+  --surface:oklch(from var(--seed) calc(.232 + var(--dark-lift)) min(calc(c * 0.09 * var(--tint-k)), calc(0.015 * var(--tint-k)), 0.054) h);
+  --surface-2:oklch(from var(--seed) calc(.27 + var(--dark-lift)) min(calc(c * 0.09 * var(--tint-k)), calc(0.017 * var(--tint-k)), 0.054) h);
+  --surface-3:oklch(from var(--seed) calc(.31 + var(--dark-lift)) min(calc(c * 0.09 * var(--tint-k)), calc(0.019 * var(--tint-k)), 0.061) h);
+  --border:oklch(from var(--seed) calc(.35 + var(--dark-lift)) min(calc(c * 0.09 * var(--tint-k)), calc(0.019 * var(--tint-k)), 0.061) h);
+  --border-strong:oklch(from var(--seed) calc(.43 + var(--dark-lift)) min(calc(c * 0.09 * var(--tint-k)), calc(0.02 * var(--tint-k)), 0.068) h);
+  --text:oklch(from var(--seed) calc(.95 + var(--dark-lift) * .3) min(calc(c * .02), .004) h);
+  --muted:oklch(from var(--seed) calc(.78 + var(--dark-lift) * .8) min(calc(c * .03), .006) h);
+  --faint:oklch(from var(--seed) calc(.66 + var(--dark-lift) * 1.1) min(calc(c * .03), .006) h);
+  --accent:oklch(from var(--accent-base) clamp(.5, l, .58) c h);
+  --accent-ink:oklch(from var(--accent-base) max(l, calc(.83 + var(--dark-lift) * .6)) min(c, .12) h);
+  --accent-soft:color-mix(in oklab,var(--accent) 20%,var(--surface)); /* UI audit C5: a tint in dark too (was 34%) */
+  
+  /* Foreground uses of the color (icons, links, selected labels) take the light ink in dark themes: the accent
+     itself is tuned as a fill under --on-accent and reads under 3:1 as an icon on a dark surface. */
+  --accent-text:var(--accent-ink);
+  /* Icons at rest: a light ink of the theme colour, lifted with the dark tone like the text. */
+  --icon-ink:oklch(from var(--accent-base) calc(.84 + var(--dark-lift) * .6) min(calc(c * .3), .07) h);
+  --shadow:0 16px 50px rgba(0,0,0,.38);
+}
+/* The dark tone only moves lightness. The private window keeps the deep default. */
+body{--dark-lift:0}
+body[data-dark-tone="dim"]:not(.private-mode){--dark-lift:.065}
+body[data-dark-tone="gray"]:not(.private-mode){--dark-lift:.13}
+/* Derived tokens on dark themes need their own rule: :where() above has zero specificity and would lose to body. */
+/* Audit 2026-12-06: the ring meets 3:1 against every colour beside it (surface-2/3, bars, the selected tint and hover), not
+   only the page; at 65% the darkest violet/plum rings fell to 2.4-2.98:1 on surface-3 and hover. */
+body:is(.dark,.theme-midnight,.private-mode){--tint-cap:.034}
+body.dark,body.theme-midnight,body.private-mode{--focus-ring:color-mix(in srgb,var(--accent) 45%,white)}
+/* High contrast and private windows keep today's neutral bars exactly: the bar tokens fall back to the chrome and border.
+   Tint «none» needs no rule: its bars keep the set's soft gradient (owner 2026-12-22). */
+body:is(.kx-high-contrast,.private-mode){--bar-1:var(--chrome);--bar-2:var(--chrome-2);--bar-edge:var(--border)}
+/* High contrast: the chosen color, darkened (light) or lightened (dark) until text on it reaches 7:1. */
+body.kx-high-contrast{--accent:oklch(from var(--accent-base) min(l, .4) c h);--on-accent:#fff;--icon-ink:var(--text)}
+body.kx-high-contrast:is(.dark,.theme-midnight,.private-mode){--accent:oklch(from var(--accent-base) max(l, .86) min(c, .14) h);--on-accent:#000}
+/* Selected-item text (audit 2026-12-06): --accent-text on the selected tint, and under the pointer, reaches 4.5:1.
+   Light: the text ink stops at oklch .42 (pale greens/teals/oranges were 3.4-4.4:1, 2.8 under the pointer); dark keeps
+   its light ink. High contrast: the pointer tint over a selected row stays light (14%), so the light ink in dark HC and
+   the dark ink in light HC keep their contrast (was 3.1 / 4.0:1). A custom accent sets its own text colour and wins. */
+body:not(.dark,.theme-midnight,.private-mode){--accent-text:oklch(from var(--accent-base) min(l, .42) c h)}
+body.kx-high-contrast,body.kx-high-contrast:is(.dark,.theme-midnight,.private-mode){--hover-selected-bg:color-mix(in oklab,var(--accent) 14%,transparent)}
+/* Status colours (audit 2026-12-06): one value per mode, each reading 4.5:1 as text on the surfaces and bars of its mode.
+   --warning-fill is the amber used as a fill under --on-warning (the safe-mode banner); --warning itself is text and icons. */
+body{--success:#0b6b4b;--warning:#8a5300;--warning-fill:#c27a15}
+body:is(.dark,.theme-midnight,.private-mode){--success:#4fd197;--warning:#f2b14f;--warning-fill:#c27a15}
+
+.tabstrip{box-shadow:inset 0 -1px 0 var(--bar-edge)}
+#verticalTabs.tabstrip{box-shadow:none}
+.bookmark-bar{border-top-color:color-mix(in oklab,var(--bar-edge) 60%,transparent)}
+body:is(.kx-high-contrast,.private-mode) .bookmark-bar{border-top-color:var(--border)}
+/* Current tab: the address row's layer, a quiet edge and the accent line under its title. */
+.tabstrip .tab.current{background:var(--bar-2);border-color:var(--bar-edge);box-shadow:0 1px 2px rgb(0 0 0/.06)}
+.tabstrip .tab.current::after{inset-inline:14px;height:2.5px;background:var(--accent)}
+:is(body.dark,body.theme-midnight,body.private-mode) .tabstrip .tab.current{box-shadow:none}
+:is(body.dark,body.theme-midnight,body.private-mode) .tabstrip .tab.current::after{background:var(--accent-text)}
+/* Text on the accent follows --on-accent. */
+.modalactions .primary,.primary{color:var(--on-accent)}
+/* Form boundaries carry the stronger field edge; quiet separators keep --border. Inner borderless fields
+   (the input inside the address capsule) only receive a color, never a border. */
+body :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"]),select,textarea),
+body :is(.address,.home-search,.kx-settings-search,.bm-search){border-color:var(--field-border)}
+
+
+
+:where(body){--wall-auto:#f8f8fb}
+:where(body.dark,body.theme-midnight,body.private-mode){--wall-auto:#0e101a}
+
+/* ---------- Customizer: a side panel beside the live browser ----------
+   The tabs and toolbar stay visible above it and the page beside it, so every choice is seen on the real browser. */
+#customizeModal .shade{top:var(--shell-height);place-items:stretch end;padding:8px;background:transparent;backdrop-filter:none}
+#customizeModal .modal{width:min(600px,calc(100vw - 16px));height:auto;border-radius:calc(16px*var(--r-k,1));box-shadow:var(--shadow),0 0 0 1px var(--border)}
+#customizeModal .kx-customizer{grid-template-columns:minmax(0,1fr) 168px}
+html[dir="ltr"] #customizeModal .kx-customizer{grid-template-columns:168px minmax(0,1fr)}
+#customizeModal .kx-customizer nav{padding:14px 8px;overflow:auto;gap:4px}
+#customizeModal .kx-custom-title{font-size:16px;padding:4px 10px 12px}
+#customizeModal .kx-customizer nav button{padding:7px 10px;font-size:12.5px;gap:9px}
+#customizeModal .kx-custom-content{padding:10px 12px 12px}
+/* Appearance window groups: small headings, 1px separators, and My themes with Reset kept at the foot of the list. */
+.kx-custom-group{display:flex;flex-direction:column;gap:2px}
+.kx-custom-heading{font-size:11px;font-weight:650;color:var(--muted);padding:6px 10px 3px;line-height:1.4}
+.kx-custom-heading span{font-weight:500}
+.kx-custom-sep{height:1px;background:var(--border);margin:6px 8px;flex:none}
+.kx-custom-footer{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:4px}
+#customizeModal .kx-customizer nav{gap:2px}
+#customizeModal .kx-customizer nav button{min-height:34px}
+@media(max-width:700px){.kx-custom-group,.kx-custom-footer{display:contents}.kx-custom-heading,.kx-custom-sep{display:none}}
+/* My themes: the name field beside its button, and each saved theme as a bordered row with its accent dot. */
+.kx-studio-save{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:10px 16px}
+.kx-custom-scroll .kx-studio-save .kx-select,.kx-studio-save .kx-select{flex:1 1 200px;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:0;border:0}
+.kx-studio-save .kx-select input{width:100%;min-height:34px;padding:0 10px;border:1px solid var(--field-border);border-radius:var(--zen-r-in);background:var(--input);color:var(--text)}
+.kx-saved-themes{display:flex;flex-direction:column;gap:6px;margin:10px 16px}
+.kx-saved-theme{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1));background:var(--surface)}
+.kx-saved-theme bdi{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.kx-saved-theme-dot{width:14px;height:14px;border-radius:50%;background:var(--swatch);flex:none;box-shadow:0 0 0 1px var(--border-strong)}
+.kx-saved-theme .kx-action{margin:0}
+
+/* Theme switch: the three brightness choices, equal thirds of one pill row. */
+.kx-theme-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2)}
+.kx-theme-switch button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 8px;border-radius:999px;color:var(--text);font-size:12px;font-weight:600;white-space:nowrap}
+.kx-theme-switch button:hover{background:var(--hover-bg)}
+.kx-theme-switch button.selected{background:var(--km-on-bg);color:var(--km-on-ink);box-shadow:var(--km-on-shadow)}
+
+/* Color grid: each dial shows the light surface (top), the accent (bottom right) and the deep accent (bottom left). */
+/* Each color is one solid circle with its name under it; the custom one keeps a dashed ring. */
+/* Contrast of the custom color on white: a sample, the ratio, and the fix when it is under 4.5:1. */
+/* Custom color picker: the square is saturation (left to right) and brightness (bottom to top) of the hue below it. */
+
+
+.kx-card-mode{display:grid;gap:7px;padding:8px;color:var(--text);font-size:12px;text-align:center}
+.kx-card-sample{position:relative;display:block;height:76px;border-radius:calc(10px*var(--r-k,1));overflow:hidden}
+
+/* Card modes: a small card drawn the way each mode draws the Home cards. */
+.kx-card-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px}
+@media(max-width:800px){.kx-card-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hb-card-sample>span{position:absolute;inset:12px;border-radius:calc(9px*var(--r-k,1))}
+
+/* ---------- Home cards ---------- */
+/* Floating: no card at all; a soft text shadow keeps the text readable on any wallpaper. */
+body[data-kx-card="floating"] :is(.home-league){background:transparent;border-color:transparent;backdrop-filter:none;box-shadow:none;text-shadow:var(--home-shadow)}
+/* Solid: opaque theme surfaces (existing rule in experience-v2.css), with a clear edge and a soft lift. */
+body[data-kx-card="solid"] :is(.home-league){border-color:var(--border);box-shadow:var(--shadow);backdrop-filter:none}
+body.kx-high-contrast[data-kx-card] :is(.home-customize-floating,.hark-home-button,.home-notes-floating,.quick-access-tile){backdrop-filter:none}
+
+/* .home-search keeps the field border from the form-boundary rule above: a plain .home-search rule here
+   (specificity 0,1,0) could never beat body :is(.home-search) (0,1,1), so its --border was dead. */
+body.kx-high-contrast .home-search:focus-within{border-color:var(--field-ring);box-shadow:0 0 0 2px var(--field-ring)}
+body.kx-high-contrast .home-search{background:var(--surface)!important;backdrop-filter:none!important;border:2px solid var(--border-strong)!important}
+
+
+/* Automatic wallpaper on Home: the wash of the chosen color (also used while a wallpaper folder loads). */
+body[data-wall-mode="auto"] .homeview .background::before{background:var(--wall-auto)}
+/* The KINAN light/dark artwork fills the whole window behind Home (cover, centred). */
+
+body[data-wall-mode="auto"] .homeview .background{background-color:#f8f8fb}
+body.dark[data-wall-mode="auto"] .homeview .background,body.theme-midnight[data-wall-mode="auto"] .homeview .background,body.private-mode[data-wall-mode="auto"] .homeview .background{background-color:#0e101a}
+/* The KINAN artwork covers the whole window (cover, centred), so no side fade mask is needed. */
+
+/* Background page: the two sources that are not a single picture. */
+.kx-folder-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--border);font-size:12px}
+.kx-folder-row strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-folder-row button{padding:6px 10px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface);color:var(--text)}
+.kx-folder-row button:hover{background:var(--hover-bg)}
+.kx-system-metrics>.kx-note{grid-column:1/-1;margin:4px 0 0}
+.kx-update-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 16px}
+.kx-update-status>:not(.kx-metric){grid-column:1/-1;margin:0}
+.kx-update-status .kx-folder-row{padding:0;border-top:0}
+
+/* ---------- Hover: every clickable answers the pointer ----------
+   Components keep their own hover rules, all on --hover-bg. These cover the controls that had none, and a selected
+   item under the pointer, so nothing clickable stays still. Home, danger and solid accent buttons keep their own. */
+:is(.recent-download-history,.kx-text-action,[data-kx-screenshot-folder],[data-kx-video-action],.kx-toggle):hover,
+body :is(#settingsView,.kx-customizer,#kinanSetup) :is(.kx-action,summary,button:not([class])):not(:disabled):hover,
+body :is(#settingsView,.kx-customizer) select:not(:disabled):hover{background:var(--hover-bg)}
+:is(.kx-settings-nav,.kx-customizer nav) button.selected:hover{background:var(--hover-selected-bg)}
+/* (a chosen option of a choice group, the Light / Dark / Device tiles included, keeps its legal-switch look under the
+   pointer: kinan-motion.css §15) */
+.kx-toggle{border-radius:var(--zen-r-in)}
+/* A switch row that runs edge to edge in a settings card (also inside a part drawn later, like the ad blocker's) keeps
+   square corners, so its top line meets the card's edges (rounded, the line curved up at both ends and the card looked
+   open). The built-in add-on switches are boxed on purpose and keep theirs. */
+.kx-group .kx-toggle:not(.kx-internal-addon>.kx-toggle){border-radius:0}
+
+/* ---------- Dropdowns: drawn by the browser in the theme, not by Windows ----------
+   appearance:base-select keeps the real <select> (keyboard, screen readers, the change events the settings code
+   listens to) and lets its button take the theme. Each component keeps its own box size; only the shared look is set here. */
+body select{appearance:base-select;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+body select:disabled{cursor:default}
+body select::picker-icon{content:'';flex:none;width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;
+ color:var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform var(--t-quick)}
+/* The list itself is the browser's one menu (ui/kinan-select.js, kinan-motion.css §14): no ring while it is open, no
+   list of its own here. */
+
+/* ---------- Action buttons in Settings and the appearance window ----------
+   Every .kx-action is a button: its own border, its icon beside its label, sized to its words and kept off the
+   card's edge. Some pages laid them out as full-width borderless rows, which read as plain text, with the icon
+   pushed to the far side. Layout (grid cells, flex basis) stays with each component. */
+:is(#settingsView,.kx-customizer,#kinanSetup) .kx-action{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;max-width:100%;box-sizing:border-box;
+ min-height:36px;padding:7px 14px;border:1px solid var(--border-strong);border-radius:var(--r-md,8px);
+ background:var(--surface-2);color:var(--text);text-align:center;font-size:13px;line-height:1.3}
+:is(#settingsView,.kx-customizer,#kinanSetup) .kx-action:not(:disabled):hover{background:var(--hover-bg);border-color:color-mix(in oklab,var(--accent) 45%,var(--border-strong))}
+:is(#settingsView,.kx-customizer,#kinanSetup) .kx-action:disabled{opacity:.55;cursor:default}
+:is(#settingsView,.kx-customizer,#kinanSetup) .kx-action .kx-action-icon{flex:none}
+/* A button that stands alone in a card sits on the card's own inset, never on its edge. */
+:is(#settingsView,.kx-customizer) .kx-group>.kx-action{margin:10px 16px}
+:is(#settingsView,.kx-customizer) .kx-group>.kx-action+.kx-action{margin-inline-start:0}
+.kx-profile-form .kx-action{justify-self:start}
+.kx-acc-add .kx-action{flex:none}
+body.kx-high-contrast :is(#settingsView,.kx-customizer,#kinanSetup) .kx-action{border:2px solid var(--text)}
+.kx-internal-addon>.kx-action{align-self:flex-start}
+
+/* Themes page: the filter row, a picture or CSS gradient per theme, the «modified» badge and the way back. */
+
+body.private-mode[data-look-tint]{--tint-k:1;--tint-s:1;--tint-c:var(--tint-c-soft);--tint-c-bar:var(--tint-c-bar-soft)}
+
+body[data-kx-card] #homeView :is(.home-customize-floating,.hark-home-button,.home-notes-floating){position:fixed}
+
+/* KINAN tips (kinan-hint.js): the «?» beside a control and its translucent tip, in the active theme's colors. */
+.k-hint{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;margin-inline:6px 0;border-radius:50%;
+  border:1px solid color-mix(in oklab,var(--text) 34%,transparent);color:var(--muted);font:600 10px/1 inherit;cursor:help;
+  vertical-align:middle;user-select:none;-webkit-app-region:no-drag}
+.k-hint:hover,.k-hint:focus-visible{color:var(--accent-text,var(--accent));border-color:currentColor;outline:none}
+.k-hint-tip{position:fixed;z-index:2147483000;pointer-events:none;padding:7px 10px;border-radius:calc(10px*var(--r-k,1));font-size:12px;line-height:1.55;
+  color:var(--text);background:color-mix(in oklab,var(--surface) 78%,transparent);border:1px solid color-mix(in oklab,var(--border) 80%,transparent);
+  box-shadow:0 8px 24px rgb(0 0 0 / .16);
+  opacity:0;transform:translateY(2px);transition:opacity var(--t-fast) var(--ease-settle),transform var(--t-fast) var(--ease-settle);white-space:normal;overflow-wrap:anywhere}
+.k-hint-tip.k-hint-tip-on{opacity:1;transform:none}
+/* Drawn by the window's tip view over a website (kinan-hint.js floatTip): the shell's copy keeps its size and place, unseen. */
+.k-hint-tip.k-hint-tip-remote{visibility:hidden;transition:none}
+.k-hint-tip ul{margin:0;padding-inline-start:16px}
+.k-hint-tip li+li{margin-top:4px}
+body.kx-reduced-motion .k-hint-tip{transition:none}
+body.kx-high-contrast .k-hint-tip{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:var(--text)}
+
+/* Tab hover preview (app-tab-preview.js): KINAN's own card under a tab, in the theme's colors: title, site, then the page picture. */
+.tab-preview{position:fixed;z-index:var(--layer-menu);width:248px;padding:6px;border-radius:calc(12px*var(--r-k,1));display:grid;gap:3px;pointer-events:none;
+  background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow)}
+.tab-preview[hidden]{display:none}
+.tab-preview-shot{margin-top:3px;border-radius:var(--zen-r-in);overflow:hidden;background:var(--surface-2,var(--surface));max-height:160px}
+.tab-preview-shot img{display:block;width:100%;height:auto}
+.tab-preview strong{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 4px 0}
+.tab-preview span{font-size:11px;color:var(--muted);padding:0 4px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+
+/* Home as one pane: the page view covers the other half, so Home is laid out in its own half only. */
+body[data-split-home] #quickSidebar{display:none!important}
+body[data-split-home] #homeView{width:calc((100% - var(--vtabs-width,0px))/2 - 3px);padding-inline:0!important}
+body[data-split-home="left"] #homeView{margin-right:auto}
+body[data-split-home="right"] #homeView{margin-left:auto}
+body[data-split-home="left"][data-vtabs-side="left"] #homeView{margin-left:var(--vtabs-width,0px)}
+body[data-split-home="right"][data-vtabs-side="right"] #homeView{margin-right:var(--vtabs-width,0px)}
+/* Home beside Home: the complete Home root is copied into the other pane; keep both panes equal and avoid duplicate
+   floating controls, while the copied root remains independently clickable to activate its tab. */
+#homeView.home-mirror{position:fixed;z-index:0;width:calc((100% - var(--vtabs-width,0px))/2 - 3px);height:auto;overflow:hidden;cursor:default;inset-block:auto;padding-inline:0!important}
+#homeView.home-mirror[hidden]{display:none}
+#homeView.home-mirror[data-side="left"]{left:0;right:auto;margin:0}
+#homeView.home-mirror[data-side="right"]{right:0;left:auto;margin:0}
+body[data-vtabs-side="left"] #homeView.home-mirror[data-side="left"]{left:var(--vtabs-width,0px)}
+body[data-vtabs-side="right"] #homeView.home-mirror[data-side="right"]{right:var(--vtabs-width,0px)}
+#homeView.home-mirror :is(.home-customize-floating,.hark-home-button,.home-notes-floating,.kn-layer){display:none!important}
+
+/* Focus without rings (Sami, batch 3), as in Chrome. A text field shows the caret and, for a plain field, a thin border
+   in the theme color; never the thick dark outline (Chromium marks a clicked text field :focus-visible too, so that
+   outline appeared on every click). The address bar takes no outline at all and the Home search box only lifts a
+   little. Buttons, switches and links keep their keyboard ring; high contrast keeps every ring. */
+body:not(.kx-high-contrast) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="button"],[type="submit"]),textarea):is(:focus,:focus-visible){outline:0}
+body:not(.kx-high-contrast) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],[type="button"],[type="submit"]),textarea):focus,
+body:not(.kx-high-contrast) select:focus-visible{
+  border-color:color-mix(in oklab,var(--accent) 70%,var(--field-border,var(--border)));box-shadow:none}
+body:not(.kx-high-contrast) .address:focus-within{background:color-mix(in srgb,var(--text) 6%,var(--chrome-2))}
+body:not(.kx-high-contrast) .address:focus-within{border-color:transparent;box-shadow:none}
+body:not(.kx-high-contrast) .home-search:focus-within{border-color:var(--border);box-shadow:0 8px 28px rgba(0,0,0,.14)}
+body:not(.kx-high-contrast) :is(.kx-settings-search,.bm-search,.command-input,.kc-search,.tab-search-field):focus-within{outline:0;box-shadow:none;border-color:color-mix(in oklab,var(--accent) 70%,var(--field-border,var(--border)))}
+body:not(.kx-high-contrast) :is(.address,.home-search,.kx-settings-search,.bm-search,.command-input,.kc-search) input:is(:focus,:focus-visible){border-color:transparent;box-shadow:none;outline:0}
+/* Choosing a theme repaints at once (app.js applyTheme): nothing transitions or animates meanwhile, so the window never shakes. */
+/* Transitions only: lifting animation:none replays every CSS animation (the Customize sheet slid in again var(--t-slow) after each choice). */
+body.kx-theme-switching *,body.kx-theme-switching *::before,body.kx-theme-switching *::after{transition:none!important}
+body.kx-no-hints .k-hint{display:none}
+/* Tap targets (audit 2026-12-06, WCAG 2.5.8): every control answers over at least 24x24. The picker's brightness slider
+   and the two search fields (16-21px tall) reach 24px inside the same row height; the Home prayer refresh chip keeps its drawn
+   size and answers over a slightly larger area. Checked by scripts/tap-target-runtime.js (npm run check:tap-targets). */
+input[data-kx-grad-v]{min-height:24px;margin-block:-2px}
+#query,#kxSettingsFilter{min-height:24px}
+.prayer-refresh{position:relative}.prayer-refresh::before{content:"";position:absolute;inset:-2px 0}

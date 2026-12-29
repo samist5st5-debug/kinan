@@ -1,0 +1,1840 @@
+/* KINAN Browser Experience V2
+   Fresh shell/home/settings/customizer system inspired by the supplied browser UX references.
+   VPN, ad blocker and extension integrations remain wired through the existing Electron bridges. */
+
+:root{
+  color-scheme:light;
+  --shell-height:130px;
+  --layer-wallpaper:0;--layer-content:20;--layer-chrome:50;--layer-sidebar:60;
+  --layer-popover:100;--layer-menu:110;--layer-backdrop:200;--layer-modal:210;
+  --layer-nested:220;--layer-toast:300;
+  --chrome:#f3f4f6;
+  --chrome-2:#ffffff;
+  --page:#f7f8fb;
+  --surface:#ffffff;
+  --surface-2:#f5f6f9;
+  --surface-3:#eceef3;
+  --text:#1e2430;
+  --muted:#6f7683;
+  --faint:#9aa1ad;
+  --border:#dfe2e8;
+  --border-strong:#cfd4dd;
+  --accent:#5848e8;
+  --accent-soft:#eeecff;
+  --accent-ink:#4338ca;
+  --kinan:#117e92;
+  --danger-fill:#c33c52; /* UI audit S1: the one destructive red (fills); --danger is the text/line red */
+  --danger:var(--danger-fill);
+  --success:#16825e;
+  --warning:#c27a15;
+  --warning-fill:#c27a15; /* audit 2026-12-06: amber as a fill under --on-warning; theme-system.css sets per-mode text values */
+  --on-danger:#fff; /* S5: ink on --danger-fill / --btn-danger */
+  --on-warning:#1a1300; /* S5: ink on --warning */
+  --private-fill:#362f61; /* S5: private-window badge */
+  --private-ink:#eeeaff;
+  --shadow:0 14px 44px rgba(24,31,44,.16);
+  --wall-opacity:.86;
+  --wall-blur:0px;
+  --wall-position:center center;
+  --wall-image:none;
+  font-family:"Segoe UI Variable","Segoe UI",Tahoma,Arial,sans-serif;
+}
+/* Theme colors are derived in theme-system.css; dark themes only switch the native controls here. */
+body.dark,body.theme-midnight,body.private-mode{color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--page);color:var(--text)}
+body{font-size:13px}
+button,input,select,textarea{font:inherit}
+button{border:0;background:transparent;color:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.42}
+/* Scrollbars follow the theme instead of Chromium's default light trough, which read as a bright stripe on dark themes. */
+*{scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;
+  scrollbar-color:color-mix(in srgb,var(--text) 28%,transparent) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+/* Radius audit (owner, 2026-12-10): in a rounded menu or popover the native thin bar (the * rule above) ran its arrows and thumb into the
+   rounded corners. These take the styled bar instead (scrollbar-width/color back to auto, which Chromium needs before it reads the
+   ::-webkit-scrollbar rules); its track stops short of the corners and has no arrow buttons. */
+body :is(.kinan-main-menu,#kxSubmenu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.home-add-menu,.downloads-popover,.autofill-save-bubble,.address-suggest){scrollbar-width:auto;scrollbar-color:auto}
+:is(.kinan-main-menu,#kxSubmenu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.home-add-menu,.downloads-popover,.autofill-save-bubble,.address-suggest)::-webkit-scrollbar-track{margin-block:calc(var(--r-lg,16px)*.75)}
+:is(.kinan-main-menu,#kxSubmenu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.home-add-menu,.downloads-popover,.autofill-save-bubble,.address-suggest)::-webkit-scrollbar-button{display:none;width:0;height:0}
+/* Same for the rounded windows that scroll (owner 2026-12-10): dialogs, Customize and its list, the command bar results, the
+   sports drawer. Their track stops short of their own, larger corner. */
+body :is(#dialogRoot .modal,#confirmRoot .modal,#customizeModal .modal,.kx-custom-scroll,.command-results,.kc-drawer-body){scrollbar-width:auto;scrollbar-color:auto}
+:is(#dialogRoot .modal,#confirmRoot .modal,#customizeModal .modal,.kx-custom-scroll)::-webkit-scrollbar-track{margin-block:calc(var(--r-xl,20px)*.75)}
+:is(.command-results,.kc-drawer-body)::-webkit-scrollbar-track{margin-block:calc(var(--r-md,12px)*.75)}
+:is(#dialogRoot .modal,#confirmRoot .modal,#customizeModal .modal,.kx-custom-scroll,.command-results,.kc-drawer-body)::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{min-height:36px;border:2px solid transparent;border-radius:999px;
+  background:color-mix(in srgb,var(--text) 28%,transparent);background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--text) 42%,transparent);background-clip:padding-box}
+[hidden]{display:none!important}
+
+/* ---------------- Browser shell ---------------- */
+.browser-chrome{
+  position:relative;z-index:var(--layer-chrome);width:100%;height:auto;
+  background:var(--bar-1);border-bottom:1px solid var(--bar-edge);
+  box-shadow:0 1px 0 color-mix(in srgb,var(--chrome-2) 45%,transparent);
+  user-select:none;
+}
+.tabstrip{
+  height:44px;display:flex;align-items:flex-end;gap:5px;
+  background:var(--bar-1);-webkit-app-region:drag;
+  padding-block:3px 0;
+}
+html[dir="rtl"] .tabstrip{direction:rtl;padding:3px 10px 0 158px}
+html[dir="ltr"] .tabstrip{direction:ltr;padding:3px 158px 0 10px}
+.tabstrip .brand,.tabstrip .tabs,.tabstrip .tab,.tabstrip button,.private-badge{-webkit-app-region:no-drag}
+.browser-chrome :is(button,input,select,a),.chrome-popover,.chrome-popover *,
+.kinan-main-menu,.kinan-main-menu *,.tab-context-menu,.tab-context-menu *,
+.modal,.modal *,#settingsView,#settingsView *{-webkit-app-region:no-drag}
+.kinan-native-menu-open .tabstrip,body.kx-native-select-open .tabstrip,body:has(select:open) .tabstrip{-webkit-app-region:no-drag!important}
+.brand{height:39px;display:flex;align-items:center;gap:7px;padding:0 8px;flex:0 0 auto;color:var(--muted)}
+.tabs{height:42px;display:flex;align-items:flex-end;gap:3px;min-width:0;flex:1;max-width:none;overflow:hidden;direction:inherit;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabstrip .tab{
+  position:relative;min-width:0;max-width:230px;flex:0 0 var(--tab-width,130px);width:var(--tab-width,130px);
+  display:flex;align-items:center;gap:7px;padding:0 10px;
+  border-radius:calc(10px*var(--r-k,1)) calc(10px*var(--r-k,1)) 0 0;color:var(--muted);
+  background:transparent;border:1px solid transparent;border-bottom:0;
+  transition:background-color var(--t-fast),color var(--t-fast),border-color var(--t-fast)}
+.tabstrip .tab:hover{background:var(--hover-bg);color:var(--text)}
+.tabstrip .tab.current{
+  background:var(--chrome-2);color:var(--text);border-color:var(--border)
+}
+.tabstrip .tab.current::after{
+  content:"";position:absolute;inset-inline:12px;bottom:0;height:2px;border-radius:2px;background:var(--accent-text)
+}
+/* A tab title keeps its own direction (dir="auto"), so an English title in the Arabic window is cut at its end,
+   not its start; it still sits on the window's reading side. */
+html[dir="rtl"] .tabstrip .tabname{text-align:right}
+html[dir="ltr"] .tabstrip .tabname{text-align:left}
+.tabstrip .tab-favicon{width:18px;height:18px;object-fit:contain;border-radius:3px}
+.tabstrip .tabclose{width:18px;height:18px;display:grid;place-items:center;border-radius:calc(5px*var(--r-k,1));color:var(--muted);opacity:.55}
+.tabstrip .tabclose:hover{background:var(--hover-bg);color:var(--text);opacity:1}
+.tabstrip .tab:not(.current):not(:hover) .tabclose{opacity:0}
+.tab-action{width:29px;height:29px;display:grid;place-items:center;border-radius:var(--zen-r-in);color:var(--icon-ink);flex:0 0 29px;margin-bottom:2px}
+.tab-action:hover{background:var(--hover-bg);color:var(--accent-text)}
+.window-drag-spacer{flex:1 1 auto;min-width:36px;height:30px}
+.private-badge{align-self:center;margin-bottom:3px;padding:5px 9px;border-radius:calc(12px*var(--r-k,1));background:var(--private-fill,#362f61);color:var(--private-ink,#eeeaff);font-size:11px}
+
+.navigation{
+  height:48px;display:grid;grid-template-columns:auto minmax(280px,1fr) auto;
+  align-items:center;gap:9px;padding:4px 8px;direction:ltr;background:var(--bar-2);
+}
+/* The row is laid out as the mirror of the language: Arabic (the reference) lays it out left to right, so back,
+   forward and reload end up on the right next to the address bar's lock; English lays the same markup out right to
+   left, which puts them on the left and the main menu on the right. The address itself is dir="ltr" in both. */
+html[dir="ltr"] .navigation{direction:rtl}
+.toolbar-cluster{display:flex;align-items:center;gap:3px}
+.toolbar-button{
+  position:relative;width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;
+  border-radius:calc(9px*var(--r-k,1));color:var(--icon-ink);font-size:21px;
+}
+/* Every icon rests in the theme's icon ink (--icon-ink, theme-system.css) and takes the accent under the pointer,
+   on keyboard focus and when its feature is on; warnings keep their own colour. */
+.toolbar-button:hover{background:var(--hover-bg);color:var(--accent-text)}
+:is(.toolbar-button,.tab-action,#quickSidebar button):focus-visible{color:var(--accent-text)}
+.toolbar-button[hidden]{display:none}
+/* Buttons with a badge wrap their icon in a span: it must be a centred box, or the icon sits on the text baseline ~4px low. */
+.toolbar-button>span:first-child{display:grid;place-items:center;width:100%;height:100%;line-height:0}
+.toolbar-button>span:first-child>i{display:grid;place-items:center;line-height:0}
+.nav-extensions svg{transform:translateY(.9px)}
+.toolbar-button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Ad blocker and video skip are on most of the time: their line rests in the same ink as every other icon and the
+   on state is the accent tone inside it (kinan-icons.css); hover and focus take the accent like the rest. */
+.nav-vpn.is-connected{color:var(--accent-text)}
+.nav-vpn.is-connecting,.nav-vpn.is-disconnecting{color:var(--accent-text)}
+.nav-vpn.is-warning,.nav-video-skip.is-warning{color:var(--accent-text)}
+.nav-vpn.is-missing{color:var(--faint)}
+.nav-downloads.has-active{color:var(--accent-text)}
+/* Update pill (0.9.76): shown only when a verified update waits, in the theme colour like Chrome's "Update". */
+.toolbar-button.nav-update{width:auto;flex:0 0 auto;gap:6px;padding-inline:10px 12px;grid-auto-flow:column;border-radius:calc(19px*var(--r-k,1));
+  color:var(--accent-text);background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 45%,transparent);font-size:13px;font-weight:600}
+.toolbar-button.nav-update:hover{color:var(--accent-text);background:color-mix(in oklab,var(--accent) 22%,var(--accent-soft))}
+.toolbar-button.nav-update[hidden]{display:none}
+.toolbar-button.nav-update[data-age="warn"]{color:var(--warning);background:color-mix(in oklab,var(--warning) 14%,transparent);border-color:color-mix(in oklab,var(--warning) 55%,transparent)}
+.toolbar-button.nav-update[data-age="urgent"]{color:var(--danger);background:color-mix(in oklab,var(--danger) 12%,transparent);border-color:color-mix(in oklab,var(--danger) 55%,transparent)}
+.nav-update svg{width:18px;height:18px}
+.nav-update-label{white-space:nowrap;line-height:1}
+/* A finished (green) or failed (red) download stays on the button until the list is opened. */
+.nav-downloads.has-done{color:var(--accent-text)}
+.nav-downloads.has-failed{color:var(--danger)}
+.nav-downloads.has-done .nav-badge{background:var(--accent)}
+.nav-downloads.has-failed .nav-badge{background:var(--danger-fill)}
+[data-drag-download],.downloads-popover button,#dialogRoot[data-dialog-kind="download-manager"] button{cursor:default}
+.nav-downloads{position:relative}
+/* Progress: a thin line under the icon while transfers run (Sami, 2026-11-16: no ring around the button).
+   It fills from the reading start (right in Arabic), and disappears once nothing runs; the badge keeps the count. */
+.download-line{position:absolute;inset-inline:8px;bottom:4px;height:2.5px;border-radius:2px;background:color-mix(in oklab,var(--border-strong,var(--border)) 70%,transparent);overflow:hidden;display:none;pointer-events:none}
+.nav-downloads.has-ring .download-line{display:block}
+/* The toolbar row is laid out LTR, so the line takes the page's own reading direction. */
+html[dir="rtl"] .download-line{direction:rtl}html[dir="ltr"] .download-line{direction:ltr}
+.download-line-bar{position:absolute;inset-block:0;inset-inline-start:0;width:calc(var(--download-percent,0) * 1%);border-radius:inherit;background:var(--accent-text);transition:width var(--t-slow) var(--ease-settle)}
+.nav-downloads.is-paused .download-line-bar{opacity:.55}
+.nav-downloads.is-indeterminate .download-line-bar{width:35%;animation:kinan-line-slide var(--t-loop) var(--ease-wave) infinite}
+.nav-downloads.is-indeterminate.is-paused .download-line-bar{animation:none}
+@keyframes kinan-line-slide{0%{inset-inline-start:-35%}100%{inset-inline-start:100%}}
+@media(prefers-reduced-motion:reduce){.download-line-bar{transition:none}.nav-downloads.is-indeterminate .download-line-bar{animation:none;inset-inline-start:0}}
+.nav-downloads.has-active>span:first-child{animation:kinan-download-pulse var(--t-loop) var(--ease-wave) infinite}
+@keyframes kinan-download-pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+.nav-badge{
+  position:absolute;min-width:14px;height:14px;inset-block-start:1px;inset-inline-end:0;
+  display:grid;place-items:center;padding:0 3px;border-radius:calc(7px*var(--r-k,1));background:var(--accent);color:var(--on-accent);font-size:8px;font-weight:700
+}
+.omnibox-wrap{display:flex;justify-content:center;min-width:0}
+.address{
+  width:min(100%,1160px);height:38px;display:flex;align-items:center;gap:7px;
+  border:1px solid transparent;background:color-mix(in srgb,var(--text) 6%,var(--chrome-2));border-radius:10px;padding:0 7px;
+  transition:border-color var(--t-fast),background-color var(--t-fast),box-shadow var(--t-fast);
+}
+.address:focus-within{background:var(--surface);border-color:var(--field-ring)}
+.address input{
+  flex:1;min-width:0;height:30px;border:0;background:transparent;outline:0;color:var(--text);font-size:12px;text-align:center
+}
+/* --muted, not --faint: --faint read 4.23:1 in dark; muted reaches about 6.5:1 and stays quieter than the text. */
+.address input::placeholder{color:var(--muted)}
+.address-search{width:18px;color:var(--faint);display:grid;place-items:center}
+.connection-button{width:25px;height:25px;padding:0;display:grid;place-items:center;border-radius:calc(7px*var(--r-k,1));color:var(--muted);font-size:16px}
+.connection-button:hover{background:var(--hover-bg);color:var(--text)}
+
+.bookmark-bar{
+  position:relative;height:40px;display:flex;align-items:center;gap:5px;padding:3px 9px;
+  overflow:visible;background:var(--bar-2);border-top:1px solid color-mix(in srgb,var(--border) 65%,transparent);
+}
+.bookmark-bar-items{display:flex;align-items:center;gap:4px;min-width:0;flex:1;overflow:hidden}
+.bookmark-bar-entry{min-width:0;flex:0 0 auto}
+.bookmark-bar-entry[hidden]{display:none}
+.bookmark-bar button{
+  height:33px;display:flex;align-items:center;gap:6px;padding:0 8px;border-radius:calc(7px*var(--r-k,1));
+  color:var(--muted);font-size:12px;white-space:nowrap;max-width:230px
+}
+.bookmark-bar button:hover{background:var(--hover-bg);color:var(--text)}
+.bookmark-bar button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* An English title in the Arabic bar ellipsises at its own end, not its start (visual audit 2026-12-28, items 8/9). */
+.bookmark-bar-item>span:nth-child(2),.bookmark-bar-menu button>span:last-child{unicode-bidi:plaintext}
+.bookmark-bar-manage{font-weight:650}
+.bookmark-bar-more{font-size:18px;min-width:30px;justify-content:center}
+.bookmark-bar-menu{position:fixed;z-index:var(--layer-menu);width:min(340px,calc(100vw - 18px));max-height:min(65vh,480px);overflow:auto;padding:6px;border:1px solid var(--border-strong);border-radius:calc(10px*var(--r-k,1));background:var(--surface);box-shadow:0 12px 30px rgba(0,0,0,.2);direction:inherit}
+.bookmark-bar-menu button{width:100%;height:32px;max-width:none;justify-content:flex-start;padding-inline-start:calc(8px + var(--bookmark-depth,0) * 16px);font-size:11px}
+.bookmark-bar-menu button:hover,.bookmark-bar-menu button:focus-visible{background:var(--hover-bg);color:var(--text)}
+.bookmark-menu-heading{display:flex;align-items:center;gap:6px;min-height:28px;padding:5px 8px;padding-inline-start:calc(8px + var(--bookmark-depth,0) * 16px);font-size:11px;color:var(--muted);font-weight:700}
+.bookmark-menu-empty{margin:8px;padding:8px;color:var(--muted);font-size:11px}
+
+/* Home has one fixed composition, independent of themes and surface modes. */
+.homeview .background{position:absolute;z-index:var(--layer-wallpaper);inset:0;overflow:hidden}
+.homeview .background::before{content:"";position:absolute;inset:calc(-1 * var(--wall-blur));background:var(--wall-source);background-size:var(--wall-fit);background-position:var(--wall-position);background-repeat:no-repeat;opacity:var(--wall-opacity);filter:blur(var(--wall-blur))}
+.home-shade{position:absolute;z-index:1;inset:0;pointer-events:none;background:rgba(0,0,0,var(--wall-dim))}
+.home-shade::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--wall-overlay))}
+.dashboard-main{--home-ink:#fcfcf7;--home-muted:rgba(255,255,249,.78);--home-surface:rgba(21,32,33,.16);--home-border:rgba(255,255,255,.18);--home-shadow:0 2px 12px rgba(0,0,0,.25);z-index:var(--layer-content);color:var(--home-ink);text-shadow:var(--home-shadow)}
+body[data-home-tone="dark"] .dashboard-main,.dashboard-main [data-wall-tone="dark"]{--home-ink:#182c32;--home-muted:rgba(18,37,43,.8);--home-surface:rgba(250,250,241,.22);--home-scrim:rgba(252,252,246,.88);--home-border:rgba(20,39,42,.18);--home-shadow:0 1px 10px rgba(255,255,255,.3)}
+.dashboard-main [data-wall-tone]{color:var(--home-ink);text-shadow:var(--home-shadow)}
+.dashboard-main [data-wall-tone="light"]{--home-ink:#fcfcf7;--home-muted:rgba(255,255,249,.82);--home-surface:rgba(21,32,33,.16);--home-border:rgba(255,255,255,.18);--home-shadow:0 2px 12px rgba(0,0,0,.25)}
+.home-search{height:46px;display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.55);padding:5px 8px;border-radius:calc(24px*var(--r-k,1));background:var(--surface);color:var(--text);box-shadow:0 6px 24px rgba(0,0,0,.09);text-shadow:none}
+.home-search-engine,.home-search-symbol{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%}
+.home-search-engine:hover,.home-search-symbol:hover{background:var(--km-hl)}
+.home-search-engine img{width:24px;height:24px;object-fit:contain}
+.home-search input{flex:1;min-width:0;background:transparent;color:inherit;border:0;outline:0;text-align:start;padding:0 6px;font-size:13px}
+.home-search input::placeholder{color:var(--muted)}
+.home-search-symbol{font-size:23px;color:var(--muted)}
+/* Home weather card (ui/app-widgets.js): compact by default, full adds the details and three days. */
+.wx-card{display:flex;flex-direction:column;gap:6px;min-width:0}.wx-main{display:flex;align-items:center;gap:12px}
+
+.wx-temp{font-size:28px;font-weight:400;line-height:1;font-variant-numeric:tabular-nums}
+
+.wx-city{all:unset;cursor:pointer;font-size:12px;font-weight:600;color:var(--home-ink);border-radius:calc(4px*var(--r-k,1));max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wx-city:hover{text-decoration:underline}
+.wx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11px;color:var(--home-muted)}.wx-hl{display:inline-flex;gap:8px}.wx-hl b{color:var(--home-ink);font-weight:600}
+
+.wx-facts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--home-muted)}.wx-facts b{color:var(--home-ink);font-weight:600}
+.wx-days{display:flex;flex-direction:column;gap:2px;list-style:none;margin:0;padding:0;max-width:220px}.wx-days li{display:grid;grid-template-columns:1fr 16px 32px 28px;align-items:center;gap:8px;font-size:11px;color:var(--home-muted)}
+.wx-days b{color:var(--home-ink);font-weight:600}
+.wx-empty{flex-direction:row;align-items:center;gap:12px}.wx-empty-text{display:flex;flex-direction:column;align-items:start;gap:4px}.wx-empty strong{font-size:12px;font-weight:600}
+
+.wx-stale .wx-temp{opacity:.75}.wx-note{font-size:11px;color:var(--home-muted)}
+.digital-time>span{unicode-bidi:isolate}.digital-period{font-size:.36em;font-weight:500;letter-spacing:0;opacity:.8;margin-inline-end:.25em}
+.date-compact{display:flex;flex-direction:column;gap:4px}.date-line{font-size:13px;color:var(--home-muted)}.date-line-lead{font-size:17px;font-weight:600;color:var(--home-ink)}
+.kx-city-input{padding:8px 12px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:transparent;color:inherit;font:inherit}
+
+
+.home-center-stage{display:flex;flex-direction:column;align-items:center}
+.home-daily{position:relative}
+
+
+.prayer-live{display:flex;flex-direction:column;gap:5px}.prayer-current-row{display:flex;align-items:center;gap:12px}.prayer-current-name{display:flex;flex-direction:column;gap:3px}.prayer-current-name strong{font-size:13px;font-weight:600}.prayer-time-main{font-size:12px;white-space:nowrap}.prayer-loading{font-size:11px;color:var(--home-muted)}.prayer-refresh{padding:3px 5px;font-size:11px;border:1px solid var(--home-border);border-radius:calc(5px*var(--r-k,1));align-self:start}
+.home-top-sites{width:100%;min-width:0}.quick-access-tile{position:relative;width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:calc(13px*var(--r-k,1));background:var(--home-surface);border:1px solid var(--home-border);color:var(--home-ink);text-decoration:none;scroll-snap-align:start;transition:background-color var(--t-quick),transform var(--t-quick)}
+.quick-access-tile:hover{background:color-mix(in srgb,var(--home-ink) 15%,transparent);transform:translateY(-2px)}
+.site-icon-frame,.windows-app-icon-frame{display:grid;place-items:center;width:30px;height:30px}.site-favicon,.windows-app-icon{width:30px;height:30px;object-fit:contain;border-radius:calc(5px*var(--r-k,1))}.site-initial{font-size:17px;font-weight:600}.app-fallback-icon{width:28px;height:28px;color:var(--home-muted)}.app-fallback-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5}
+
+.home-right-rail{direction:inherit}
+.home-league{width:100%;padding:12px 14px;border-radius:calc(14px*var(--r-k,1));border:1px solid var(--home-border);background:var(--home-surface);backdrop-filter:blur(8px);line-height:1.35}
+.home-league h2{font-size:12px;font-weight:600;margin:0 0 12px}
+body[data-kx-card="solid"] .home-league{background:var(--surface);color:var(--text);text-shadow:none;--home-ink:var(--text);--home-muted:var(--muted);--home-border:var(--border)}
+.dashboard-main [data-wall-tone="light"]{--home-scrim:rgba(12,17,24,.82)}
+body[data-kx-card="floating"] .home-league{background:transparent;border-color:transparent;backdrop-filter:none}
+/* A region keeps this class only while its own ink falls under AA over the wallpaper there, so the scrim is laid
+   exactly where the text would be hard to read and nowhere else. Content contrast raises it, never removes it. */
+.dashboard-main .home-mixed-region{position:relative}
+.dashboard-main .home-mixed-region::before{content:"";position:absolute;inset:-10px;z-index:-1;border-radius:calc(22px*var(--r-k,1));background:var(--home-scrim,var(--home-surface));opacity:calc(.2 + var(--content-clarity,.5) * .55);filter:blur(12px);pointer-events:none}
+.home-customize-floating{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--home-border);border-radius:50%;background:var(--home-surface);color:var(--home-ink);font-size:18px;backdrop-filter:blur(8px)}
+.home-customize-floating:hover{background:color-mix(in srgb,var(--home-ink) 15%,transparent)}
+/* Home: round Hark button beside the customize button (it toggles the same card as the toolbar icon). */
+.hark-home-button{width:36px;height:36px;padding:0;display:grid;place-items:center;border:1px solid var(--home-border);border-radius:50%;background:var(--home-surface);backdrop-filter:blur(8px)}
+.hark-home-button:hover{background:color-mix(in srgb,var(--home-ink) 15%,transparent)}
+.hark-home-button[aria-pressed="true"]{border-color:var(--home-ink)}
+.hark-logo{width:20px;height:20px;object-fit:contain;display:block}
+.hark-logo-on-dark{display:none}
+body.dark .hark-logo-on-dark,body.theme-midnight .hark-logo-on-dark,body.private-mode .hark-logo-on-dark{display:block}
+/* Native HTML5 video fullscreen hides KINAN chrome while preserving the
+   WebContentsView's full window bounds. */
+body.website-fullscreen #browserChrome,body.website-fullscreen #quickSidebar{display:none!important}
+body.website-fullscreen #homeView,body.website-fullscreen #settingsView,body.website-fullscreen #bookmarkExplorerView{display:none!important}
+
+/* Page zoom (owner 2026-12-07, like Chrome): the interface never zooms, the pages do. Home, Settings and the bookmarks
+   page are drawn in the shell, so their content takes the browser's page level here (ui/app-managers.js sets
+   --kinan-page-zoom from electron/browser-zoom.js); their frame, the wallpaper and the toolbar stay as they are. */
+#homeView>.dashboard-main,#settingsView>*,#bookmarkExplorerView>*{zoom:var(--kinan-page-zoom,1)}
+
+/* ---------------- Settings ---------------- */
+/* Settings in solid themes are three calm layers: a quiet wash of the tab row's color at the top that fades into
+   --page within 260px, the navigation as its own soft panel, and the cards. */
+#settingsView{
+  height:calc(100vh - var(--shell-height));overflow:auto;color:var(--text);
+  background:linear-gradient(180deg,color-mix(in oklab,var(--bar-1) 70%,var(--page)) 0,var(--page) 260px) fixed,var(--page);
+  padding:22px 32px 48px;
+}
+/* Private windows are always dark: their pages follow the dark surfaces, not the light page colour. High contrast
+   keeps the flat page too. */
+body.private-mode #settingsView{background:var(--page)}
+body.kx-high-contrast #settingsView{background:var(--page)}
+html[dir="rtl"] .kx-settings-brand{justify-self:end;direction:rtl}
+html[dir="ltr"] .kx-settings-brand{justify-self:start;direction:ltr}
+.kx-settings-brand,.kx-settings-search{grid-row:1}
+.kx-settings-brand{display:flex;align-items:center;gap:9px}
+.kx-settings-brand img{width:28px;height:28px;border-radius:var(--zen-r-in)}.kx-settings-brand h1{margin:0;font-size:22px;font-weight:720}
+.kx-settings-search{height:42px;display:flex;align-items:center;gap:7px;border:1px solid var(--border-strong);border-radius:var(--zen-r-page);background:var(--surface);padding:0 12px}
+.kx-settings-search span{color:var(--muted);font-size:16px}.kx-settings-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:12px}
+
+.kx-settings-search input::placeholder{color:var(--muted)}
+.kx-settings-layout{
+  max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 265px;
+  gap:28px;align-items:start;direction:ltr
+}
+.kx-settings-nav{
+  grid-column:2;grid-row:1;position:sticky;top:8px;display:flex;flex-direction:column;gap:3px;
+  padding:10px 0;border-inline-start:1px solid var(--border)
+}
+html[dir="ltr"] .kx-settings-layout{grid-template-columns:265px minmax(0,1fr)}
+html[dir="ltr"] .kx-settings-nav{grid-column:1;grid-row:1;border-inline-start:0;border-inline-end:1px solid var(--border)}
+
+body:not(.kx-high-contrast,.private-mode) .kx-settings-nav{background:color-mix(in oklab,var(--surface) 62%,transparent);border:1px solid var(--border);border-radius:calc(16px*var(--r-k,1));padding-block:8px}
+html[dir="ltr"] .kx-settings-main{grid-column:2}
+html[dir="rtl"] .kx-settings-main,html[dir="rtl"] .kx-settings-nav{direction:rtl}
+.kx-settings-nav button{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:calc(7px*var(--r-k,1));
+  color:var(--text);text-align:start}
+.kx-settings-nav button:hover{background:var(--hover-bg)}
+.kx-settings-nav button.selected{color:var(--text);background:var(--accent-soft)}
+.kx-settings-nav-icon{width:18px;height:18px;display:grid;place-items:center;font-size:14px;color:currentColor}
+.kx-settings-main{grid-column:1;grid-row:1;width:min(100%,760px);justify-self:center;padding:12px 0 60px}
+.kx-settings-main>h2{margin:0 0 16px;font-size:18px;font-weight:720}
+#kxSettingsContent{display:grid;gap:16px}
+.kx-group{
+  padding:0;background:var(--surface);border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1));box-shadow:0 1px 2px rgba(25,31,42,.03);overflow:visible
+}
+.kx-group>h3{margin:0;padding:14px 16px 11px;font-size:12px;font-weight:690;border-bottom:1px solid var(--border)}
+.kx-group>.kx-group{margin:12px;border-radius:var(--zen-r-in)}
+/* The built-in add-ons are drawn into #kxExtensionList but sit on the page beside the ad blocker, same gap. */
+#kxExtensionList{display:contents}
+/* Folded settings groups: the title is the toggle; a folded group shows only its title. */
+/* The toggle fills its heading and follows the card's corners, so its hover never shows as a box inside the card. */
+.kx-group>h3:has(>.kx-group-toggle),.kx-custom-scroll .kx-group>h3:has(>.kx-group-toggle){padding:0;border-top-left-radius:inherit;border-top-right-radius:inherit}
+.kx-group.kx-folded>h3:has(>.kx-group-toggle){border-radius:inherit}
+.kx-group-toggle{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin:0;padding:12px 16px;border:0;border-radius:inherit;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.kx-group-chevron{display:inline-flex;margin-inline-start:auto;transition:transform var(--t-quick) var(--ease-settle)}
+.kx-group-chevron svg{width:16px;height:16px}
+.kx-group.kx-folded .kx-group-chevron{transform:rotate(90deg)}
+html[dir="ltr"] .kx-group.kx-folded .kx-group-chevron{transform:rotate(-90deg)}
+.kx-group.kx-folded>:not(h3){display:none!important}
+.kx-group.kx-folded>h3{border-bottom:0}
+.kx-note{margin:0;padding:12px 16px;color:var(--muted);line-height:1.65;font-size:12px}
+/* Coupons: the coupon sites credited by name, each opens its site (electron/coupon-sources.js) */
+.kx-coupon-sources{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-top:0}
+.kx-coupon-source{border:0;background:none;padding:2px 0;font:inherit;font-size:12px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;border-radius:calc(4px*var(--r-k,1))}
+.kx-action,.kx-toggle,.kx-select,.kx-permission{border-top:1px solid var(--border);padding:9px 16px
+}
+.kx-group>h3+.kx-action,.kx-group>h3+.kx-toggle,.kx-group>h3+.kx-select,.kx-group>h3+.kx-permission{border-top:0}
+.kx-action{
+  width:100%;display:flex;align-items:center;justify-content:space-between;text-align:start;color:var(--text);font-size:11px
+}
+.kx-action:hover{background:var(--hover-bg)}
+.kx-toggle,.kx-select,.kx-permission{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:12px}
+/* KINAN switch: one control for every on/off setting (option A).
+   Off: outlined track and a small muted knob. On: accent track and a larger knob with a check.
+   The knob follows the writing direction (:dir), so Arabic turns on to the left and English to the right.
+   ui/kinan-switch.js adds dragging (--kx-sw-p, 0 to 1) and Enter; the checkbox stays the real control. */
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]){
+  --kx-sw-dir:1;--kx-sw-p:0;
+  --kx-sw-off-bg:color-mix(in oklab,var(--text) 5%,transparent);
+  --kx-sw-off-line:color-mix(in oklab,var(--text) 42%,transparent);
+  --kx-sw-knob-off:color-mix(in oklab,var(--text) 58%,transparent);
+  --kx-sw-knob-on:var(--on-accent);
+  appearance:none;-webkit-appearance:none;position:relative;box-sizing:border-box;flex:0 0 46px;width:46px;height:26px;margin:0;
+  border:0;border-radius:13px;background:var(--kx-sw-off-bg);box-shadow:inset 0 0 0 2px var(--kx-sw-off-line);
+  cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent;
+  transition:background-color var(--t-quick) var(--ease-settle),box-shadow var(--t-quick) var(--ease-settle)
+}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):dir(rtl){--kx-sw-dir:-1}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"])::after{
+  content:"";position:absolute;top:6px;inset-inline-start:6px;width:14px;height:14px;border-radius:7px;background:var(--kx-sw-knob-off);
+  transform:translateX(0);
+  transition:transform var(--t-med) var(--ease-spring),width var(--t-quick) var(--ease-settle),height var(--t-quick) var(--ease-settle),top var(--t-quick) var(--ease-settle),background-color var(--t-quick) var(--ease-settle),box-shadow var(--t-quick) var(--ease-settle)
+}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"])::before{
+  content:"";position:absolute;z-index:1;top:7px;inset-inline-start:31px;width:4px;height:8px;
+  border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg) scale(.4);opacity:0;
+  transition:opacity var(--t-fast) var(--ease-settle),transform var(--t-med) var(--ease-spring)
+}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):hover:not(:disabled):not(:checked){--kx-sw-off-line:color-mix(in oklab,var(--text) 62%,transparent)}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):checked{background:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):checked::after{top:3px;width:20px;height:20px;border-radius:10px;background:var(--kx-sw-knob-on);
+  box-shadow:0 1px 3px rgb(0 0 0/.28);transform:translateX(calc(17px * var(--kx-sw-dir)))}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):checked::before{opacity:1;transform:rotate(45deg) scale(1)}
+/* Press: the knob grows a little toward the middle. */
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):active:not(:disabled):not(:checked)::after{top:4px;width:18px;height:18px;border-radius:9px}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):active:not(:disabled):checked::after{width:23px;transform:translateX(calc(14px * var(--kx-sw-dir)))}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):active:not(:disabled):checked::before{transform:translateX(calc(-1.5px * var(--kx-sw-dir))) rotate(45deg) scale(1)}
+/* Drag: the knob tracks the pointer and the track fills with the accent as it goes. */
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]).kx-sw-drag{transition:none;background:color-mix(in oklab,var(--accent) calc(var(--kx-sw-p) * 100%),var(--kx-sw-off-bg));
+  box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--accent) calc(var(--kx-sw-p) * 100%),var(--kx-sw-off-line))}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]).kx-sw-drag::after{transition:none;top:3px;inset-inline-start:3px;width:22px;height:20px;border-radius:10px;
+  background:color-mix(in oklab,var(--kx-sw-knob-on) calc(var(--kx-sw-p) * 100%),var(--kx-sw-knob-off));box-shadow:0 1px 3px rgb(0 0 0/.28);
+  transform:translateX(calc(var(--kx-sw-p) * 18px * var(--kx-sw-dir)))}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]).kx-sw-drag::before{opacity:0}
+/* Keyboard focus: the switch recolours its own edge (motion system: no ring), off and on. */
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):focus-visible:not(:checked){--kx-sw-off-line:var(--accent-text);box-shadow:inset 0 0 0 2px var(--kx-sw-off-line)!important}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):focus-visible:checked{box-shadow:inset 0 0 0 2px color-mix(in oklch,var(--accent),var(--text) 35%)!important}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):disabled{opacity:.42;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]),:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"])::after,:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"])::before{transition:none}}
+@media (forced-colors:active){
+  :is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]){forced-color-adjust:none;background:Canvas;box-shadow:inset 0 0 0 2px CanvasText}
+  :is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"])::after{background:CanvasText}
+  :is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):checked{background:Highlight;box-shadow:inset 0 0 0 2px Highlight}
+  :is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):checked::after{background:HighlightText}
+  :is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"])::before{border-color:Highlight}
+}
+.kx-select select,.kx-select input,.kx-permission select{
+  min-width:170px;height:34px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--zen-r-in);padding:5px 9px
+}
+.kx-choices{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px}
+.kx-choices button{min-height:36px;padding:7px 12px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));background:var(--surface-2);font-size:12px}
+.kx-choices button.selected{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
+/* Local font picker: a trigger, a search field and one page of rows. Hundreds of installed families never slow the
+   window down, and nothing draws the accent focus ring that a native select put around the control and its list. */
+.kx-font-pick{margin:0 16px 14px}
+.kx-font-trigger{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:6px 10px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));
+ background:var(--surface);color:var(--text);font:inherit;font-size:12px;text-align:start;cursor:pointer}
+.kx-font-trigger:hover{background:var(--hover-bg)}
+.kx-font-trigger span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-font-trigger svg{width:15px;height:15px;flex:none;color:var(--muted)}
+/* The local-font list is the browser's one popover shell and open motion (design-v2.css §5, zen-sheet.css) and a shared
+   highlight list (kinan-motion.js): one gliding pill, the chosen font in the legal-switch ink (.km-chosen), no tick. */
+.kx-font-panel{margin-top:6px;overflow:hidden}
+.kx-font-panel[hidden]{display:none}
+.kx-font-search{display:flex;align-items:center;gap:7px;padding:8px 10px;border-bottom:1px solid var(--border);color:var(--muted)}
+.kx-font-search svg{width:14px;height:14px;flex:none}
+.kx-font-search input{flex:1;min-width:0;height:26px;border:0;padding:0;background:transparent;color:var(--text);font:inherit;font-size:12px;outline:none}
+.kx-font-search input::placeholder{color:var(--faint)}
+.kx-font-list{max-height:230px;overflow:auto;overscroll-behavior:contain;padding:4px}
+.kx-font-row{content-visibility:auto;contain-intrinsic-size:auto 32px;display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:var(--zen-r-in);background:transparent;color:var(--text);font:inherit;font-size:12px;text-align:start;cursor:pointer}
+.kx-font-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-font-note{margin:0;padding:8px 10px;border-top:1px solid var(--border);font-size:11px;line-height:1.5;color:var(--muted)}
+.kx-font-note[hidden]{display:none}
+.kx-sub{margin:12px 16px 6px;font-size:12px;font-weight:650;color:var(--muted)}
+.kx-group>.kx-action{display:inline-flex;width:auto;max-width:calc(100% - 24px);min-height:36px;gap:7px;border:1px solid var(--border);border-radius:var(--zen-r-in);margin:10px 8px;padding:8px 12px;background:var(--surface-2);justify-content:center}
+.kx-action-icon{flex:0 0 16px;display:grid;place-items:center;font-size:16px;color:var(--accent-text)}
+.kx-theme-studio-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
+.kx-theme-studio-actions .kx-action{flex:1 1 180px;width:auto;justify-content:center;gap:7px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));background:var(--surface-2);padding:9px 12px}
+.kx-dns-result{min-block-size:calc(2lh + 24px);box-sizing:border-box}
+.kx-privacy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
+.kx-privacy-actions .kx-action{min-height:38px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface-2);font-size:12px}
+.kx-profile-preview{display:flex;align-items:center;gap:12px;padding:14px 16px}.kx-profile-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);font-weight:750}.kx-profile-preview div{display:flex;flex-direction:column;gap:3px}.kx-profile-preview small{color:var(--muted)}
+.kx-profile-form{padding:12px 16px;display:grid;gap:10px}
+.kx-system-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 16px}.kx-metric{padding:10px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface-2);display:flex;justify-content:space-between;gap:10px}.kx-metric span{color:var(--muted);font-size:12px}.kx-metric strong{font-size:11px}
+
+.kx-kinan-vpn-card{border-color:color-mix(in srgb,var(--accent) 42%,var(--border))}.kx-kinan-vpn-card>.kx-note{padding:0 14px}.kx-kinan-vpn-card #kxKinanVpnStatus{padding:10px 14px;font-weight:600}.kx-kinan-vpn-card #kxKinanVpnProfiles:empty{display:none}.kx-kinan-vpn-card .kx-inline-actions{padding:0;display:flex;gap:6px;align-items:center}.kx-kinan-vpn-card .kx-inline-actions button{padding:6px 9px;border-radius:calc(7px*var(--r-k,1));background:var(--accent);color:var(--on-accent);border:1px solid transparent}.kx-kinan-vpn-card .kx-inline-actions button:last-child{background:transparent;color:var(--muted);border-color:var(--border)}
+.kx-vault-list{display:grid;gap:7px;margin-top:12px}.kx-vault-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1));background:var(--surface-2)}.kx-vault-info{display:flex;min-width:0;flex-direction:column;gap:3px}.kx-vault-info strong,.kx-vault-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-vault-info small{color:var(--muted)}.kx-vault-row>button{width:30px;height:30px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--input);color:var(--danger);cursor:pointer}.kx-vault-form{display:grid;gap:10px;min-width:min(100%,520px)}.kx-vault-field{display:grid;gap:5px;font-size:11px}.kx-vault-field input,.kx-vault-form select{min-height:36px;padding:7px 9px;border:1px solid var(--border-strong);border-radius:var(--zen-r-in);background:var(--input);color:var(--text)}.kx-vault-field[hidden]{display:none}
+.kx-vault-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0 16px 10px;margin-bottom:0}
+.kx-vault-actions .kx-action{flex:1 1 155px;width:auto;min-height:38px;gap:7px;justify-content:center;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface-2);padding:8px 10px}
+.kx-warp-actions .kx-action,.kx-inline-actions .kx-action{width:auto;min-height:36px;justify-content:center;gap:7px;border:1px solid var(--border);border-radius:var(--zen-r-in)}
+.kx-warp-actions,.kx-inline-actions{display:flex;gap:7px;flex-wrap:wrap;padding:10px 14px}.kx-warp-actions button,.kx-inline-actions button{padding:7px 10px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface)}
+.kx-vpn-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--border);font-size:11px}
+.kx-vpn-row button{padding:6px 9px;border-radius:calc(7px*var(--r-k,1));background:var(--accent);color:var(--on-accent)}
+.kx-range{display:grid;grid-template-columns:1fr minmax(100px,180px) 38px;align-items:center;gap:14px;padding:10px 16px;border-top:1px solid var(--border);font-size:11px}.kx-range input{accent-color:var(--accent);width:100%}.kx-range output{text-align:end;color:var(--muted);font-size:12px}
+.kx-subgroup{margin:12px 16px;border-top:1px solid var(--border);padding-top:10px}.kx-subgroup>strong{display:block;padding:0 0 6px;font-size:12px;color:var(--muted)}
+
+/* ---------------- Customizer ---------------- */
+#customizeModal .shade{
+  position:fixed;z-index:var(--layer-backdrop);inset:0;display:grid;place-items:center;padding:18px;
+  background:var(--dim)
+}
+#customizeModal .modal{
+  width:min(920px,94vw);height:min(620px,calc(100vh - 138px));max-width:none;max-height:none;
+  margin:0;padding:0;position:relative;z-index:var(--layer-modal);border:1px solid var(--border);border-radius:calc(20px*var(--r-k,1));background:var(--surface);color:var(--text);
+  box-shadow:0 24px 70px rgba(0,0,0,.26);overflow:hidden
+}
+.kx-customizer{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 238px;direction:ltr}
+html[dir="ltr"] .kx-customizer{grid-template-columns:238px minmax(0,1fr)}
+.kx-customizer nav{
+  grid-column:2;display:flex;flex-direction:column;padding:22px 12px;background:var(--surface);border-left:1px solid var(--border);direction:rtl
+}
+html[dir="ltr"] .kx-customizer nav{grid-column:1;border-left:0;border-right:1px solid var(--border);direction:ltr}
+.kx-custom-title{font-size:20px;font-weight:720;padding:4px 12px 18px}
+.kx-customizer nav button{
+  min-height:46px;display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:var(--zen-r-in);text-align:start;color:var(--text);font-size:13px
+}
+.kx-customizer nav button:hover{background:var(--hover-bg)}
+.kx-customizer nav button.selected{background:var(--accent-soft);color:var(--accent-ink);font-weight:650}
+.kx-custom-nav-icon{width:22px;height:22px;display:grid;place-items:center;font-size:17px}
+.kx-custom-content{display:flex;flex-direction:column;min-height:0;grid-column:1;grid-row:1;background:var(--surface-2);padding:12px 18px 18px;min-width:0;direction:rtl}
+html[dir="ltr"] .kx-custom-content{grid-column:2;direction:ltr}
+.kx-custom-content>header{height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.kx-custom-content>header strong{font-size:18px;font-weight:710}
+.kx-custom-close{position:static;width:34px;height:34px;display:grid;place-items:center;border-radius:var(--r-sm,9px);font-size:25px;font-weight:300;color:var(--text)}
+html[dir="ltr"] .kx-custom-close{left:auto;right:17px}
+.kx-custom-close:hover{background:var(--hover-bg)}
+.kx-custom-scroll{height:auto;flex:1;min-height:0;overflow:auto;padding:4px 8px 18px;display:flex;flex-direction:column;gap:12px}
+.kx-custom-scroll>*{flex:0 0 auto}
+.kx-custom-scroll .kx-group{background:var(--surface);border-color:var(--border);border-radius:calc(14px*var(--r-k,1));box-shadow:0 2px 8px rgba(24,28,38,.04)}
+.kx-custom-scroll .kx-group>h3{font-size:13px;padding:14px 18px}
+.kx-custom-scroll .kx-toggle,.kx-custom-scroll .kx-select{min-height:48px;padding:10px 18px}
+.kx-wall-controls{margin:0 18px 14px;border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1));overflow:hidden}
+.kx-text-action{margin:0 18px 16px;color:var(--muted);font-size:11px}.kx-text-action.danger{color:var(--danger)}
+
+/* ---------------- Main menu / transient UI ---------------- */
+.kinan-menu-portal{position:fixed;z-index:var(--layer-menu);inset:0;pointer-events:none}
+.kinan-main-menu{
+  position:fixed!important;top:var(--chrome-popover-top,99px)!important;left:8px!important;right:auto!important;
+  width:300px;max-height:calc(100vh - var(--chrome-popover-top,99px) - 8px);overflow:auto;padding:5px!important;
+  background:var(--surface)!important;border:1px solid var(--border)!important;border-radius:calc(7px*var(--r-k,1))!important;
+  box-shadow:0 14px 40px rgba(17,24,39,.22)!important;backdrop-filter:none!important;color:var(--text)!important;
+  pointer-events:auto
+}
+html[dir="ltr"] .kinan-main-menu{left:auto!important;right:8px!important}
+.kx-menu-section{padding:4px 0;border-bottom:1px solid var(--border)}
+.kx-menu-section:last-child{border-bottom:0}
+.kx-menu-section button{
+  width:100%;display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;
+  padding:5px 10px;border-radius:calc(5px*var(--r-k,1));text-align:start;color:var(--text);font-size:13px
+}
+.kx-menu-section button:hover{background:var(--hover-bg)}
+.kx-menu-icon{width:22px;text-align:center;color:var(--muted);font-size:15px}.kx-menu-label{min-width:0}.kx-menu-section kbd{font:11px "Segoe UI",sans-serif;color:var(--muted);direction:ltr}
+.kx-zoom{height:38px;display:grid;grid-template-columns:1fr 32px 48px 32px 34px;align-items:center;gap:3px;padding:4px 10px}
+.kx-zoom span{font-size:13px}.kx-zoom button{width:30px;height:30px;border-radius:calc(5px*var(--r-k,1))}.kx-zoom button:hover{background:var(--hover-bg)}.kx-zoom output{text-align:center;font-size:12px}
+.flyout[hidden]{display:none!important}
+/* The history row's ⋮ menu floats on <body> near its button, like a small toolbar-more menu. */
+.history-row-menu{position:fixed;width:auto;min-width:172px}
+#historyRowMenu.history-row-menu{z-index:var(--layer-nested)} /* above the history dialog (its shade is --layer-backdrop, its box --layer-modal) and past .toolbar-more-menu's own z-index */
+.tab-context-menu button{width:100%;min-height:34px;padding:6px 10px;border-radius:calc(5px*var(--r-k,1));display:flex;justify-content:space-between;gap:10px;text-align:start;font-size:11px}
+.tab-context-menu button:hover{background:var(--hover-bg)}
+.notice{position:fixed;z-index:var(--layer-toast);left:50%;bottom:24px;transform:translateX(-50%);padding:10px 14px;border-radius:var(--zen-r-in);background:var(--text);color:var(--page);box-shadow:var(--shadow);font-size:11px}
+.toolbar-more-menu{position:fixed;z-index:var(--layer-menu);width:min(270px,calc(100vw - 16px));max-height:60vh;overflow:auto;padding:6px;border:1px solid var(--border-strong);border-radius:calc(10px*var(--r-k,1));background:var(--surface);box-shadow:var(--shadow)}
+.toolbar-more-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:7px 9px;text-align:start;border-radius:calc(7px*var(--r-k,1));font-size:11px}
+.toolbar-more-menu button:hover{background:var(--hover-bg)}
+.toolbar-more-menu button>span:first-child{display:grid;place-items:center;width:23px;flex:0 0 23px;font-size:18px}
+.toolbar-more-menu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+
+/* ---------------- Generic dialogs ---------------- */
+:is(#dialogRoot,#confirmRoot) .shade{
+  position:fixed;z-index:var(--layer-backdrop);inset:0;display:grid;place-items:center;padding:20px;background:var(--dim)
+}
+:is(#dialogRoot,#confirmRoot) .modal{
+  position:relative;z-index:var(--layer-modal);width:fit-content;min-width:min(380px,92vw);max-width:var(--dlg-max,min(560px,92vw));max-height:calc(100vh - 150px);overflow:auto;background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-radius:calc(14px*var(--r-k,1));box-shadow:var(--shadow);padding:48px 20px 20px
+}
+:is(#dialogRoot,#confirmRoot) .modal h2{margin:0 0 16px;font-size:17px}
+/* A dialog is as wide as its text (380 to 560px) in both languages; only the ones that hold long lists keep the wide frame. */
+#dialogRoot:is([data-dialog-kind="sessions"],[data-dialog-kind="notes"],[data-dialog-kind="history-search"],[data-dialog-kind="bookmarks-manager"],[data-dialog-kind="sites"],[data-dialog-kind="tab-search"]) .modal{width:min(680px,92vw)}
+#dialogRoot:is([data-dialog-kind="sessions"],[data-dialog-kind="notes"],[data-dialog-kind="history-search"],[data-dialog-kind="bookmarks-manager"],[data-dialog-kind="sites"],[data-dialog-kind="tab-search"],[data-dialog-kind="download-manager"],[data-dialog-kind="league-drawer"],[data-dialog-kind="league-settings"],[data-dialog-kind="command-bar"]) .modal{--dlg-max:92vw}
+/* Clear browsing data: two tabs, time-range chips, a checklist with a note under each name. */
+.clear-data-form{display:grid;gap:14px;min-width:0}
+.clear-data-form .cd-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;white-space:nowrap}
+.cd-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border)}
+.cd-tab{min-height:40px;padding:6px 12px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;cursor:pointer;text-align:center}
+.cd-tab:hover{background:var(--hover-bg)}
+.cd-tab[aria-selected="true"]{background:var(--accent-soft);color:var(--accent-ink);border-bottom-color:var(--accent);border-radius:var(--r-sm) var(--r-sm) 0 0}
+.cd-pane{display:grid;gap:12px}.cd-pane[hidden]{display:none}
+.cd-hint{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.cd-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cd-chip{min-height:34px;padding:4px 6px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface-2);color:var(--text);font:inherit;font-size:13px;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.cd-chip:hover{background:var(--hover-bg)}
+.cd-chip[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.clear-data-types{display:grid;border:1px solid var(--border);border-radius:calc(14px*var(--r-k,1));overflow:hidden}
+.clear-data-type{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;cursor:pointer}
+.clear-data-type+.clear-data-type{border-top:1px solid var(--border)}
+.clear-data-type:has(input:enabled):hover{background:var(--hover-bg)}
+.clear-data-type:has(input:checked){background:var(--accent-soft);color:var(--accent-ink);padding-inline-start:11px;border-inline-start:3px solid var(--accent)}
+.clear-data-type:has(input:disabled){cursor:default;background:var(--surface-2)}
+.clear-data-type input{flex:none;margin:3px 0 0;width:16px;height:16px;accent-color:var(--accent)}
+.clear-data-type span{display:grid;gap:2px;min-width:0}.clear-data-type small{color:var(--muted);font-size:12px;line-height:1.4}
+.clear-data-type input:disabled+span{color:var(--muted);font-weight:400}
+.clear-data-form .modalactions{margin-top:4px;flex-wrap:wrap}.clear-data-form .modalactions[hidden]{display:none}
+#dialogRoot .clear-data-form .modalactions button{min-height:40px;min-width:min(85px,100%);max-width:100%;white-space:normal}
+#dialogRoot .clear-data-form .modalactions button.primary{min-width:min(145px,100%)}
+#dialogRoot .clear-data-form .modalactions button.primary.danger{background:var(--danger-fill);color:var(--on-danger)}
+body:not(.kx-high-contrast) #dialogRoot .clear-data-form button.primary.danger{--btn-danger:color-mix(in srgb,var(--danger-fill) 90%,black)}
+#confirmRoot .shade{z-index:calc(var(--layer-modal) + 2)}
+/* The question card's parts (.kx-box-detail, -check, -field) are styled in dialogs-v3.css. */
+.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.modalactions button,.primary{min-height:34px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface-2)}
+.modalactions .primary,.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.single-site-form,.kx-find{display:grid;gap:12px}.single-site-form label,.kx-find label{display:grid;gap:6px;font-size:11px}.single-site-form input,.single-site-form select,.kx-find input{height:38px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface);color:var(--text);padding:7px 10px}
+.editrow{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border)}.editrow input{flex:1;min-width:0;height:36px;border:1px solid var(--border);border-radius:calc(7px*var(--r-k,1));padding:6px 8px;background:var(--surface);color:var(--text)}
+.quickmenu{position:absolute;z-index:70;top:38px;inset-inline-end:8px;width:160px;padding:5px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface);box-shadow:var(--shadow);color:var(--text)}.quickmenu button{width:100%;padding:7px 8px;border-radius:calc(5px*var(--r-k,1));text-align:start;font-size:11px}.quickmenu button:hover{background:var(--hover-bg)}
+
+/* Sidebar remains optional but visually matches the shell. */
+#quickSidebar{
+  position:fixed;z-index:var(--layer-sidebar);top:var(--shell-height);bottom:0;left:0;width:48px;padding:8px 5px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;background:color-mix(in srgb,var(--bar-2) 92%,transparent);border-right:1px solid var(--bar-edge)
+}
+#quickSidebar[hidden]{display:none!important}
+#quickSidebar button{display:grid;place-items:center;color:var(--icon-ink)}
+#quickSidebar button:hover{background:var(--hover-bg);color:var(--accent-text)}
+/* The 48px column: Home pads its wallpaper card in (zen-sheet.css --hv-pl); Settings and Bookmarks are page cards themselves,
+   so their column is a margin and the card's rounded corner starts beside the bar (zen-sheet.css §4b). */
+body.kx-sidebar-on .homeview{padding-left:48px}body.kx-sidebar-on :is(#settingsView,#bookmarkExplorerView){margin-left:48px}
+body.kx-sidebar-on.kx-sidebar-auto .homeview{padding-left:0}body.kx-sidebar-on.kx-sidebar-auto :is(#settingsView,#bookmarkExplorerView){margin-left:0}
+
+/* Accessibility / responsive */
+
+body.kx-search-hidden .home-search{display:none}
+body.kx-daily-hidden .home-daily{display:none}
+.dialog-close{position:absolute;top:10px;inset-inline-end:12px;width:32px;height:32px;display:grid;place-items:center;padding:0;line-height:1;border-radius:var(--r-sm,9px);background:var(--surface-2);color:var(--text)}.dialog-close:hover{background:var(--hover-bg)}
+.dialog-close svg,.tabclose svg,.kx-custom-close svg,.chrome-popover-heading>button svg{display:block;width:18px;height:18px;flex:none;margin:0}
+.tabclose,.kx-custom-close,.chrome-popover-heading>button{display:grid;place-items:center;padding:0;line-height:1}
+.kinan-dragging .quick-access-tile{transform:none!important;transition:none!important}
+.site-drop-before{box-shadow:inset 3px 0 var(--accent)}
+.site-drop-after{box-shadow:inset -3px 0 var(--accent)}
+html[dir="rtl"] .site-drop-before{box-shadow:inset -3px 0 var(--accent)}
+html[dir="rtl"] .site-drop-after{box-shadow:inset 3px 0 var(--accent)}
+.search-engine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:18px 16px}.engine-option{display:flex;flex-direction:column;align-items:center;gap:9px;padding:18px 6px;border:1px solid var(--border);border-radius:calc(12px*var(--r-k,1));background:var(--surface-2);font-size:11px}.engine-option img{width:32px;height:32px;object-fit:contain}
+/* Auto-hide slides the whole rail out; a clear strip at the window edge still brings it back on hover. It moves by its
+   left (right) edge, never by a transform: a transform makes the panel its own frame, so its fixed wash restarted inside it
+   and the panel showed a colour of its own instead of the bar's (sami, 2026-12-04). */
+.kx-sidebar-auto #quickSidebar{left:-48px;transition:left var(--t-quick),right var(--t-quick)}.kx-sidebar-auto #quickSidebar::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:8px}.kx-sidebar-auto #quickSidebar:hover,.kx-keyboard-navigation.kx-sidebar-auto #quickSidebar:focus-within{left:0}
+/* Over a website the page covers that strip: the page edge reveals it instead (app-events.js setSidebarPeek), the same slide. */
+.kx-sidebar-peek.kx-sidebar-auto #quickSidebar{left:0}
+@media(max-width:1180px){.tabs{max-width:55vw}.home-center-stage{left:43%;min-width:440px}.home-search{left:43%;min-width:400px}.home-right-rail{right:20px;width:258px}.kx-settings-layout{grid-template-columns:minmax(0,1fr) 220px}html[dir="ltr"] .kx-settings-layout{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:1000px){
+ .home-customize-floating{position:fixed;bottom:22px;left:28px}.hark-home-button{position:fixed;bottom:22px;left:74px}
+ .homeview{overflow:auto}.dashboard-main{min-height:660px;display:grid;direction:ltr;grid-template-columns:minmax(0,1fr) 258px;align-content:start;gap:30px;padding:120px 24px 70px}
+ html[dir="rtl"] .home-center-stage,html[dir="rtl"] .home-right-rail,html[dir="rtl"] .home-weather,html[dir="rtl"] .home-search{direction:rtl}
+ .home-center-stage{position:relative;top:auto;left:auto;transform:none;width:100%;min-width:0;gap:24px}.home-right-rail{position:relative;top:auto;right:auto;width:258px}.home-search{left:50%;width:420px;min-width:0;top:26px}.home-weather{top:82px;left:24px}.home-daily{gap:18px}
+ .kx-settings-header{grid-template-columns:1fr}.kx-settings-brand,.kx-settings-search{grid-column:1!important;justify-self:stretch!important}.kx-settings-brand{grid-row:1}.kx-settings-search{width:100%;grid-row:2}.kx-customizer{grid-template-columns:minmax(0,1fr) 190px}html[dir="ltr"] .kx-customizer{grid-template-columns:190px minmax(0,1fr)}}
+@media(max-width:700px){
+ .navigation{grid-template-columns:auto minmax(180px,1fr) auto;gap:3px;padding-inline:3px}.toolbar-cluster{gap:0}.toolbar-button{width:38px}.brand{display:none}.tabs{max-width:47vw}
+ .dashboard-main{flex-direction:column;align-items:center;gap:22px;padding:145px 18px 80px;min-height:100%}.home-search{top:26px;width:calc(100% - 36px)}.home-weather{top:88px;left:20px}.home-center-stage{width:min(100%,470px)}.home-right-rail{width:278px}.home-customize-floating{position:fixed;bottom:20px;left:20px}.hark-home-button{position:fixed;bottom:20px;left:66px}.home-league{margin-top:4px}.home-daily{max-width:100%;gap:16px}
+ #settingsView{padding:14px}.kx-settings-layout,html[dir="ltr"] .kx-settings-layout{display:block}.kx-settings-nav{position:static;display:flex;flex-direction:row;overflow-x:auto;border:0;padding:6px 0;margin-bottom:12px}.kx-settings-nav button{white-space:nowrap;min-height:34px}.kx-settings-main{width:100%}
+ #customizeModal .shade{padding:8px}.kx-customizer,html[dir="ltr"] .kx-customizer{display:flex;flex-direction:column}.kx-customizer nav{flex:0 0 auto;flex-direction:row;overflow-x:auto;border:0;padding:8px}.kx-custom-title{display:none}.kx-customizer nav button{white-space:nowrap;min-height:38px;font-size:11px}.kx-custom-content{flex:1;min-height:0;padding:8px}.kx-custom-scroll{height:auto;padding:4px}.kx-custom-content>header{padding-inline-end:6px}.kx-select select{min-width:125px}.kx-range{grid-template-columns:1fr 110px 32px;gap:8px}}
+@media(max-height:760px) and (min-width:1001px){.home-center-stage{top:110px;gap:18px}.home-daily{min-height:130px}.home-right-rail{top:118px}}
+
+/* v0.8: explicit physical columns, growing content, and one scroll owner. */
+.dashboard-main{display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr) 280px;grid-template-rows:auto 1fr;gap:36px 28px;padding:30px 30px 76px;overflow:auto;direction:ltr;align-items:start}
+.dashboard-main>*{direction:rtl}html[dir="ltr"] .dashboard-main>*{direction:ltr}
+.home-daily{display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:16px;min-height:0;max-width:none}
+.home-weather{display:flex;align-items:center;gap:10px;text-align:start;color:var(--home-ink);position:relative;top:auto;left:auto;padding:10px 0;flex-wrap:wrap}
+.home-search{position:relative;top:auto;left:auto;transform:none;grid-column:2;grid-row:1;width:min(560px,100%);min-width:0;justify-self:center}
+.home-center-stage{position:relative;top:auto;left:auto;transform:none;grid-column:2;grid-row:2;width:100%;min-width:0;margin-top:76px;gap:0}
+.home-right-rail{position:relative;top:auto;right:auto;grid-column:3;grid-row:1/3;width:280px;display:flex;flex-direction:column;gap:24px;min-height:0}
+.digital-time{font-size:clamp(34px,3.5vw,52px);font-weight:350;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.035em;direction:ltr;white-space:nowrap}.digital-seconds{font-size:.5em;font-weight:inherit;letter-spacing:0;opacity:.8;margin-inline-start:.08em}
+.home-customize-floating{position:fixed;bottom:20px;left:24px;z-index:30}
+.hark-home-button{position:fixed;bottom:20px;left:70px;z-index:30}
+
+.history-selection{display:flex;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap}.history-selection label{display:flex;gap:8px;align-items:center}.history-selection input,.history-row input{appearance:auto;width:17px;height:17px;accent-color:var(--kinan)}
+.shortcut-row{display:grid;grid-template-columns:minmax(130px,1fr) 180px 32px 32px;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border)}.shortcut-row input{width:100%;text-align:center;direction:ltr;cursor:pointer;font-family:Consolas,monospace}.shortcut-row input:focus{border-color:var(--accent)}.shortcut-row button{height:32px;border-radius:calc(6px*var(--r-k,1));background:var(--surface-2)}.shortcut-status{min-height:24px;padding:8px 16px;color:var(--danger)}
+/* Radius audit (owner, 2026-12-10): the shortcut field was a bare square box. It now matches its row's buttons (32px, the corner setting) and shows focus. */
+.shortcut-row input{box-sizing:border-box;height:32px;padding:0 8px;border:1px solid var(--field-border,var(--border));border-radius:calc(6px*var(--r-k,1));background:var(--surface-2);color:var(--text)}
+.shortcut-row input:focus-visible{border-color:var(--accent)}
+.kinan-about{padding:32px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;border:1px solid var(--border);border-radius:calc(20px*var(--r-k,1));background:var(--surface)}.kinan-about img{max-width:min(360px,90%);height:auto}.kinan-about h3{margin:0;font-size:24px}.about-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.legal-document{width:100%;max-width:820px;margin:0 auto;display:grid;gap:12px;padding:0;box-sizing:border-box}.legal-switch{display:flex;gap:4px;width:100%;max-width:820px;margin:0 auto 12px;box-sizing:border-box;padding:4px;border:1px solid var(--border);border-radius:var(--r-md,12px);background:var(--surface-2)}
+.legal-switch-item{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:6px 10px;border-radius:max(2px,calc(var(--r-md,12px) - 3px));color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+.legal-switch-item svg{width:16px;height:16px}.legal-switch-item:hover{color:var(--text);background:var(--hover-bg)}
+.legal-switch-item.selected{color:var(--km-on-ink);background:var(--km-on-bg);box-shadow:var(--km-on-shadow)}
+.legal-header{display:flex;align-items:flex-start;gap:14px;padding:16px 18px}.legal-header h2{margin:0 0 4px;font-size:18px;font-weight:600}.legal-header p{margin:0 0 6px;font-size:13px;line-height:1.7}.legal-header small{color:var(--muted);font-size:12px}
+.legal-header-icon{display:grid;flex:none;place-items:center;width:40px;height:40px;border-radius:calc(12px*var(--r-k,1));background:var(--accent-soft);color:var(--accent-ink,var(--accent))}.legal-header-icon svg{width:20px;height:20px}
+.legal-card h3{display:flex;align-items:center;gap:9px}.legal-card-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:var(--zen-r-in);background:var(--surface-2);color:var(--muted)}.legal-card-icon svg{width:15px;height:15px}
+.legal-card ul{margin:0;padding:12px 18px 16px;list-style:none;display:grid;gap:8px}
+.legal-card li{position:relative;padding-inline-start:16px;font-size:13px;line-height:1.75}
+.legal-card li::before{content:"";position:absolute;inset-inline-start:2px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.legal-links{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 16px}.legal-links .kx-action{width:auto}
+.tab-group-heading{height:32px!important}.tabstrip .tab-symbol{display:grid;place-items:center;width:19px;height:19px;min-width:19px}.tab-context-menu{position:fixed;z-index:calc(var(--layer-nested) + 10);width:300px;padding:5px;border:1px solid var(--border);border-radius:calc(7px*var(--r-k,1));background:var(--surface);box-shadow:var(--shadow);color:var(--text);max-height:calc(100vh - 70px);overflow:auto}
+@media(max-width:1100px){.dashboard-main{grid-template-columns:210px minmax(0,1fr) 280px;gap:26px 18px;padding-inline:20px}.home-center-stage{margin-top:100px}.home-search{grid-column:2;min-width:0}.home-right-rail{right:auto;width:280px}}
+@media(max-width:820px){.dashboard-main{grid-template-columns:minmax(0,1fr) 280px;gap:24px;padding:24px 20px 80px}.home-search{grid-column:1/-1;grid-row:1;width:min(560px,100%)}.home-center-stage{grid-column:1;grid-row:3;margin-top:20px}.home-right-rail{grid-column:2;grid-row:2/5}.home-daily{min-height:0}.shortcut-row{grid-template-columns:1fr 140px 28px 28px;padding-inline:8px}}
+
+.brand-mark{width:23px;height:23px;object-fit:contain}.kinan-about .brand-mark{width:88px;height:88px;color:var(--text);background:transparent;border-radius:0}.tab-context-menu kbd{white-space:nowrap}
+
+.about-links .kx-action{width:auto;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));padding:10px 14px;min-height:0;text-align:center}.about-links .kx-action:hover{border-color:var(--accent)}
+@media(max-width:700px){.dashboard-main{display:grid;align-content:start}.home-right-rail{align-self:start}}
+
+/* The dashboard owns vertical scrolling at every supported size. */
+.homeview{position:relative;height:calc(100vh - var(--shell-height));background:var(--page);overflow:hidden}.dashboard-main{min-height:0;align-content:start}
+
+/* v0.8.1: search sits just above the visual midpoint, with sites immediately below. */
+@media(min-width:821px){
+  .dashboard-main{grid-template-rows:minmax(220px,36vh) auto 1fr}
+  .home-search{align-self:end;margin-bottom:2px}
+  .home-center-stage{grid-row:2;margin-top:14px}
+}
+
+/* macOS-like Dock motion for website shortcuts: local, fast and reduced-motion safe. */
+#quickSidebar button{width:38px;height:38px;font-size:21px;border-radius:calc(9px*var(--r-k,1))}
+@media(max-width:820px){
+  .dashboard-main{grid-template-rows:auto auto 1fr}
+  .home-search{align-self:auto;margin-bottom:0}
+  }
+
+/* Shared line icons and the two toolbar groups (nav side next to back/forward, menu side by the main menu). */
+.kinan-icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+/* The clusters never shrink under their buttons (review fix 2026-12-12: they used to, and drew over the address field). */
+.toolbar-start,.toolbar-end{direction:inherit;min-width:max-content}
+:is(#forward,#reload,#addons).tb-folded{display:none!important}
+.nav-home{width:40px;flex-basis:40px}
+.nav-home svg{width:24px;height:24px;stroke-width:1.8}
+
+.nav-bookmark.is-saved{color:var(--accent-text)}
+.nav-bookmark.is-saved svg{fill:color-mix(in srgb,var(--accent) 18%,transparent)}
+.toolbar-more-menu img{width:22px;height:22px;object-fit:contain;flex-shrink:0}
+.toolbar-more-menu button>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-internal-addon{display:flex;flex-direction:column;gap:10px;padding:0;min-width:0}
+.kx-internal-addon>.kx-note{margin:0;line-height:1.85}
+/* Each row is its own box with air around it: a hairline alone read as one crowded block. */
+.kx-internal-addon>.kx-toggle,.kx-internal-addon>.kx-action,.kx-internal-addon>.kx-select{
+  border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1));background:var(--surface)}
+.kx-internal-addon .kx-toggle{flex-wrap:wrap;min-height:50px;padding-inline:12px}
+.kx-internal-addon .kx-toggle>span{flex:1;min-width:160px;line-height:1.7}
+#videoSkipPopover .chrome-popover-heading strong{display:flex;align-items:center;gap:8px;min-width:0}
+#videoSkipPopover .chrome-popover-heading strong svg{width:18px;height:18px;flex:none}
+#videoSkipPopover{max-height:calc(100vh - 110px);overflow:auto}
+.video-skip-segments{max-height:200px;overflow:auto}
+.video-skip-segments .site-info-clear{width:100%;justify-content:space-between;text-align:start}
+:is(#screenshotPopover,#siteDarkPopover) .chrome-popover-heading strong{display:flex;align-items:center;gap:8px;min-width:0}
+:is(#screenshotPopover,#siteDarkPopover) .chrome-popover-heading strong svg{width:18px;height:18px;flex:none}
+.capture-mode-row{display:flex;gap:4px;padding:4px;border-radius:var(--zen-r-panel);background:var(--surface-2)}
+.capture-mode-row label{flex:1;display:grid;place-items:center;height:var(--btn-h);border-radius:var(--zen-r-in);cursor:pointer}
+.capture-mode-row label:hover{background:var(--hover-bg)}
+.capture-mode-row input{position:absolute;opacity:0;pointer-events:none}
+.capture-mode-row label:has(input:checked){background:var(--state-selected);box-shadow:inset 0 0 0 1px var(--border)}
+.capture-mode-row label:has(input:checked) .ki{color:var(--ki-hover);--ki-tone:.36}
+.capture-mode-row svg{width:var(--icon-m);height:var(--icon-m)}
+/* Sits in the 40px strip view-layout.js reserves at the TOP of the page view while recording, directly under
+   the toolbar (--shell-height), so it is real shell space the page never draws over: always visible and
+   clickable, never covered by the page, with no special input routing needed. A compact centered pill, not a
+   full-width band: the strip is only as tall as the pill, so the page loses almost nothing. */
+.capture-record-bar{position:fixed;z-index:1;top:calc(var(--shell-height,102px) + 5px);left:50%;transform:translateX(-50%);height:30px;display:flex;align-items:center;gap:7px;padding:0 10px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.capture-record-bar .capture-dot{width:10px;height:10px;border-radius:50%;background:var(--danger-fill);flex:none;animation:capture-blink var(--t-loop) infinite}
+.capture-record-bar[data-paused="true"] .capture-dot{animation:none;opacity:.5}
+@keyframes capture-blink{0%,100%{opacity:1}50%{opacity:.25}}
+.capture-record-bar time{font-variant-numeric:tabular-nums;min-width:46px;text-align:center;font-size:12px}
+.capture-record-bar button{display:grid;place-items:center;width:26px;height:26px;border-radius:var(--r-sm,9px);background:var(--surface-2);color:var(--text)}
+.capture-record-bar button:not([data-capture-finish]):hover{background:linear-gradient(var(--km-hl),var(--km-hl)),var(--surface-2)}
+.capture-record-bar button:not([data-capture-finish]):active{background:linear-gradient(var(--km-press),var(--km-press)),var(--surface-2)}
+.capture-record-bar button svg{width:15px;height:15px}
+.capture-record-bar button[data-capture-finish]{background:var(--text);color:var(--surface)}
+/* The strip the page leaves free for the recorder's bar while recording (Sami 2026-12-13, «a grey band»): main moves the
+   page 40px down (electron/view-layout.js topReserve), and the shell is clear there, so the window's background showed.
+   It is painted in the bars' own layers, like the frame around the page (.kx-page-frame), in every theme. */
+body.capture-recording::before{content:"";position:fixed;z-index:0;inset-inline:0;top:var(--shell-height,102px);height:40px;pointer-events:none;
+  background-color:var(--page,var(--surface));background-image:var(--wash,linear-gradient(transparent,transparent)),var(--sheet-fill,linear-gradient(transparent,transparent));background-attachment:fixed,fixed}
+.history-site-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:calc(9px*var(--r-k,1));background:var(--surface-2);color:var(--muted)}
+.history-site-icon img,.history-site-icon svg{width:18px;height:18px;object-fit:contain;border-radius:3px}
+.kx-vault-disclosure{margin-block-start:14px;border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1));padding:12px}
+.kx-vault-disclosure>summary{cursor:pointer;display:flex;align-items:center;gap:9px;font-weight:600;list-style:none}
+.kx-vault-disclosure>summary::after{content:"";width:7px;height:7px;border-inline-end:1.75px solid currentColor;border-bottom:1.75px solid currentColor;transform:rotate(45deg);margin-inline-start:auto}
+.kx-vault-disclosure[open]>summary::after{transform:rotate(180deg)}
+.kx-vault-disclosure[open] .kx-vault-list{margin-block-start:12px}
+
+/* Window buttons: top-left in Arabic ([close][maximize][minimize]), top-right in English as on Windows. */
+.window-controls{position:absolute;top:0;left:0;height:44px;display:flex;direction:ltr;z-index:3;-webkit-app-region:no-drag}
+html[dir="ltr"] .window-controls{left:auto;right:0;flex-direction:row-reverse}
+/* Each button says no-drag for itself too: the whole strip above is a drag region, and a button that inherits it
+   receives no click at all on Windows. */
+.window-controls button{width:48px;height:44px;display:grid;place-items:center;border-radius:0;color:var(--text);position:relative;pointer-events:auto;-webkit-app-region:no-drag}
+
+.window-controls button:hover{background:var(--hover-bg)}
+.window-controls button:active{background:color-mix(in srgb,var(--text) 26%,transparent)}
+.window-controls #windowClose:hover{background:#c42b1c;color:#fff}
+.window-controls #windowClose:active{background:#9d2318;color:#fff}
+.window-controls svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4}
+.window-controls .is-maximized svg{transform:scale(.85)}
+.tabstrip .tabs{flex:0 1 auto;max-width:none;direction:inherit;overflow:hidden}
+.tabstrip .tab-group-heading{flex:0 0 70px;max-width:70px;min-width:0}
+.tabstrip .tab-group-toggle{min-width:0;padding-inline:3px}
+.tabstrip .group-name{max-width:30px}
+.tabstrip .window-drag-spacer{display:block;flex:1;min-width:0}
+.tabstrip .tab-search-action{position:relative;border-inline-start:1px solid var(--border-strong);border-radius:0;margin-inline-start:4px;width:34px;flex-basis:34px}
+.tab-search-action.has-overflow::after{content:attr(data-count);position:absolute;top:0;inset-inline-end:0;font-size:8px}
+.tab-overflow-menu{position:fixed;z-index:var(--layer-menu);width:min(380px,calc(100vw - 16px));max-height:70vh;overflow:auto;padding:6px;border:1px solid var(--border-strong);border-radius:calc(10px*var(--r-k,1));background:var(--surface);box-shadow:var(--shadow)}
+.tab-search-field{position:sticky;top:-6px;z-index:1;display:flex;align-items:center;gap:8px;margin:-6px -6px 6px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface);color:var(--muted)}
+.tab-search-field input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;outline:none}
+.tab-search-field:focus-within{color:var(--text);box-shadow:inset 0 -2px 0 var(--field-ring)}
+.tab-search-section{padding:8px 12px 4px;font-size:11px;font-weight:600;color:var(--muted,var(--text));opacity:.75}
+.tab-search-sleeping{margin:6px 12px 2px;font-size:11px;opacity:.7}
+.tab-saved-group{display:flex;align-items:center}.tab-saved-group>[data-saved-group-open]{flex:1;min-width:0}.tab-saved-dot{width:10px;height:10px;border-radius:50%;flex:none}.tab-saved-delete{flex:none;opacity:.6}.tab-saved-delete:hover{opacity:1}
+.tab-search-results .tab-saved-dot{display:inline-block;vertical-align:middle}.tab-search-results .tab-saved-group{gap:4px}
+.tab-saved-dot.tab-group-purple{background:var(--group-hue)}
+.tab-saved-dot.tab-group-orange{background:var(--group-hue)}
+.tab-saved-dot.tab-group-red{background:var(--group-hue)}
+.tab-saved-dot.tab-group-grey{background:var(--group-hue)}
+.tab-saved-dot.tab-group-green{background:var(--group-hue)}
+.tab-saved-dot.tab-group-pink{background:var(--group-hue)}
+.tab-saved-dot.tab-group-yellow{background:var(--group-hue)}
+.tab-saved-dot.tab-group-cyan{background:var(--group-hue)}
+.tab-saved-dot.tab-group-blue{background:var(--group-hue)}
+.tab-search-empty{margin:0;padding:14px 10px;color:var(--muted);font-size:12px;text-align:center}
+.tab-overflow-menu button[hidden]{display:none}
+.tab-overflow-menu button{width:100%;display:flex;align-items:center;gap:10px;text-align:start;padding:8px;border-radius:calc(7px*var(--r-k,1));font-size:12px;line-height:1.9;min-height:44px}
+.tab-overflow-menu button:hover,.tab-overflow-menu button:focus-visible{background:var(--hover-bg)}
+.tab-overflow-menu img{width:20px;height:20px;object-fit:contain;flex-shrink:0}
+/* Ellipsised one-line labels clip Arabic dots and marks on Windows fonts (Segoe UI, Tahoma): keep a tall line box with block padding. */
+.tab-overflow-menu button>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.9;padding-block:.2em}
+#dialogRoot[data-dialog-kind="download-manager"] .modal{width:min(800px,92vw);height:min(650px,calc(100vh - 110px));max-height:calc(100vh - 110px);display:flex;flex-direction:column;overflow:hidden}
+/* Clearing finished downloads is a real button, red like other removals, and it asks first. */
+.downloads-clear{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;min-height:34px;margin:4px 0 10px;padding:7px 14px;border:1px solid color-mix(in oklab,var(--danger) 45%,transparent);border-radius:999px;background:color-mix(in oklab,var(--danger) 10%,transparent);color:var(--danger);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.downloads-clear svg{width:15px;height:15px}
+.downloads-clear:disabled{opacity:.45;cursor:not-allowed}
+#downloadManagerList{flex:1;min-height:0;max-height:none;overflow:auto}
+
+/* Compact browser popovers: fixed dimensions, independent from page layout. */
+.downloads-popover,.autofill-save-bubble{position:fixed;z-index:var(--layer-menu);width:min(350px,calc(100vw - 16px));max-height:calc(100vh - 145px);border:1px solid var(--border-strong);border-radius:calc(12px*var(--r-k,1));background:var(--surface);color:var(--text);box-shadow:var(--shadow);overflow:auto}
+.chrome-popover-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.chrome-popover-heading strong{font-size:14px}.chrome-popover-heading button{width:28px;height:28px;border-radius:var(--r-sm,9px);font-size:21px}
+.chrome-popover-heading button:hover{background:var(--hover-bg)}
+.chrome-popover-heading-tools{display:flex;align-items:center;gap:2px;flex:none}
+.chrome-popover-heading-tools>button{display:grid;place-items:center;padding:0;line-height:1}.chrome-popover-heading-tools>button svg{display:block;width:18px;height:18px;flex:none;margin:0}
+.chrome-popover-heading-tools>button:disabled{opacity:.4;background:none}
+/* The recent-download clear action sits inside an inline-confirm wrapper, not directly in the heading tools. */
+#downloadsPopover .chrome-popover-heading-tools .km-confirm>[data-download-popover-clear]{display:grid;place-items:center;padding:0;line-height:1}
+#downloadsPopover [data-download-popover-clear] svg.ki{display:block;flex:none;margin:0}
+.recent-download-list{max-height:min(420px,calc(100vh - 265px));overflow:auto;padding:6px}
+.recent-download-row{display:flex;align-items:flex-start;gap:12px;padding:12px 10px;border-radius:var(--zen-r-in)}
+.recent-download-row:hover{background:var(--hover-bg)}
+.recent-file-icon{width:30px;height:34px;flex:0 0 30px;display:grid;place-items:center}
+.recent-file-icon img,.recent-file-icon svg{width:27px;height:27px;object-fit:contain}
+/* Image thumbnails fill the same 27px box; the slot, the row and the popover keep their size. */
+.recent-file-icon img.is-preview{max-width:27px;max-height:27px;object-fit:cover;border-radius:calc(4px*var(--r-k,1))}
+.recent-file-info{min-width:0;flex:1}.recent-file-name{display:block;user-select:none;-webkit-user-select:none;text-align:start;max-width:100%;padding:0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.recent-file-name:disabled{opacity:1;cursor:default}.recent-file-info small{display:block;font-size:11px;color:var(--muted);margin-block:5px;unicode-bidi:plaintext}
+/* Download sizes, percent and speed change every tick: even-width digits keep the text from shaking. */
+.recent-file-info small,[data-dl-detail]{font-variant-numeric:tabular-nums}
+.recent-file-info .km-progress{margin-block:9px}
+.recent-file-actions{display:flex}
+.recent-download-history{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:50px;box-sizing:border-box;padding:0 18px; /* UI audit G15: both footer rows 50px */border-top:1px solid var(--border);font-size:12px;color:var(--accent-text)}
+/* The history arrow has less filled area than the adjacent folder: retain its theme ink and clarify its line. */
+#downloadsPopover [data-download-history] svg.ki{stroke-width:1.75!important}
+.recent-empty{padding:20px;color:var(--muted);text-align:center}
+.vault-readonly-summary{display:flex;flex-direction:column;gap:9px;padding:16px;overflow-wrap:anywhere;font-size:14px}.vault-readonly-summary small{color:var(--muted);direction:ltr;text-align:start}
+.chrome-popover-actions svg{width:16px;height:16px;flex:none}
+
+/* Roshn League: card-scoped controls, bounded three-match stack and provider crests. */
+
+/* Keep Arabic overhangs/descenders inside the clipping box, including ر and ي. */
+.tabstrip .tabname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.65;padding:2px 3px;isolation:isolate}
+.tabstrip .tab-symbol,.tabstrip .tabclose{flex-shrink:0}
+.tabstrip .tab:not(.current)::before{content:"";position:absolute;inset-inline-end:-2px;top:11px;bottom:11px;width:1px;background:var(--border-strong);pointer-events:none}
+/* As in Chrome: no divider touching the current or the hovered tab, none after the last tab (before +), none between pills. */
+.tabstrip .tab:is(:hover,:has(+ .current),:has(+ .tab:hover),:last-child):not(.tab-drag-before)::before{opacity:0}
+/* The pinned block draws its own single separator (.tabs-pins::after in zen-sheet.css); a second one from the last pinned tile was the double line. */
+
+/* Site information (address bar lock) */
+.site-info-popover{width:min(340px,calc(100vw - 16px));overflow:auto}
+.site-info-body{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.site-info-status{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:calc(10px*var(--r-k,1));background:var(--surface-2,var(--surface-3))}
+.site-info-status svg{width:18px;height:18px;flex:0 0 auto;margin-top:2px}
+.site-info-status div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.site-info-status b{font-size:13px;line-height:1.6}.site-info-status small{font-size:11px;line-height:1.6;color:var(--muted)}
+.site-info-status.is-insecure{color:var(--danger)}.site-info-status.is-insecure small{color:inherit;opacity:.85}
+.site-info-status.is-unloaded svg{color:var(--muted)} /* UX audit 2026-12-11 (item 4): a page that did not load */
+.site-info-body h3{font-size:12px;margin:4px 0 0;color:var(--muted);font-weight:650}
+.site-info-permission{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;line-height:1.6}
+.site-info-permission select{min-width:118px;padding:5px 8px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--input);color:var(--text);font:inherit;font-size:12px}
+.site-info-clear{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;padding:9px 12px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));font-size:12px}
+.site-info-clear:hover{background:var(--hover-bg)}.site-info-clear svg{width:16px;height:16px}
+.site-info-note{font-size:12px;line-height:1.7;color:var(--muted);margin:0}
+/* «معلومات الموقع» (owner 2026-12-12): a list of rows like Chrome's page info, then pages with a back button. */
+.site-info-heading .site-info-back+strong{flex:1;min-width:0;text-align:start}
+.site-info-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site-info-list{display:flex;flex-direction:column;gap:2px;padding:8px 8px 10px}
+.site-info-row,.site-info-row-main{display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:6px 10px;border:0;border-radius:calc(9px*var(--r-k,1));background:transparent;color:var(--text);font:inherit;text-align:start;cursor:pointer}
+.site-info-row.has-switch{padding:0;gap:6px;cursor:default}
+.site-info-row-main{flex:1;width:auto}
+div.site-info-row-main{cursor:default}
+:is(button.site-info-row,button.site-info-row-main):hover{background:var(--hover-bg)}
+.site-info-ico{flex:0 0 22px;display:grid;place-items:center;color:var(--muted)}
+.site-info-ico svg{width:18px;height:18px}
+.site-info-row.is-on .site-info-ico{color:var(--accent-text)}
+.site-info-text{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.site-info-text b{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.55}
+.site-info-text small{font-size:11px;line-height:1.55;color:var(--muted)}
+.site-info-chev{flex:0 0 16px;display:grid;place-items:center;color:var(--muted)}
+.site-info-chev svg{width:16px;height:16px}
+.site-info-switch{flex:0 0 auto}
+.site-info-row-chev{flex:0 0 28px;align-self:stretch;display:grid;place-items:center;padding:0;border:0;border-radius:calc(9px*var(--r-k,1));background:transparent;color:var(--muted);cursor:pointer}
+button.site-info-row-chev:hover{background:var(--hover-bg)}
+.site-info-row[data-site-info-tool]{min-height:38px}
+.site-info-dot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.site-info-sep{height:1px;margin:6px 10px;background:var(--border)}
+.site-info-section{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:4px 10px 2px;font-size:12px;font-weight:650;color:var(--muted)}
+.site-info-section small{font-size:11px;font-weight:400}
+.site-info-list .site-info-status{align-items:center;padding:6px 10px;background:transparent}
+.site-info-list .site-info-status svg{margin-top:0}
+.site-info-list .site-info-status.is-insecure .site-info-ico{color:var(--danger)}
+.site-info-host{margin:0;font-size:12px;color:var(--muted);text-align:start}
+
+/* Block report (shield button panel) */
+.block-report-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;line-height:1.6}
+.block-report-switch input[type="checkbox"]:disabled{opacity:.45}
+.block-report-switch bdi{font-weight:650}
+.block-report-count{display:flex;align-items:baseline;gap:8px;padding:10px 12px;border-radius:calc(10px*var(--r-k,1));background:var(--surface-2,var(--surface-3))}
+.block-report-count b{font-size:24px;line-height:1.1;color:var(--kinan,var(--accent));font-variant-numeric:tabular-nums}
+.block-report-count span{font-size:12px;color:var(--muted)}
+.block-report-domains{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:190px;overflow:auto}
+.block-report-domains li{display:flex;justify-content:space-between;gap:10px;padding:4px 2px;font-size:12px;border-bottom:1px solid var(--border)}
+.block-report-domains li:last-child{border-bottom:0}
+.block-report-domains span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.block-report-domains b{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.block-report-totals{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}
+.block-report-totals b{color:var(--text);font-variant-numeric:tabular-nums}
+.kx-excluded-sites .kx-toggle{padding:6px 16px}
+/* a row's text pill (Remove, Clear, Reset…): the shared row-action tones and timing (kinan-motion §5) */
+.kx-site-remove{padding:5px 10px;border:1px solid var(--border);border-radius:var(--zen-r-in);font-size:11px;
+  transition:background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle)}
+.kx-site-remove:hover:not(:disabled){background:var(--km-hl)}
+.kx-site-remove:active:not(:disabled){background:var(--km-press)}
+.connection-button.is-insecure{color:var(--danger)}
+/* Saved sessions dialog */
+.sessions-save{display:flex;gap:8px;align-items:stretch}
+.sessions-save input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));background:var(--input,var(--surface));color:var(--text);font:inherit;font-size:13px}
+.sessions-note{margin:8px 0 0;font-size:12px;line-height:1.7;color:var(--muted)}
+.sessions-list{display:flex;flex-direction:column;gap:6px;margin-top:14px;max-height:min(52vh,440px);overflow:auto}
+.sessions-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1))}
+.sessions-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sessions-info strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sessions-info small{font-size:11px;color:var(--muted)}
+.sessions-actions,.sessions-rename{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sessions-rename{flex:1}.sessions-rename input{flex:1;min-width:0;padding:6px 9px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--input,var(--surface));color:var(--text);font:inherit;font-size:12px}
+.sessions-actions button,.sessions-rename button{padding:6px 10px;border:1px solid var(--border);border-radius:var(--zen-r-in);font-size:12px}
+.sessions-actions button:hover,.sessions-rename button:hover{background:var(--hover-bg)}
+/* Cookie manager (settings > privacy) */
+.kx-cookies{padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px}
+.kx-cookie-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kx-cookie-tools .kx-note{padding:0;flex:1}
+.kx-cookie-tools input{flex:0 1 260px;min-width:0;padding:7px 10px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--input,var(--surface));color:var(--text);font:inherit;font-size:12px}
+.kx-cookie-sites{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto}
+[data-acc-color=main]{--acc:var(--muted)}[data-acc-color=teal]{--acc:#1D9E75}[data-acc-color=purple]{--acc:#7F77DD}[data-acc-color=coral]{--acc:#D85A30}[data-acc-color=blue]{--acc:#378ADD}
+[data-acc-color=amber]{--acc:#BA7517}[data-acc-color=pink]{--acc:#D4537E}[data-acc-color=green]{--acc:#639922}[data-acc-color=red]{--acc:#E24B4A}
+.kx-accounts{display:flex;flex-direction:column;gap:8px;padding:12px 16px 14px;box-sizing:border-box;min-width:0}
+.kx-acc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-sizing:border-box;min-width:0;padding:8px 12px;border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1));background:var(--surface)}
+.kx-acc-row small{color:var(--muted)}
+.kx-acc-dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--acc,var(--muted))}
+.kx-acc-swatches{display:flex;gap:5px}
+.kx-acc-swatch{width:20px;height:20px;border-radius:50%;border:2px solid transparent;background:var(--acc);cursor:pointer;padding:0}
+.kx-acc-swatch[aria-pressed=true]{border-color:var(--text)}
+.kx-acc-add{display:flex;gap:8px;width:100%;box-sizing:border-box;align-items:center;flex-wrap:wrap}
+.kx-acc-add input,.kx-acc-row input{flex:1 1 180px;min-width:120px;min-height:34px;padding:6px 10px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface);color:inherit;font:inherit}
+.kx-acc-add input{flex:1 1 240px}.kx-acc-add input:disabled{opacity:.5}
+.tab.has-account{position:relative}
+.tabstrip .tab.site-group{container-type:inline-size;padding-inline:6px;gap:4px}
+.tabstrip .tab.site-group .tabname{flex:1 1 0;min-width:0}
+.site-accs{display:flex;align-items:center;gap:1px;flex:0 1 auto;min-width:0}
+/* The item is as wide as any tab. The icons matter most: they shrink a little, and the site name only shows when there is room for it. */
+@container (max-width:136px){.tabstrip .tab.site-group[data-sites="2"] .tabname{display:none}}
+@container (max-width:156px){.tabstrip .tab.site-group[data-sites="3"] .tabname{display:none}}
+@container (max-width:176px){.tabstrip .tab.site-group[data-sites="4"] .tabname,.tabstrip .tab.site-group[data-sites="5"] .tabname{display:none}}
+.site-acc{position:relative;flex:0 1 19px;min-width:12px;height:25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;padding:0;cursor:pointer;border-radius:calc(5px*var(--r-k,1))}
+.site-acc:hover{background:var(--hover-bg)}
+.site-acc-icon{width:100%;max-width:16px;height:16px;display:grid;place-items:center;opacity:.65}
+.site-acc-icon img,.site-acc-icon svg{width:100%;height:100%;object-fit:contain;border-radius:3px}
+.site-acc.on .site-acc-icon,.site-acc:hover .site-acc-icon{opacity:1}
+.site-acc-bar{width:100%;max-width:16px;height:3px;border-radius:2px;background:var(--acc,var(--muted));opacity:.55}
+.site-acc.on .site-acc-bar{opacity:1;height:4px}
+/* The account buttons are coloured, so they are never mistaken for the grey + that opens a new tab. */
+.site-acc-add{width:20px;height:20px;flex:none;display:grid;place-items:center;border:0;border-radius:calc(6px*var(--r-k,1));background:var(--bg-accent);color:var(--accent-text);padding:0;cursor:pointer}
+.site-acc-add svg{width:14px;height:14px}
+.site-acc-add:hover{background:var(--accent);color:var(--on-accent)}
+/* The one account button, in the address bar: coloured like the other account controls. */
+#accountAdd{color:var(--accent-text)}
+.shortcut-fixed-title{margin:20px 16px 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.shortcut-row .shortcut-alt{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.shortcut-fixed{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px}
+.shortcut-fixed kbd{padding:3px 9px;border:1px solid var(--border);border-radius:calc(6px*var(--r-k,1));background:var(--surface);font:inherit;font-size:12px;color:var(--text)}
+#accountAdd:hover{background:var(--bg-accent)}
+.tab-account-bar{position:absolute;top:0;inset-inline:10px;height:3px;border-radius:0 0 3px 3px;background:var(--acc);pointer-events:none}
+.kx-cookie-site{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 6px;border-radius:var(--zen-r-in)}
+.kx-cookie-site.open{background:var(--surface-2,var(--surface-3))}
+.kx-cookie-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:6px 8px;border-radius:calc(7px*var(--r-k,1));text-align:start;font-size:12px}
+.kx-cookie-head:hover{background:var(--hover-bg)}
+.kx-cookie-head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-cookie-head small{color:var(--muted);flex:0 0 auto}
+.kx-cookie-list{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;padding:4px 8px 6px}
+.kx-cookie-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--border)}
+.kx-cookie-row>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.kx-cookie-row strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-cookie-row small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Reader mode (address bar buttons and reading settings) */
+.reader-button.is-active{color:var(--accent-text);background:color-mix(in srgb,var(--kinan) 12%,transparent)}
+.reader-button.is-busy{opacity:.5;pointer-events:none}
+/* Stop and reader buttons keep their room while idle, so the address field never changes width during loads. */
+.is-idle-slot{visibility:hidden;pointer-events:none}
+/* Address bar like Chrome (owner 2026-12-12, Sami). The bar follows the page's language (the navigation row around it is
+   laid out as its mirror), so order runs from the inline-start: the right in Arabic, the left in English.
+   Start, before the text: «معلومات الموقع» (#secure) alone; the search lens shows only where there is no site (Home).
+   End, after the text, nearest it first — only what is offered now, by priority: blocked pop-ups, translate, open in
+   the app / in KINAN Editor, reader mode and its «Aa» (while reading), coupons, saving a password; then the clipboard,
+   «install as an app» and the bookmark star last at the outer edge (zen-sheet.css). The site's own controls (site
+   styles, the site note, another account) live in «معلومات الموقع»; a temporary icon the field has no room for
+   (.ab-folded, layoutAddressIcons in app-panels.js) is pressed from there. Checks: npm run check:address-bar-layout,
+   npm run check:address-bar-sides. */
+html[dir="rtl"] .address{direction:rtl}html[dir="ltr"] .address{direction:ltr}
+.address>#secure{order:-40;position:relative}
+/* Its icons keep their size: a field too short folds them (layoutAddressIcons), never squeezes them onto each other. */
+.address>:not(input){flex-shrink:0}
+.address:has(>#secure:not([hidden]))>.address-search{display:none}
+.address>.address-search{order:-20}
+.address>.connection-button{order:10}
+.address>#popupBlockedKey{order:1}
+.address>#translateButton{order:2}
+.address>#siteAppButton[data-site-app="open"],.address>#pdfOpenEditor{order:3}
+.address>#readerToggle,.address>.connection-button.is-idle-slot{order:4}
+.address>#readerSettings{order:5}
+.address>#couponsButton{order:6}
+.address>#passwordKey{order:7}
+.address>#clipboardButton{order:20}
+.address>#siteAppButton{order:25}
+.address>:is(#accountAdd,#siteNoteButton,#siteDarkButton,.ab-folded){display:none!important}
+body .address>#secure svg.ki{width:17px;height:17px}
+.address>#secure.has-attention::after{content:"";position:absolute;top:0;inset-inline-end:0;width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1.5px var(--sheet-field,var(--chrome-2));pointer-events:none}
+.reader-aa{font:600 12px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.reader-popover{width:min(300px,calc(100vw - 16px))}
+.reader-settings{gap:8px}
+/* One label column, so every control starts and ends on the same lines. */
+.reader-row{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;font-size:12px}
+.reader-stepper{display:flex;align-items:center;justify-content:space-between;gap:6px}.reader-stepper output{text-align:center;font-variant-numeric:tabular-nums;font-size:13px}
+/* A segmented strip in a popover (settings-cards.css .kx-seg): equal parts across the whole column. */
+.site-info-popover .kx-choices.kx-choices.kx-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+body .site-info-popover .kx-choices.kx-choices.kx-seg button{min-width:0;padding:5px 4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-actions{justify-content:flex-end;padding-top:8px;border-top:1px solid var(--border)}
+/* «أبرز الجمل», variant A (owner 2026-12-11): the panel's first control, full width, in the accent, a label and a hint. */
+body .reader-popover .reader-summary-lead.reader-summary-lead{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin:0 0 6px;padding:8px 12px;box-sizing:border-box;
+  border:1px solid var(--accent);border-radius:calc(10px*var(--r-k,1));background:var(--accent);color:var(--on-accent);text-align:start;font:inherit;cursor:pointer}
+body .reader-popover .reader-summary-lead.reader-summary-lead .ki{flex:0 0 auto;width:20px;height:20px;color:currentColor}
+.reader-summary-lead .rs-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.reader-summary-lead .rs-text strong{font-size:13px;font-weight:650;line-height:1.3}
+.reader-summary-lead .rs-text small{font-size:11px;line-height:1.35;opacity:.88}
+body .reader-popover .reader-summary-lead.reader-summary-lead:hover{filter:brightness(1.07)}
+body .reader-popover .reader-summary-lead.reader-summary-lead[aria-pressed="true"]{background:var(--accent-soft);border-color:color-mix(in oklch,var(--accent) 40%,transparent);color:var(--accent-text)}
+/* Site notes */
+.note-button{position:relative}
+.note-button.has-note{color:var(--accent-text)}
+.note-button.has-note::after{content:"";position:absolute;top:3px;inset-inline-end:3px;width:6px;height:6px;border-radius:50%;background:var(--kinan)}
+.note-popover{width:min(340px,calc(100vw - 16px))}
+.note-scopes{justify-content:flex-start}
+.reader-choice.has-note::after{content:"";display:inline-block;width:6px;height:6px;margin-inline-start:6px;border-radius:50%;background:var(--kinan);vertical-align:middle}
+#siteNoteText{width:100%;box-sizing:border-box;min-height:140px;resize:vertical;padding:9px 10px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));background:var(--input,var(--surface));color:var(--text);font:inherit;font-size:13px;line-height:1.7}
+.note-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.note-foot small{font-size:11px;color:var(--muted)}
+.note-foot span{display:flex;gap:6px}
+.note-foot button{padding:5px 10px;border:1px solid var(--border);border-radius:var(--zen-r-in);font-size:12px}
+.note-foot button:hover:not(:disabled){background:var(--hover-bg)}.note-foot button:disabled{opacity:.45}
+.notes-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1))}
+.notes-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.notes-info small{font-size:11px;color:var(--muted)}
+.notes-info p{margin:0;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+/* Address bar suggestions */
+/* Open suggestions and their field are one card, like Chrome's omnibox: .address-suggest is the card's outline (border,
+   radius, shadow) laid over the field and down past it, transparent and click-through where the field shows; the rows sit
+   in .address-suggest-list, which carries the fill and scrolls. The field (.suggest-open) drops its own border and
+   rounds only its top corners. Nothing in a row changes size on hover (the × has its room kept), so nothing moves. */
+.address-suggest{--suggest-r:12px;position:fixed;z-index:var(--layer-menu);box-sizing:border-box;display:flex;flex-direction:column;border:1px solid var(--border-strong);border-radius:var(--suggest-r);background:transparent;color:var(--text);box-shadow:var(--shadow);pointer-events:none}
+.address-suggest.home-suggest{--suggest-r:calc(22px*var(--r-k,1))}
+.address-suggest-list{pointer-events:auto;max-height:min(60vh,460px);overflow:auto;overscroll-behavior:contain;padding:6px;border-top:1px solid var(--border);border-radius:0 0 calc(var(--suggest-r) - 1px) calc(var(--suggest-r) - 1px);background:var(--surface)}
+.address-suggest.home-suggest .address-suggest-list{padding:6px 10px 10px}
+.address.suggest-open,.home-search.suggest-open{border-color:transparent!important;border-end-start-radius:0!important;border-end-end-radius:0!important;background:var(--surface)!important;box-shadow:none!important;transition:none}
+.address.suggest-open{border-start-start-radius:var(--r-md,12px);border-start-end-radius:var(--r-md,12px)}
+.home-search.suggest-open{border-start-start-radius:calc(22px*var(--r-k,1))!important;border-start-end-radius:calc(22px*var(--r-k,1))!important}
+.address-suggest-row{position:relative;display:flex;align-items:center;gap:10px;min-height:40px;box-sizing:border-box;padding:4px 10px;border-radius:var(--zen-r-in);cursor:pointer}
+.address-suggest-row:has(.address-suggest-remove){padding-inline-end:42px}
+.address-suggest-row:hover,.address-suggest-row.selected{background:var(--hover-bg)}
+.address-suggest-icon{display:grid;place-items:center;width:22px;flex:0 0 22px;color:var(--muted)}.address-suggest-icon svg{width:16px;height:16px}
+/* The text takes its own width (shrinking when long) so the source label («المفضلة») sits beside its row
+   instead of at the far end of the full-width card (visual audit 2026-12-28, item 8). */
+.address-suggest-text{display:flex;flex-direction:column;min-width:0;flex:0 1 auto}
+.address-suggest-text b{font-size:13px;line-height:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.address-suggest-text small{font-size:11px;line-height:15px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start;unicode-bidi:plaintext}
+.address-suggest-kind{font-size:11px;color:var(--muted);flex:0 0 auto}
+/* Clipboard manager: the same card as the address suggestions, with a search head and a foot (clear all, clear
+   on close). The head and foot carry the fill themselves; only the rows scroll, in .clipboard-list. */
+.clipboard-head{display:flex;align-items:center;gap:8px;padding:10px 10px 6px;pointer-events:auto;background:var(--surface)}
+.clipboard-head-icon{display:grid;place-items:center;width:22px;flex:0 0 22px;color:var(--muted)}
+.clipboard-head-icon svg{width:16px;height:16px}
+.clipboard-head input[type="search"]{flex:1;min-width:0;border:1px solid var(--border);border-radius:var(--r-sm,9px);background:var(--surface);color:var(--text);padding:6px 10px;font:inherit}
+.clipboard-close{display:grid;place-items:center;width:26px;height:26px;flex:0 0 26px;border:0;border-radius:var(--r-sm,9px);background:transparent;color:var(--muted);cursor:pointer;padding:0}
+.clipboard-close:hover{background:var(--hover-bg);color:var(--text)}
+.clipboard-close svg{width:14px;height:14px}
+.clipboard-list{pointer-events:auto;max-height:min(60vh,460px);overflow:auto;overscroll-behavior:contain;padding:6px;border-top:1px solid var(--border);background:var(--surface)}
+
+.clipboard-row .address-suggest-text b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.clipboard-row.is-pinned .address-suggest-icon{color:var(--accent)}
+
+
+
+
+
+.clipboard-empty{margin:0;padding:14px 12px;text-align:center;color:var(--muted);font-size:13px}
+.clipboard-empty small{display:block;margin-top:4px;font-size:11px}
+.clipboard-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid var(--border);border-radius:0 0 calc(var(--suggest-r) - 1px) calc(var(--suggest-r) - 1px);pointer-events:auto;background:var(--surface);font-size:12px;color:var(--muted)}
+.clipboard-foot button{border:0;background:transparent;color:var(--muted);cursor:pointer;font:inherit;padding:4px 6px;border-radius:var(--r-sm,9px)}
+.clipboard-foot button:hover{background:var(--hover-bg);color:var(--text)}
+.clipboard-clear-on-close{display:flex;align-items:center;gap:6px;cursor:pointer}
+/* Password save offer: the key that brings it back, and choosing which login to update */
+.password-key{color:var(--accent-text)}
+.popup-blocked-key{position:relative;color:var(--accent-text)}
+.popup-blocked-key[data-count]::after{content:attr(data-count);position:absolute;inset-block-start:1px;inset-inline-end:0;min-width:13px;height:13px;padding:0 3px;box-sizing:border-box;border-radius:calc(7px*var(--r-k,1));background:var(--accent);color:var(--on-accent);font-size:9px;font-weight:700;line-height:13px;text-align:center;pointer-events:none}
+.popup-blocked-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.popup-blocked-list li{display:flex;justify-content:space-between;gap:10px;font-size:12px;min-width:0}
+.popup-blocked-list bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.popup-blocked-list span{color:var(--muted);flex:none}
+.password-key svg{animation:kinan-key-in var(--t-med) var(--ease-settle)}
+@keyframes kinan-key-in{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.vault-choice{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
+.vault-choice select{padding:7px 9px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--input,var(--surface));color:var(--text);font:inherit;font-size:13px}
+.chrome-popover-actions{display:flex;align-items:center;gap:8px;padding:0 16px 16px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.password-key svg{animation:none}}
+
+/* Saved list: search, type filter, edit, duplicates */
+.kx-vault-tools{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:12px}.kx-vault-tools input{flex:1 1 200px;min-height:34px;padding:6px 9px;border:1px solid var(--border-strong);border-radius:var(--zen-r-in);background:var(--input);color:var(--text)}.kx-vault-tools select{min-height:34px;padding:6px 9px;border:1px solid var(--border-strong);border-radius:var(--zen-r-in);background:var(--input);color:var(--text)}.kx-vault-row-actions{display:flex;flex:none;gap:6px}.kx-vault-row-actions>button{width:30px;height:30px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--input);color:var(--text);cursor:pointer}.kx-vault-row-actions>[data-vault-remove]{color:var(--danger)}.kx-vault-row-actions>.kx-vault-text{width:auto;padding:0 10px;font:inherit;font-size:12px}#kxVaultDupes:not([hidden]){padding:10px;border:1px dashed var(--border-strong);border-radius:calc(10px*var(--r-k,1))}
+/* Saved list grouped by site */
+.kx-vault-site{border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1));background:var(--surface-2);overflow:hidden}.kx-vault-site-head{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;border:0;background:transparent;color:var(--text);font:inherit;text-align:start;cursor:pointer}.kx-vault-site-head:hover{background:var(--hover-bg)}.kx-vault-site-head strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.kx-vault-site-head small{color:var(--muted);white-space:nowrap}.kx-vault-site-icon{display:grid;flex:none;place-items:center;width:20px;height:20px;color:var(--muted)}.kx-vault-site-icon img{width:18px;height:18px;border-radius:calc(4px*var(--r-k,1))}.kx-vault-site-icon svg{width:16px;height:16px}.kx-vault-chevron{display:grid;margin-inline-start:auto;color:var(--muted);transition:transform var(--t-quick)}.kx-vault-chevron svg{width:16px;height:16px}.kx-vault-site.open .kx-vault-chevron{transform:rotate(180deg)}.kx-vault-site-items{display:grid;gap:6px;padding:0 10px 10px}.kx-vault-site-items .kx-vault-row{background:var(--surface)}.kx-vault-row.confirming{border-color:var(--danger)}.kx-vault-row-actions>.kx-vault-text.danger{color:var(--on-danger,#fff);background:var(--danger-fill);border-color:var(--danger)}
+.kx-vault-account{display:grid;grid-template-columns:minmax(0,1fr) auto}.kx-vault-credentials{grid-column:1/-1;display:grid;gap:10px;width:100%;min-width:0}.kx-vault-credential{display:grid;gap:5px;min-width:0;font-size:12px;color:var(--muted)}.kx-vault-value{display:flex;align-items:center;gap:4px;min-width:0;padding:4px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--input);color:var(--text)}.kx-vault-value input{flex:1;min-width:0;width:0;padding:6px;border:0;background:transparent;color:inherit;font:inherit;font-size:13px}.kx-vault-value input:focus-visible{border-radius:calc(4px*var(--r-k,1))}.kx-vault-value button{display:grid;place-items:center;flex:none;width:32px;height:32px;border:0;border-radius:calc(6px*var(--r-k,1));background:transparent;color:inherit;cursor:pointer}.kx-vault-value button:hover{background:var(--hover-bg)}.kx-vault-value button:disabled{opacity:.5;cursor:wait}.kx-vault-value button svg{width:18px;height:18px}
+/* Clear browsing data */
+/* Settings type scale, matched to the main menu: the side list is bold, rows are regular, headings sit between. */
+.kx-settings-nav{max-height:calc(100vh - 222px);overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:transparent transparent}
+.kx-settings-nav:is(:hover,:focus-within){scrollbar-color:var(--border-strong) transparent}
+/* Rows keep their height and a 3px gap: shrinking them to fit made a selected row touch the hovered one beside it. */
+.kx-settings-nav button{flex:none;min-height:34px;padding-block:0;font-size:13px;font-weight:700}
+.kx-settings-nav-heading{flex:none;padding:12px 12px 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.kx-settings-nav-heading:first-child{padding-top:2px}
+.kx-settings-nav-sep{flex:none;height:1px;margin:8px 12px 2px;background:var(--border)}
+.kx-settings-nav :is(.kx-settings-nav-heading,.kx-settings-nav-sep)[hidden]{display:none}
+.kx-settings-nav button.selected{font-weight:700}
+.kx-group>h3,.kx-sub{font-size:13px;font-weight:600}
+.kx-action,.kx-toggle,.kx-select,.kx-permission,.kx-choices button{font-size:13px;font-weight:400}
+.kx-choices button.selected{font-weight:400}
+/* File-type badges for downloads without a system icon. */
+.file-badge{width:27px;height:32px;display:grid;place-items:end center;padding-bottom:5px;border-radius:calc(4px*var(--r-k,1)) calc(9px*var(--r-k,1)) calc(4px*var(--r-k,1)) calc(4px*var(--r-k,1));background:#6b7280;color:#fff;box-sizing:border-box;position:relative}
+.file-badge::after{content:"";position:absolute;top:0;inset-inline-end:0;width:9px;height:9px;border-radius:0 0 0 5px;background:rgba(255,255,255,.35)}
+.file-badge b{font:700 8px/1 "Segoe UI",sans-serif;letter-spacing:.2px;direction:ltr}
+.file-badge-doc{background:#2b579a}.file-badge-sheet{background:#217346}.file-badge-slide{background:#c43e1c}.file-badge-pdf{background:#d93025}
+.file-badge-text{background:#64748b}.file-badge-zip{background:#b7791f}.file-badge-audio{background:#8e44ad}.file-badge-video{background:#0f766e}
+.file-badge-image{background:#0e7fb8}.file-badge-code{background:#475569}.file-badge-app{background:#374151}.file-badge-font{background:#7c3aed}.file-badge-book{background:#b45309}
+
+
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("../assets/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("../assets/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("../assets/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-SemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url("../assets/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+body[data-look-font="plex"]{font-family:"IBM Plex Sans Arabic","Segoe UI Variable","Segoe UI",Tahoma,Arial,sans-serif}
+/* Cairo, Rubik and Almarai (SIL OFL, files in assets/fonts) ship as Arabic + Latin subsets; Tahoma is a Windows font. */
+@font-face{font-family:"Cairo";src:url("../assets/fonts/cairo/cairo-arabic-wght-normal.woff2") format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Cairo";src:url("../assets/fonts/cairo/cairo-latin-wght-normal.woff2") format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Rubik";src:url("../assets/fonts/rubik/rubik-arabic-wght-normal.woff2") format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Rubik";src:url("../assets/fonts/rubik/rubik-latin-wght-normal.woff2") format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Almarai";src:url("../assets/fonts/almarai/almarai-arabic-400-normal.woff2") format("woff2");font-weight:300 599;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Almarai";src:url("../assets/fonts/almarai/almarai-arabic-700-normal.woff2") format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Almarai";src:url("../assets/fonts/almarai/almarai-latin-400-normal.woff2") format("woff2");font-weight:300 599;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Almarai";src:url("../assets/fonts/almarai/almarai-latin-700-normal.woff2") format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+body[data-look-font="cairo"]{font-family:"Cairo","Segoe UI Variable","Segoe UI",Tahoma,Arial,sans-serif}
+body[data-look-font="rubik"]{font-family:"Rubik","Segoe UI Variable","Segoe UI",Tahoma,Arial,sans-serif}
+body[data-look-font="almarai"]{font-family:"Almarai","Segoe UI Variable","Segoe UI",Tahoma,Arial,sans-serif}
+body[data-look-font="tahoma"]{font-family:Tahoma,"Segoe UI",Arial,sans-serif}
+body[data-look-font="local"]{font-family:var(--kx-local-font,"Segoe UI"),"Segoe UI Variable","Segoe UI",Tahoma,Arial,sans-serif}
+
+/* Density: spacing of the rows people click most. */
+body{--row-h:48px;--menu-h:36px;--nav-h:38px;--tab-h:40px}
+body[data-look-density="compact"]{--row-h:40px;--menu-h:31px;--nav-h:34px;--tab-h:36px}
+body[data-look-density="comfortable"]{--row-h:56px;--menu-h:42px;--nav-h:44px;--tab-h:42px}
+.kx-action,.kx-toggle,.kx-select,.kx-permission{min-height:var(--row-h)}
+.kx-menu-section button{min-height:var(--menu-h)}
+.kx-settings-nav button{height:calc(var(--nav-h) - 4px)}
+.tabstrip .tab{height:var(--tab-h)}
+
+
+body[data-look-radius="sharp"]{--r-tab:4px}
+body[data-look-radius="round"]{--r-tab:20px}
+body:is([data-look-radius="sharp"],[data-look-radius="round"]) .tabstrip .tab{border-radius:var(--r-tab) var(--r-tab) 0 0}
+/* The look preview's tabs follow it too (8px in soft, as before). */
+
+/* Tab style: pills float with a gap and fill with the accent tint instead of joining the toolbar. */
+
+/* Live preview in the customization window. It sits inside the body, so every rule above applies to it. */
+
+/* Accent swatches and ready-made looks. */
+
+/* Settings: search bar lines up with the cards below it. */
+.kx-settings-header{max-width:1320px;margin:0 auto 8px;display:grid;
+  align-items:center;direction:ltr;grid-template-columns:minmax(0,1fr) 265px;gap:28px}
+html[dir="rtl"] .kx-settings-brand{grid-column:2}
+.kx-settings-search{grid-column:1;width:min(100%,760px);justify-self:center}
+html[dir="ltr"] .kx-settings-header{grid-template-columns:265px minmax(0,1fr)}
+html[dir="ltr"] .kx-settings-brand{grid-column:1}
+html[dir="ltr"] .kx-settings-search{grid-column:2}
+
+/* Settings: foldable cards (VPN). Everything inside shares one inner margin so text lines up. */
+.kx-fold{margin:12px;padding:0}
+.kx-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;cursor:pointer;list-style:none;font-size:13px;font-weight:600}
+.kx-fold>summary::-webkit-details-marker{display:none}
+.kx-fold>summary::after{content:"";width:8px;height:8px;border-inline-end:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform var(--t-quick)}
+.kx-fold[open]>summary::after{transform:rotate(-135deg)}
+.kx-fold[open]>summary{border-bottom:1px solid var(--border)}
+.kx-fold-body{display:grid;gap:10px;padding:12px 16px 14px}
+.kx-fold-body>:not(.kx-action){margin:0!important;padding:0!important;text-align:start}
+.kx-fold-body>.kx-action{margin:0;justify-self:start}
+.kx-fold-body>.kx-note{padding:0!important}
+.kx-fold-body .kx-warp-actions,.kx-fold-body .kx-inline-actions{display:flex;flex-wrap:wrap;gap:8px}
+.kx-fold-body [role="status"]{font-weight:600}
+.kx-fold-body .kx-action{width:auto}
+
+/* ---------- High contrast: works in every theme and accent ---------- */
+body.kx-high-contrast{--text:#000;--muted:#262b33;--faint:#262b33;--border:#4a5260;--border-strong:#1b1f26;--surface:#fff;--surface-2:#f0f2f5;--surface-3:#dfe3e9;--chrome:#fff;--chrome-2:#fff;--page:#fff;--accent-ink:var(--accent);--accent-soft:color-mix(in srgb,var(--accent) 12%,#fff);--wall-overlay:.64}
+body.kx-high-contrast.dark,body.kx-high-contrast.theme-midnight,body.kx-high-contrast.private-mode{--text:#fff;--muted:#e8ebf0;--faint:#e8ebf0;--border:#a7afbc;--border-strong:#e3e7ee;--surface:#000;--surface-2:#0b0d11;--surface-3:#181b21;--chrome:#000;--chrome-2:#0b0d11;--page:#000;--accent-soft:color-mix(in srgb,var(--accent) 22%,#000)}
+/* Borders, selected states and focus are shapes, not only colors. */
+body.kx-high-contrast :is(.kx-group,.flyout,.kx-customizer,.kx-settings-search,.address,.kx-select select,.kx-select input,.kx-choices button,.engine-option,.kx-metric){border:2px solid var(--border-strong)}
+body.kx-high-contrast :is(.kx-choices button.selected,.engine-option.selected){outline:3px solid var(--text);outline-offset:1px}
+body.kx-high-contrast :is(.kx-settings-nav button.selected,.tabstrip .tab.current,.kx-customizer nav button.selected){outline:2px solid var(--text);outline-offset:-2px;font-weight:700}
+body.kx-high-contrast :is(.kx-settings-nav button.selected,.kx-customizer nav button.selected,.kx-choices button.selected,.engine-option.selected){color:var(--text)}
+body.kx-high-contrast :focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px}
+body.kx-high-contrast :is(.legal-document a,.kx-note a){text-decoration:underline}
+body.kx-high-contrast :is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]){--kx-sw-off-bg:transparent;--kx-sw-off-line:var(--text);--kx-sw-knob-off:var(--text)}
+body.kx-high-contrast :is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):checked{background:var(--accent);box-shadow:inset 0 0 0 2px var(--text)}
+/* Home: cards lose transparency; text over the wallpaper gets a dark scrim and plain white ink. */
+body.kx-high-contrast :is(.home-league,.homeview #grid .widget){background:var(--surface)!important;color:var(--text)!important;border:2px solid var(--border-strong)!important;backdrop-filter:none!important;text-shadow:none!important;--home-ink:var(--text);--home-muted:var(--muted);--home-border:var(--border-strong);--home-surface:var(--surface)}
+body.kx-high-contrast .dashboard-main [data-wall-tone]{--home-ink:#fff;--home-muted:#f4f6f9;--home-shadow:0 1px 3px rgba(0,0,0,.95)}
+
+/* «My clubs» card (app-league.js): about 120 px tall whatever the font, number of teams or tab. */
+.home-league{display:flex;flex-direction:column;gap:5px;height:120px;overflow:hidden}
+.kc-head{display:flex;align-items:center;gap:6px;min-width:0;height:22px;flex:none}
+.kc-head h2{margin:0;font-size:12px;font-weight:700;white-space:nowrap}
+.kc-stale{display:inline-grid;color:var(--home-muted)}.kc-stale svg{width:13px;height:13px}
+.kc-tabs{display:flex;gap:2px;margin-inline-start:auto;padding:2px;border-radius:var(--zen-r-in);background:color-mix(in srgb,var(--home-ink) 10%,transparent);min-width:0;overflow:hidden}
+.kc-tabs [role="tab"]{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 7px;border:0;border-radius:calc(6px*var(--r-k,1));background:transparent;color:var(--home-ink);opacity:.78;font:inherit;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer;min-height:0}
+.kc-tabs [role="tab"]:hover{opacity:1;background:color-mix(in srgb,var(--home-ink) 10%,transparent)}
+.kc-tabs [role="tab"][aria-selected="true"]{background:var(--accent);color:var(--on-accent);opacity:1;font-weight:700}
+.kc-tabs [role="tab"].is-empty:not([aria-selected="true"]){opacity:.4}
+.kc-count{display:inline-grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border-radius:var(--zen-r-in);background:var(--danger-fill);color:var(--on-accent);font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.kc-icon{flex:none;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:calc(7px*var(--r-k,1));background:color-mix(in srgb,var(--home-ink) 10%,transparent);color:var(--home-ink);cursor:pointer;min-height:0}
+.kc-tabs:not(:has([role="tab"]))+.kc-icon,.kc-head h2+.kc-icon,.kc-head .kc-stale+.kc-icon{margin-inline-start:auto}
+/* A transparent 26px target leaves room for fractional zoom without moving the tabs. */
+.kc-head .kc-icon[data-kc-expand]{position:relative}
+.kc-head .kc-icon[data-kc-expand]::before{content:"";position:absolute;inset:-2px}
+.kc-icon svg{width:14px;height:14px}.kc-icon:hover{background:color-mix(in srgb,var(--home-ink) 18%,transparent)}
+.kc-body{flex:1;min-height:0;position:relative;touch-action:pan-y;user-select:none;border-radius:calc(10px*var(--r-k,1))}
+.kc-page{display:grid;gap:4px;height:100%}
+.kc-match{display:grid;align-items:center;width:100%;min-width:0;border:1px solid color-mix(in srgb,var(--home-ink) 13%,transparent);background:color-mix(in srgb,var(--home-ink) 6%,transparent);color:var(--home-ink);font:inherit;text-align:inherit;cursor:pointer;min-height:0}
+.kc-match:hover{background:color-mix(in srgb,var(--home-ink) 11%,transparent)}
+.kc-large{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;height:100%;padding:0 8px;border-radius:calc(10px*var(--r-k,1))}
+.kc-row{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr) 32px;gap:5px;height:24px;padding:0 7px;border-radius:calc(7px*var(--r-k,1))}
+.kc-side{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px}
+.kc-side-end{justify-content:flex-end}
+.kc-row .kc-side{gap:4px;font-size:11px}
+.kc-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kc-name.is-mine{font-weight:700}
+.kc-mid{display:flex;flex-direction:column;align-items:center;line-height:1.15;white-space:nowrap}
+.kc-mid b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.kc-row .kc-mid b{font-size:11.5px}
+.kc-large .kc-mid b:has(bdi:not([dir])){font-size:14px}.kc-row .kc-mid b:has(bdi:not([dir])){font-size:11px}
+.kc-mid small{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--home-muted)}
+.is-live .kc-mid small{color:var(--danger);font-weight:700}
+.kc-live-dot{width:6px;height:6px;border-radius:50%;background:var(--danger-fill);animation:kc-pulse var(--t-loop) var(--ease-wave) infinite}
+@keyframes kc-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.kc-live-dot{animation:none}}
+.kc-when{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;min-width:0;font-size:11px;color:var(--home-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.is-live .kc-when{color:var(--danger);font-weight:700}
+.kc-hint-mark{display:inline-block;flex:none;width:7px;height:9px;border-radius:1.5px}
+.kc-hint-goal,.kc-hint-penalty{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:inset 0 0 0 2px var(--home-ink)}
+.kc-hint-red{background:#e5484d}.kc-hint-yellow{background:#f5c518}
+.kc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;height:13px;flex:none;font-size:11px;color:var(--home-muted)}
+.kc-caption{flex:1;display:flex;align-items:center;gap:4px;min-width:0}.kc-caption-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc-caption-hint{color:var(--home-ink);font-weight:600}
+/* Audit 2026-12-06 (WCAG 2.5.8): each page dot answers over 24x24 (24px apart); the drawn dot stays 6px (13px current),
+   and the negative block margin keeps the 13px footer row. */
+.kc-dots{display:flex;gap:0;flex:none}
+.kc-dots button{position:relative;width:24px;height:24px;margin-block:-5.5px;padding:0;border:0;border-radius:calc(6px*var(--r-k,1));background:none;cursor:pointer;min-height:0;pointer-events:none}
+/* Keep fractional hit edges inside each box without clipping the focus ring or rounding off the corners. */
+.kc-dots button::after{content:"";position:absolute;inset:0;clip-path:inset(0);pointer-events:auto}
+.kc-dots button::before{content:"";position:absolute;top:9px;left:9px;width:6px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--home-ink) 32%,transparent);transition:width var(--t-quick)}
+.kc-dots button[aria-current="true"]{width:31px}
+.kc-dots button[aria-current="true"]::before{width:13px;background:var(--home-ink)}
+.kc-empty{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center;font-size:11px;color:var(--home-muted)}
+.kc-link{border:0;background:none;padding:2px 4px;color:var(--home-ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:0}
+/* The link's hit area reaches 24px tall without moving the text (WCAG 2.5.8). */
+.kc-link{position:relative}.kc-link::before{content:"";position:absolute;inset:-3px 0}
+/* Crests: the source's transparent PNG only, never a plate, ring or box behind it. Missing: plain initials in the team colour. */
+.kc-crest{position:relative;display:inline-grid;place-items:center;flex:none;width:var(--kc-size);height:var(--kc-size)}
+.kc-crest-lg{--kc-size:28px}.kc-crest-md{--kc-size:24px}.kc-crest-sm{--kc-size:17px}.kc-crest-xs{--kc-size:18px}
+.kc-crest img{width:100%;height:100%;object-fit:contain;display:block}
+.kc-crest.kc-crest-outline img{filter:drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 .5px rgba(255,255,255,.7))}
+.kc-mono{font-size:calc(var(--kc-size) * .42);font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap;color:color-mix(in oklab,var(--kc-color,currentColor) 60%,currentColor)}
+.kc-crest.has-img .kc-mono{display:none}
+/* Standings drawer: a side panel at the inline end of the window. */
+#dialogRoot[data-dialog-kind="league-drawer"] .shade{place-items:stretch end;padding:10px}
+#dialogRoot[data-dialog-kind="league-drawer"] .modal{width:min(440px,94vw);max-height:none;height:100%;display:flex;flex-direction:column;padding:16px;overflow:hidden;border-radius:calc(16px*var(--r-k,1));animation:kc-slide var(--t-med) var(--ease-settle)}
+@keyframes kc-slide{from{transform:translateX(calc(var(--kc-dir,1) * -24px));opacity:.4}}
+html[dir="ltr"] #dialogRoot[data-dialog-kind="league-drawer"] .modal{--kc-dir:-1}
+@media (prefers-reduced-motion:reduce){#dialogRoot[data-dialog-kind="league-drawer"] .modal{animation:none}}
+.kc-drawer{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1}
+.kc-drawer-head{display:flex;align-items:center;gap:8px;padding-inline-end:40px;min-height:32px}
+#dialogRoot .kc-drawer-head h2{margin:0;font-size:15px;flex:1}
+.kc-drawer .kc-icon,.kc-settings .kc-icon{width:30px;height:30px;border-radius:calc(9px*var(--r-k,1));background:var(--surface-2);color:var(--text)}
+.kc-drawer .kc-icon svg{width:16px;height:16px}
+.kc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.kc-chips [role="tab"]{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 8px;border:1px solid var(--border);border-radius:calc(16px*var(--r-k,1));background:var(--surface-2);color:var(--text);font:inherit;font-size:11px;cursor:pointer;min-height:0}
+.kc-chips [role="tab"][aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:700}
+.kc-drawer-body{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;border-radius:calc(10px*var(--r-k,1))}
+.kc-drawer-body h3{margin:12px 0 6px;font-size:12px}.kc-drawer-body h4{margin:10px 0 4px;font-size:11px;color:var(--muted);font-weight:600}
+.kc-note{margin:6px 0;font-size:11px;color:var(--muted);line-height:1.6}.kc-warn{color:var(--danger)}
+.kc-table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;text-align:center}
+.kc-table thead th{position:sticky;top:0;z-index:1;background:var(--surface);font-weight:500;font-size:11px;color:var(--muted);padding:4px 3px 6px}
+.kc-table th.kc-team-col,.kc-table tbody th{text-align:start}
+.kc-table td,.kc-table tbody th{padding:5px 3px;border-top:1px solid var(--border);font-weight:400}
+.kc-table td:last-child{font-weight:700}
+.kc-rank{border-inline-start:3px solid var(--kc-note,transparent);width:26px}
+.kc-table-team{display:flex;align-items:center;gap:7px;min-width:0}.kc-table-team>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.kc-table tr.is-mine>*{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:700}
+.kc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px;font-size:11px;color:var(--muted)}
+.kc-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:5px;vertical-align:middle}
+.kc-legend i.kc-legend-mine{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.kc-round-match{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);align-items:center;gap:6px;padding:6px 4px;border-top:1px solid var(--border);font-size:11px}
+.kc-round-match .kc-side{font-size:11px}.kc-round-match.is-mine{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:var(--zen-r-in)}
+.kc-round-mid{text-align:center;font-variant-numeric:tabular-nums}.kc-round-mid.is-live{color:var(--danger)}
+/* Customize page: teams, search and competitions on one side, card options on the other. */
+#dialogRoot[data-dialog-kind="league-settings"] .modal{width:min(1080px,96vw);height:min(720px,calc(100vh - 60px));max-height:none;overflow:hidden;padding:56px 18px 18px}
+/* The window is a 460px sheet (zen-sheet.css), so the parts stack and the sheet scrolls. */
+.kc-settings{display:flex;flex-direction:column;gap:14px;height:100%;min-height:0;overflow:hidden auto;scrollbar-width:thin}
+.kc-settings-main{display:flex;flex-direction:column;flex:none;min-width:0}
+#dialogRoot .kc-settings h2{margin:0 0 10px;font-size:16px}
+.kc-sec{margin:12px 0 7px;font-size:11px;font-weight:700;color:var(--muted)}.kc-mine-wrap .kc-sec{margin-top:0}
+.kc-mine{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;max-height:108px;overflow:hidden auto;scrollbar-width:thin}
+.kc-mine li{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap;height:30px;padding:0 4px 0 8px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:calc(16px*var(--r-k,1));background:color-mix(in srgb,var(--accent) 14%,transparent);font-size:11.5px;cursor:grab}
+html[dir="rtl"] .kc-mine li{padding:0 8px 0 4px}
+.kc-mine li.is-dragging{opacity:.45}
+.kc-mine small{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--muted)}
+.kc-grip{width:6px;height:12px;opacity:.5;background:radial-gradient(circle,currentColor 1px,transparent 1.3px) 0 0/3px 4px}
+.kc-remove{display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:var(--r-sm,9px);background:transparent;color:var(--muted);cursor:pointer;min-height:0}
+.kc-remove:hover{background:var(--hover-bg);color:var(--text)}.kc-remove svg{width:13px;height:13px}
+.kc-search{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--field-border,var(--border));border-radius:calc(10px*var(--r-k,1));background:var(--input,var(--surface-2))}
+.kc-search svg{width:16px;height:16px;color:var(--muted);flex:none}
+#dialogRoot .kc-search input{padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+.kc-search input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:12px;outline:0}
+.kc-browse{display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px;height:340px;margin-top:12px}
+.kc-leagues{display:flex;flex-direction:column;gap:2px;overflow:auto;scrollbar-width:thin;min-height:0;padding-inline-end:4px}
+.kc-group-label{margin:8px 9px 3px;font-size:11px;color:var(--muted);font-weight:600}.kc-group-label:first-child{margin-top:0}
+.kc-leagues button{display:flex;align-items:center;gap:8px;min-height:32px;padding:4px 9px;border:0;border-radius:calc(9px*var(--r-k,1));background:transparent;color:var(--text);font:inherit;font-size:11.5px;text-align:start;cursor:pointer}
+.kc-leagues button:hover{background:var(--hover-bg)}.kc-leagues button[aria-pressed="true"]{background:var(--surface-2);font-weight:700}
+.kc-leagues button>span:not(.kc-crest){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc-count-badge{min-width:18px;padding:0 6px;border-radius:calc(10px*var(--r-k,1));background:var(--accent);color:var(--on-accent);font-size:11px;text-align:center;line-height:16px}
+.kc-grid-wrap{display:flex;flex-direction:column;min-height:0}.kc-grid-wrap .kc-sec{margin-top:0}
+.kc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:6px;align-content:start;overflow:auto;scrollbar-width:thin;min-height:0;padding:2px}
+.kc-pick{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 9px;border:1px solid var(--border);border-radius:calc(10px*var(--r-k,1));background:var(--surface-2);color:var(--text);font:inherit;font-size:11.5px;text-align:start;cursor:pointer}
+.kc-pick:hover{border-color:var(--border-strong)}.kc-pick.is-on{border-color:var(--accent);background:var(--accent-soft)}
+.kc-pick-name{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}.kc-pick-name,.kc-pick-name small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc-pick-name small{font-size:11px;color:var(--muted)}
+.kc-check{flex:none;display:grid;place-items:center;width:17px;height:17px;border:1.5px solid var(--border-strong);border-radius:calc(5px*var(--r-k,1));color:var(--accent)}
+.kc-pick.is-on .kc-check{border-color:transparent}.kc-check svg{width:17px;height:17px}
+.kc-settings-options{display:flex;flex-direction:column;flex:none;gap:10px;min-width:0}
+.kc-box{border:1px solid var(--border);border-radius:calc(12px*var(--r-k,1));padding:12px;background:var(--surface-2)}
+#dialogRoot .kc-box h3{margin:0 0 6px;font-size:12.5px}
+.kc-switch,.kc-select{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;font-size:11.5px;border-top:1px solid var(--border)}
+.kc-box h3+:is(.kc-switch,.kc-select){border-top:0}
+.kc-select select{max-width:150px;font:inherit;font-size:11px}
+.kc-box details summary{cursor:pointer;font-size:11.5px;padding:4px 0}
+.kc-extra{display:grid;gap:2px;max-height:180px;overflow:auto;scrollbar-width:thin;margin-top:4px}
+.kc-check-row{display:flex;align-items:center;gap:8px;font-size:11px;min-height:26px}
+.kc-settings-options .modalactions{position:sticky;bottom:0;z-index:1;margin-top:0;padding:8px 0 0;background:var(--pop-surface,var(--surface))}
+body.kx-high-contrast .kc-match{background:var(--surface-2);border-color:var(--border-strong)}
+
+.safe-mode-banner{display:flex;align-items:center;justify-content:center;padding:7px 16px;background:var(--warning-fill);color:var(--on-warning,#1a1300);font-size:12.5px;line-height:1.45;text-align:center}
+.safe-mode-banner[hidden]{display:none}
+/* A private window refuses every setting that writes; the page says so before the first switch does nothing. */
+.kx-private-note{margin:0 0 12px;padding:10px 14px;border:1px solid var(--border-strong);border-radius:calc(10px*var(--r-k,1));background:var(--surface-2);color:var(--text)}
+@media(max-width:700px){.kx-settings-nav :is(.kx-settings-nav-heading,.kx-settings-nav-sep){display:none}.kx-settings-nav{max-height:none}}
+
+/* The quick sidebar's side (body[data-kx-side], set by updateInterfaceDirection and the shell's appearance()): by default
+   the mirror of the language (left in Arabic, right in English), or the side chosen in Customize → Side panel
+   (pref.sidebarSide). The 48px reserve and Home's floating buttons key on that actual side, never on the language. */
+body[data-kx-side="right"] #quickSidebar{left:auto;right:0;border-right:0;border-left:1px solid var(--bar-edge)}
+body.kx-sidebar-on[data-kx-side="right"] .homeview{padding-left:0;padding-right:48px}body.kx-sidebar-on[data-kx-side="right"] :is(#settingsView,#bookmarkExplorerView){margin-left:0;margin-right:48px}
+body.kx-sidebar-on.kx-sidebar-auto[data-kx-side="right"] .homeview{padding-right:0}body.kx-sidebar-on.kx-sidebar-auto[data-kx-side="right"] :is(#settingsView,#bookmarkExplorerView){margin-right:0}
+body[data-kx-side="right"].kx-sidebar-auto #quickSidebar{left:auto;right:-48px}
+body[data-kx-side="right"].kx-sidebar-auto #quickSidebar:hover,body[data-kx-side="right"].kx-keyboard-navigation.kx-sidebar-auto #quickSidebar:focus-within{left:auto;right:0}
+:where(body[data-kx-side="right"]).kx-sidebar-auto #quickSidebar::after{left:auto;right:100%}
+body[data-kx-side="right"].kx-sidebar-peek.kx-sidebar-auto #quickSidebar{left:auto;right:0}
+html[dir="ltr"] .dashboard-main{direction:rtl}
+body{--kx-sidebar-reserve:0px}
+body.kx-sidebar-on:not(.kx-sidebar-auto){--kx-sidebar-reserve:48px}
+/* Home's board (home-brave.css, .hb-main inset:0) is placed over the whole view, so the homeview padding alone does not
+   move its cards: the board itself stops at the rail on the rail's actual side, in Arabic and English alike. */
+body[data-kx-side="left"] #homeView .dashboard-main.hb-main{left:var(--kx-sidebar-reserve)}
+body[data-kx-side="right"] #homeView .dashboard-main.hb-main{right:var(--kx-sidebar-reserve)}
+body[data-kx-side="left"] .home-customize-floating{left:calc(24px + var(--kx-sidebar-reserve));right:auto}
+body[data-kx-side="left"] .hark-home-button{left:calc(70px + var(--kx-sidebar-reserve));right:auto}
+body[data-kx-side="right"] .home-customize-floating{right:calc(24px + var(--kx-sidebar-reserve));left:auto}
+body[data-kx-side="right"] .hark-home-button{right:calc(70px + var(--kx-sidebar-reserve));left:auto}
+@media(max-width:1000px){
+ body[data-kx-side="left"] .home-customize-floating{left:calc(28px + var(--kx-sidebar-reserve))}body[data-kx-side="left"] .hark-home-button{left:calc(74px + var(--kx-sidebar-reserve))}
+ body[data-kx-side="right"] .home-customize-floating{right:calc(28px + var(--kx-sidebar-reserve))}body[data-kx-side="right"] .hark-home-button{right:calc(74px + var(--kx-sidebar-reserve))}}
+@media(max-width:700px){
+ body[data-kx-side="left"] .home-customize-floating{left:calc(20px + var(--kx-sidebar-reserve))}body[data-kx-side="left"] .hark-home-button{left:calc(66px + var(--kx-sidebar-reserve))}
+ body[data-kx-side="right"] .home-customize-floating{right:calc(20px + var(--kx-sidebar-reserve))}body[data-kx-side="right"] .hark-home-button{right:calc(66px + var(--kx-sidebar-reserve))}}
+
+/* The translation hint (app-translate-hint.js) */
+.kx-translate-hint{position:fixed;z-index:var(--layer-menu);width:min(360px,calc(100vw - 16px));border:1px solid var(--border-strong);border-radius:calc(12px*var(--r-k,1));background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.kx-translate-hint .chrome-popover-heading strong{display:flex;align-items:center;gap:8px;min-width:0}.kx-translate-hint .chrome-popover-heading strong svg{width:18px;height:18px;flex:none}
+.kx-hint-body{display:flex;flex-direction:column;padding:12px 16px;font-size:13px;color:var(--muted);line-height:1.6}
+.kx-hint-is-done .chrome-popover-heading strong svg{color:var(--success)}
+.kx-hint-bar{margin-top:8px}
+
+/* Main menu sized to show whole (sami, 2026-11-13): narrower, shorter rows, no scrolling in a normal window. */
+.kinan-main-menu .kx-menu-section{padding:4px 0}
+.kinan-main-menu .kx-menu-section button{min-height:31px;padding:3px 8px;gap:6px;grid-template-columns:22px 1fr auto}
+.kinan-main-menu .kx-menu-icon{width:18px;font-size:13px}
+.kinan-main-menu .kx-menu-icon svg{width:16px;height:16px}
+.kinan-main-menu .kx-zoom{height:30px;padding:2px 8px}
+/* A titled part inside one settings card (Appearance › Say it and KINAN does it). */
+
+
+/* Default browser: the status row in Settings and the first-run bar under the bookmarks bar (kinan-experience.js). */
+.kx-default-on>span{display:inline-flex;align-items:center;gap:8px;color:var(--success,var(--text))}
+.kx-default-on .kx-action-icon svg{width:18px;height:18px}
+.kx-default-bar{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 14px;border-top:1px solid var(--border);background:color-mix(in oklab,var(--accent) 8%,var(--surface));font-size:13px}
+.kx-default-bar-icon{display:inline-flex;color:var(--accent-text,var(--accent))}
+.kx-default-bar-icon svg{width:18px;height:18px}
+.kx-default-bar-text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-default-bar>button{min-height:28px;padding:3px 14px;border-radius:var(--zen-r-in);border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;-webkit-app-region:no-drag}
+.kx-default-bar>button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.kx-default-bar>button:hover{filter:brightness(1.05)}
+/* The first-run bars (default browser, bookmark import) carry the dialogs' own buttons: .modalactions inside the bar,
+   so a bar and the question it opens have the same buttons in every theme and popup style. */
+.kx-default-bar .modalactions{margin:0;gap:8px;flex:none}
+.kx-default-bar-emoji{font-size:18px;line-height:1}
+/* Choices inside a kinanConfirm (bookmark import): one row per source, its own icon, name over profile, count at the end. */
+.kx-choice-list{display:flex;flex-direction:column;margin:14px 0 0;border-block:1px solid var(--border);max-height:min(46vh,360px);overflow:auto}
+.kx-choice{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 4px;cursor:pointer;color:var(--text)}
+.kx-choice+.kx-choice{border-top:1px solid color-mix(in oklab,var(--border) 70%,transparent)}
+.kx-choice:hover{background:var(--hover-bg)}
+.kx-choice input{width:17px;height:17px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer}
+.kx-choice-icon{display:grid;place-items:center;width:28px;height:28px;flex:none;color:var(--icon-ink,var(--muted))}
+.kx-choice-icon img,.kx-choice-icon svg{width:24px;height:24px}
+.kx-choice-text{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;line-height:1.35}
+.kx-choice-text b{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-choice-text small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-choice-meta{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kx-choice-all{min-height:40px}
+.kx-choice-all .kx-choice-text b{font-weight:500;color:var(--muted)}
+#confirmRoot .modalactions .kx-confirm-extra{margin-inline-end:auto;background:transparent;color:var(--accent-text,var(--accent));box-shadow:none}
+/* Settings › Language and translation: the on-device line, Built-in / Installed badges, model rows, the add-a-language picker. */
+.kx-tr-ondevice{display:flex;align-items:center;gap:8px}.kx-tr-ondevice svg{width:16px;height:16px;flex:none;color:var(--success,var(--accent))}
+.kx-tr-engine{border-top:1px solid var(--border);margin-top:10px;padding-top:6px}
+.kx-tr-badge{display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--surface-3,var(--border));color:var(--muted);vertical-align:middle}
+.kx-tr-badge svg{width:11px;height:11px}
+.kx-tr-model small{white-space:normal}.kx-tr-model .kx-site-remove{display:inline-flex;align-items:center;gap:4px}.kx-tr-model .kx-site-remove svg{width:13px;height:13px}
+.kx-tr-total{justify-content:space-between}.kx-tr-total .kx-action{display:inline-flex;align-items:center;gap:6px}
+.kx-tr-chosen{padding:0 16px 8px}.kx-tr-chosen>small{display:block;padding:2px 0 4px;font-size:11px;color:var(--muted)}.kx-tr-chosen .kx-cookie-row:first-child{border-top:0}
+.kx-tr-models{padding-top:4px}.kx-tr-heading{font-weight:500}
+.kx-tr-picker{margin:8px 16px 12px;padding:10px 12px;border:1px solid var(--border);border-radius:calc(12px*var(--r-k,1));background:var(--surface-2,transparent)}
+.kx-tr-search{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:var(--zen-r-in);margin-bottom:6px}
+.kx-tr-search svg{width:14px;height:14px;color:var(--muted)}.kx-tr-search input{flex:1;border:0;background:transparent;outline:0;font:inherit;color:inherit;min-width:0}
+.kx-tr-catalog{max-height:340px;overflow:auto}.kx-tr-catalog .kx-action{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.kx-tr-progress{display:flex;flex-direction:column;gap:2px;min-width:150px}.kx-tr-progress .kx-hint-bar{margin-top:2px}
+/* Dependent settings (kinan-experience.js dependents()/syncDependents): the settings under a switch slide closed while
+   it is off and open when it is on; they sit slightly in from the switch they belong to. */
+.kx-dependents{display:grid;grid-template-rows:1fr;opacity:1;overflow-anchor:none;transition:grid-template-rows var(--t-med) var(--ease-settle),opacity var(--t-med) var(--ease-settle)}
+.kx-dependents>.kx-dependents-inner{min-height:0}
+.kx-dependents:is(.kx-dep-off,.kx-dep-moving)>.kx-dependents-inner{overflow:hidden}
+.kx-dependents.kx-dep-off{grid-template-rows:0fr;opacity:0}
+.kx-dependents.kx-dep-instant{transition:none!important}
+/* Settings under a switch (dependents()): moved in on the start side (right in Arabic, left in English), nothing else
+   for now. The wrapper draws no box, tint or border of its own: its rows keep the card's own row lines, so the card's
+   edges always close. (Sami is choosing the final hierarchy look; --dep-indent is the one knob.) */
+.kx-dependents{--dep-indent:30px}
+.kx-dependents>.kx-dependents-inner{background:none;border:0;border-radius:0;box-shadow:none;margin:0}
+.kx-dependents-inner>:is(.kx-toggle,.kx-select,.kx-folder-row,.editrow,.kx-stat,.kx-note,.kx-tr-chosen,.kx-vpn-row){padding-inline-start:var(--dep-indent)}
+.kx-dependents-inner>.kx-sub{margin-inline-start:var(--dep-indent)}
+:is(#settingsView,.kx-customizer) .kx-dependents-inner>.kx-action{margin:10px 16px;margin-inline-start:var(--dep-indent)}
+:is(#settingsView,.kx-customizer) .kx-dependents-inner>.kx-action+.kx-action{margin-inline-start:0}
+/* A row with a value and a button (the open shortcut) keeps the label at the start and them at the end, like a switch. */
+.kx-dependents-inner>.kx-folder-row{min-height:var(--row-h,48px);box-sizing:border-box}
+.kx-dependents-inner>.kx-folder-row>span:first-child{flex:1;min-width:0}
+/* A read-only figure row (video skip statistics): the setting row's size and padding, the value at the end. */
+.kx-stat{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--row-h,44px);box-sizing:border-box;padding:9px 16px;border-top:1px solid var(--border);font-size:13px}
+.kx-stat strong{font-weight:600;font-variant-numeric:tabular-nums}
+
+.kx-dependents:has(>.kx-dependents-inner>.kx-group){gap:inherit;transition:grid-template-rows var(--t-med) var(--ease-settle),opacity var(--t-med) var(--ease-settle),margin var(--t-med) var(--ease-settle)}
+.kx-dependents:has(>.kx-dependents-inner>.kx-group)>.kx-dependents-inner{display:flex;flex-direction:column;gap:inherit}
+.kx-dependents.kx-dep-off:has(>.kx-dependents-inner>.kx-group){margin-top:-12px}
+body.kx-reduced-motion .kx-dependents{transition:none!important}
+@media (prefers-reduced-motion:reduce){.kx-dependents{transition:none!important}}
+/* Agreed motion 3e (owner 2026-12-09): the block opens to its height as before, and its rows come in one after another,
+   30ms apart (kinan-experience.js setDependents numbers them, --kx-dep-i, at most 3 so the last ends inside the slide),
+   opacity and transform only, on the spring curve. A block drawn again mid-slide carries on (--kx-dep-elapsed). */
+.kx-dependents.kx-dep-moving:not(.kx-dep-off)>.kx-dependents-inner>*{animation:kx-dep-row var(--t-med) var(--ease-spring) both;
+  animation-delay:calc(var(--kx-dep-i,0) * var(--t-stagger) - var(--kx-dep-elapsed,0ms))}
+@keyframes kx-dep-row{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+body.kx-reduced-motion .kx-dependents-inner>*{animation:none!important}
+@media (prefers-reduced-motion:reduce){.kx-dependents-inner>*{animation:none!important}}
+/* Suggestions (address bar and Home search box): × on hover removes a recent search or page (app-panels.js). */
+.address-suggest-remove{position:absolute;inset-inline-end:8px;top:50%;display:grid;place-items:center;width:26px;height:26px;margin-top:-13px;border:0;border-radius:var(--r-sm,9px);background:transparent;color:var(--muted);cursor:pointer;padding:0;visibility:hidden}
+.address-suggest-remove svg{width:14px;height:14px}
+.address-suggest-row:is(:hover,.selected) .address-suggest-remove{visibility:visible}
+/* over the row's highlight pill: the shared press tone marks the pointed remove button, a darker step while pressed */
+.address-suggest-remove:hover{background:var(--km-press);color:var(--text)}
+.address-suggest-remove:active{background:linear-gradient(var(--km-press),var(--km-press)),var(--km-press)}
+.home-suggest{border-radius:calc(18px*var(--r-k,1))}
+/* Typing in the address bar (app-events.js syncTypingDir): the text starts at the reading start of what is typed. */
+.address input.is-typing{text-align:start}
+/* Settings B+ (feat/settings-bplus): add-on chips, switch, «Advanced settings» rows and pages, KINAN VPN rows.
+   The card heading itself (inside the card, icon tile on add-ons only) is at the end of settings-cards.css. */
+.kx-visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:is(#settingsView,.kx-custom-scroll) .kx-group>h3{display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:56px;padding:12px 18px;font-size:14px;font-weight:650;line-height:1.4}
+:is(#settingsView,.kx-custom-scroll) .kx-group>h3:has(>.kx-group-toggle){padding:0}
+#settingsView .kx-group>h3:has(>.kx-card-switch){padding-inline-end:18px}
+:is(#settingsView,.kx-custom-scroll) .kx-group-toggle{flex:1;min-width:0;gap:12px;min-height:56px;padding:12px 18px;font-size:14px;font-weight:650}
+#settingsView .kx-group>h3:has(>.kx-card-switch)>.kx-group-toggle{padding-inline-end:6px}
+:is(#settingsView,.kx-custom-scroll) .kx-group>h3>.kx-group-chevron{flex:none;cursor:pointer;color:var(--muted)}
+:is(#settingsView,.kx-custom-scroll) .kx-group-toggle .kx-group-chevron{color:var(--muted)}
+#settingsView .kx-group.kx-card{box-shadow:0 2px 8px rgba(24,28,38,.04)}
+/* The appearance window's groups share the same heading row. Rows run straight across the card (no rounded corner on a divider) and keep the heading's inner margin. */
+:is(#settingsView,.kx-custom-scroll) .kx-group>:is(.kx-toggle,.kx-select,.kx-permission){border-radius:0;padding-inline:18px}
+/* Radius audit (owner, 2026-12-10): the card does not clip (overflow stays visible for its menus), so the hover face of its first or
+   last row squared the card's rounded corners. A row that is the card's first or last child takes the card's own corners; one inside
+   a wrapper at the card's edge (kx-dependents) takes the top-level card's corner (--r-lg: sharp 8, soft 16, round 21.6) less its 1px edge. */
+:is(#settingsView,.kx-custom-scroll) .kx-group>:is(.kx-toggle,.kx-select,.kx-permission):first-child{border-start-start-radius:inherit;border-start-end-radius:inherit}
+:is(#settingsView,.kx-custom-scroll) .kx-group>:is(.kx-toggle,.kx-select,.kx-permission):last-child{border-end-start-radius:inherit;border-end-end-radius:inherit}
+:is(#settingsView,.kx-custom-scroll) .kx-group:not(.kx-group .kx-group)>:first-child:not(.kx-group)>:is(.kx-toggle,.kx-select,.kx-permission):first-child{border-start-start-radius:calc(var(--r-lg,16px) - 1px);border-start-end-radius:calc(var(--r-lg,16px) - 1px)}
+:is(#settingsView,.kx-custom-scroll) .kx-group:not(.kx-group .kx-group)>:last-child:not(.kx-group)>:is(.kx-toggle,.kx-select,.kx-permission):last-child{border-end-start-radius:calc(var(--r-lg,16px) - 1px);border-end-end-radius:calc(var(--r-lg,16px) - 1px)}
+:is(#settingsView,.kx-custom-scroll) .kx-group>.kx-note{padding-inline:18px}
+.kx-card-chip{flex:none;padding:4px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:11.5px;font-weight:600;white-space:nowrap}
+.kx-card-chip.on{border-color:color-mix(in srgb,var(--success) 35%,var(--border));background:color-mix(in srgb,var(--success) 12%,var(--surface));color:color-mix(in oklab,var(--success) 74%,var(--text))}
+.kx-card-switch{flex:none;display:inline-flex;align-items:center}
+#settingsView .kx-card-switch .kx-toggle{position:relative;min-height:0;margin:0;padding:0;border:0;background:transparent}
+/* Options of a switched-off add-on fade and do not respond. */
+.kx-card-off>:not(h3){opacity:.5}
+.kx-card-off>:not(h3) :is(input,select,button,label),.kx-card-off>.kx-adv-row{pointer-events:none}
+/* The way to an add-on's own page. */
+.kx-adv-row{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:50px;margin:0;padding:12px 18px;border:0;border-top:1px solid var(--border);
+  border-end-start-radius:inherit;border-end-end-radius:inherit;background:transparent;color:var(--accent);font:inherit;font-size:13px;font-weight:600;text-align:start;cursor:pointer}
+.kx-adv-row>span{flex:1}
+.kx-adv-row svg{width:16px;height:16px}
+.kx-adv-row:disabled{cursor:default}
+/* The add-on page's way back, above its title. */
+.kx-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface);color:var(--accent);font:inherit;font-size:13px;cursor:pointer}
+.kx-back svg{width:16px;height:16px}
+.kx-back:hover{background:var(--hover-bg)}
+/* Inside a card: rows keep clear of the card's edges and of each other. */
+#settingsView .kx-card .kx-internal-addon{margin:0}
+#settingsView .kx-card>.kx-internal-addon{gap:0;padding:4px 0}
+#settingsView .kx-card>.kx-internal-addon>.kx-toggle{margin:0;padding:12px 18px;border:0;border-radius:0;background:transparent;min-height:50px}
+#settingsView .kx-card>.kx-internal-addon>.kx-toggle+*{border-top:1px solid var(--border)}
+#settingsView .kx-card .kx-inline-actions{padding:12px 18px}
+#settingsView .kx-card>#kxAdBlockActions>.kx-toggle{padding:12px 18px;min-height:50px;border-top:0}
+#settingsView .kx-adv-page{padding:6px 0 8px}
+#settingsView .kx-adv-page .kx-internal-addon{gap:0}
+#settingsView .kx-adv-page .kx-sub{margin:0;padding:18px 18px 8px;font-size:13px;font-weight:650;color:var(--muted)}
+#settingsView .kx-adv-page .kx-internal-addon>:is(.kx-toggle,.kx-select){margin:0;padding:10px 18px;border:0;border-top:1px solid var(--border);border-radius:0;background:transparent;min-height:50px}
+#settingsView .kx-adv-page .kx-vpn-row{padding:12px 18px;font-size:12px}
+#settingsView .kx-adv-page .editrow{display:flex;gap:10px;margin:0;padding:10px 18px;border-top:0;border-bottom:0}
+#settingsView .kx-adv-page .editrow input{flex:1;min-width:0}
+#settingsView .kx-adv-page .editrow button,#settingsView .kx-adv-page .kx-inline-actions .kx-action{padding:7px 14px;border:1px solid var(--border);border-radius:var(--zen-r-in);background:var(--surface-2);color:var(--text)}
+#settingsView .kx-adv-page .kx-inline-actions{padding:12px 18px;border-top:0}
+#settingsView .kx-adv-page>#kxAdBlockStatus{padding:14px 18px 4px;font-weight:600;color:var(--text)}
+#settingsView .kx-adv-page .kx-excluded-sites .kx-toggle{padding:10px 18px}
+/* KINAN VPN: four plain rows of one card, split by a line. */
+.kx-vpn-sub{display:grid;gap:8px;padding:14px 18px}
+.kx-vpn-sub+.kx-vpn-sub{border-top:1px solid var(--border)}
+.kx-vpn-sub>.kx-sub{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:650;color:var(--text)}
+.kx-vpn-sub>.kx-vpn-status,.kx-vpn-sub>#kxVpnProfiles{font-size:12px;font-weight:500;color:var(--muted)}
+.kx-vpn-sub>.kx-vpn-status strong{color:var(--text)}
+.kx-vpn-sub>.kx-vpn-status .kx-note{padding:4px 0 0}
+.kx-vpn-sub .kx-warp-actions,.kx-vpn-sub .kx-inline-actions{padding:0}
+.kx-vpn-sub .kx-vpn-row{padding:10px 0}
+#settingsView .kx-vpn-sub .kx-warp-actions>.kx-action{margin:0}
+.kx-vpn-sub.kx-kinan-vpn-card>#kxKinanVpnStatus{padding:0}
+/* Price watcher (2026-11-14): the toolbar popover, its product cards, the sparkline and the add-on card list.
+   The popover keeps the shared chrome-popover shell; the product rows are one card each in the popover and flat
+   rows of the settings card in Settings, so nothing draws a box inside a box. Logical properties keep the Arabic
+   and English layouts mirrored. The watcher uses the theme accent (the same colour as its Add-ons tile), the chart
+   goes green on a drop and red on a rise, and prices use tabular figures so they stay aligned. */
+.nav-price-watch.is-active,.nav-price-watch[aria-expanded="true"]{color:var(--accent-text)}
+#priceWatchPopover{width:min(410px,calc(100vw - 16px));max-height:calc(100vh - 130px);display:flex;flex-direction:column;overflow:hidden}
+#priceWatchPopover[hidden]{display:none}
+.price-watch-popover-body{display:flex;flex-direction:column;gap:9px}
+#priceWatchPopover .price-watch-popover-body{padding:12px 14px 14px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.price-watch-loading{padding:16px}
+
+/* Heading: icon tile, title, count and close. */
+.pw-head{display:flex;align-items:center;gap:9px;padding:13px 14px}
+.pw-head-icon{width:30px;height:30px;flex:0 0 30px;border-radius:calc(9px*var(--r-k,1));display:grid;place-items:center;color:var(--accent-ink);
+ background:linear-gradient(145deg,color-mix(in oklab,var(--accent) 12%,var(--surface)),color-mix(in oklab,var(--accent) 28%,var(--surface)))}
+.pw-head-icon svg{width:17px;height:17px}
+.pw-head strong{flex:1;min-width:0;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pw-count{flex:none;min-width:20px;padding:2px 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);
+ font-size:11px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.pw-close{width:26px;height:26px;flex:0 0 26px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--zen-r-in);background:transparent;color:var(--faint);cursor:pointer}
+.pw-close:hover{background:var(--hover-bg);color:var(--text)}
+.pw-close svg{width:14px;height:14px}
+
+/* Summary: two counters and a last-check strip. */
+.pw-summary{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.pw-stat{display:flex;flex-direction:column;gap:1px;min-width:0;padding:6px 9px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));
+ background:var(--surface-2,var(--surface));font-variant-numeric:tabular-nums}
+.pw-stat b{font-size:15px;font-weight:700;line-height:1.25;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pw-stat span{font-size:11px;line-height:1.4;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pw-stat.is-target{border-color:color-mix(in oklab,var(--success) 30%,var(--border));background:color-mix(in oklab,var(--success) 7%,var(--surface))}
+.pw-stat.is-target b{color:color-mix(in oklab,var(--success) 74%,var(--text))}
+.pw-stat.is-wide{grid-column:1/-1;flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 9px}
+.pw-stat.is-wide span{font-size:11px;flex:none}
+.pw-stat.is-wide b{font-size:11px;font-weight:600;color:var(--muted);white-space:normal;line-height:1.4;text-align:end}
+.pw-note-line{margin:0;padding:0 2px;font-size:11px;line-height:1.5;color:var(--faint)}
+/* Discount coupons (electron/coupons.js): the checkout bar, in the price-watch popover's own shapes. */
+.coupons-button[aria-expanded="true"]{color:var(--accent-text)}
+#couponsPopover{width:min(360px,calc(100vw - 16px));max-height:calc(100vh - 130px);display:flex;flex-direction:column;overflow:hidden}
+#couponsPopover[hidden]{display:none}
+.cp-body{display:flex;flex-direction:column;gap:9px;padding:0 14px 14px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.cp-host{margin:0;font-size:11px;line-height:1.5;color:var(--faint);unicode-bidi:isolate;text-align:start}
+.cp-result{padding:9px 10px;border:1px solid var(--border);border-radius:calc(11px*var(--r-k,1));background:var(--surface-2,var(--surface));
+ font-size:12px;line-height:1.6;color:var(--text);font-variant-numeric:tabular-nums}
+.cp-result.is-best{border-color:color-mix(in oklab,var(--success) 35%,var(--border));background:color-mix(in oklab,var(--success) 8%,var(--surface))}
+.cp-result b{color:color-mix(in oklab,var(--success) 74%,var(--text))}
+.cp-result .cp-was{display:block;font-size:11px;color:var(--muted)}
+.cp-actions{display:flex;align-items:stretch;gap:6px}
+/* «Stop on this site» is the price watcher's own small button (.pw-mini), at its natural width. */
+.cp-body>.pw-mini{align-self:flex-start}
+
+
+/* Add-current plus the two icon actions, then the optional link field. */
+.pw-actions{display:flex;align-items:stretch;gap:6px}
+.pw-primary{flex:1;min-width:0;height:34px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border:0;border-radius:calc(9px*var(--r-k,1));
+ background:var(--accent);color:var(--on-accent);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.pw-primary:active{transform:translateY(1px)}
+.pw-primary svg{width:14px;height:14px;flex:none}
+.pw-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;padding:0;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));
+ background:var(--surface);color:var(--muted);cursor:pointer}
+.pw-icon:hover{background:var(--hover-bg);color:var(--text)}
+.pw-icon.is-on{border-color:color-mix(in oklab,var(--accent) 35%,var(--border));background:var(--accent-soft);color:var(--accent-text)}
+.pw-icon svg{width:15px;height:15px}
+.pw-primary:disabled,.pw-icon:disabled,.pw-mini:disabled{opacity:.5;cursor:default}
+.pw-link-form{display:flex;align-items:center;gap:5px}
+.pw-link-form[hidden]{display:none}
+.pw-link-form input{flex:1;min-width:0;height:30px;padding:0 8px;border:1px solid var(--border);border-radius:calc(7px*var(--r-k,1));
+ background:var(--input,var(--surface));color:var(--text);font:inherit;font-size:11px}
+
+/* Long list; the popover scrolls inside the body, never the whole shell. */
+.price-watch-popover-list{max-height:min(360px,calc(100vh - 350px));overflow:auto;overscroll-behavior:contain;padding:0}
+.kx-price-watch-list{display:flex;flex-direction:column;gap:6px;max-height:470px;overflow:auto;overscroll-behavior:contain}
+.kx-price-watch-list>.kx-note{padding:8px 0}
+
+/* One product: title and price, chart, status line, target/alert/actions. */
+.kx-price-watch-row{display:flex;align-items:center;gap:8px}
+.pw-item{flex-direction:column;align-items:stretch;gap:5px;padding:9px 10px;border:1px solid var(--border);border-radius:calc(11px*var(--r-k,1));background:var(--surface)}
+.pw-item.is-hit{border-color:color-mix(in oklab,var(--success) 35%,var(--border))}
+.pw-item-top{display:flex;align-items:center;gap:9px;min-width:0}
+.pw-open{display:flex;align-items:center;gap:8px;min-width:0;flex:1;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.pw-favicon{width:29px;height:29px;flex:0 0 29px;border-radius:calc(9px*var(--r-k,1));display:grid;place-items:center;
+ background:linear-gradient(145deg,color-mix(in oklab,var(--accent) 10%,var(--surface)),color-mix(in oklab,var(--accent) 24%,var(--surface)));
+ color:var(--accent-ink);font-size:11px;font-weight:700;text-transform:uppercase}
+.pw-copy{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.pw-title{display:block;font-size:11.5px;font-weight:650;line-height:1.45;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pw-open:hover .pw-title{color:var(--accent-text)}
+.pw-meta{display:block;font-size:11px;line-height:1.4;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:isolate;text-align:start}
+.pw-price-box{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;font-variant-numeric:tabular-nums}
+.pw-price{font-size:15px;font-weight:700;line-height:1.2;letter-spacing:-.2px;color:var(--text);white-space:nowrap}
+.pw-price small{font-size:11px;font-weight:600;letter-spacing:0;color:var(--muted);margin-inline-start:2px}
+.pw-old{font-size:11px;line-height:1.3;color:var(--faint)}
+.pw-delta{display:inline-flex;align-items:center;gap:1px;padding:1px 4px;border-radius:calc(4px*var(--r-k,1));font-size:11px;font-weight:700;line-height:1.3}
+.pw-delta.down{color:color-mix(in oklab,var(--success) 74%,var(--text));background:color-mix(in oklab,var(--success) 11%,transparent)}
+.pw-delta.up{color:color-mix(in oklab,var(--danger) 70%,var(--text));background:color-mix(in oklab,var(--danger) 10%,transparent)}
+.pw-delta svg{width:8px;height:8px;stroke-width:2.4}
+.pw-chart{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 7px;border-radius:var(--zen-r-in);
+ background:var(--surface-2,color-mix(in oklab,var(--text) 3%,var(--surface)));border:1px solid color-mix(in oklab,var(--border) 60%,transparent)}
+.pw-spark{flex:1;min-width:0;height:30px}
+.pw-spark svg{display:block;width:100%;height:100%;overflow:visible}
+.pw-spark-line{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pw-spark-area{fill:color-mix(in oklab,var(--accent) 13%,transparent);stroke:none}
+.pw-spark.is-down .pw-spark-line{stroke:var(--success)}
+.pw-spark.is-down .pw-spark-area{fill:color-mix(in oklab,var(--success) 13%,transparent)}
+.pw-spark.is-up .pw-spark-line{stroke:var(--danger)}
+.pw-spark.is-up .pw-spark-area{fill:color-mix(in oklab,var(--danger) 11%,transparent)}
+.pw-spark-target{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;opacity:.65;vector-effect:non-scaling-stroke}
+.pw-chart-side{display:flex;flex-direction:column;align-items:flex-end;gap:0;flex:none;font-variant-numeric:tabular-nums;text-align:end}
+.pw-chart-side small{font-size:11px;line-height:1.3;color:var(--faint)}
+.pw-chart-side b{font-size:11px;font-weight:650;line-height:1.35;color:var(--muted);white-space:nowrap}
+.pw-flags{display:flex;align-items:center;gap:4px;min-height:15px;flex-wrap:wrap}
+.pw-flag{padding:1px 6px;border-radius:999px;background:var(--surface-2,var(--surface));color:var(--muted);font-size:11px;font-weight:650;line-height:1.55;white-space:nowrap}
+.pw-flag.is-error{background:color-mix(in oklab,var(--danger) 11%,transparent);color:color-mix(in oklab,var(--danger) 70%,var(--text))}
+.pw-flag.is-out{background:color-mix(in oklab,var(--warning,var(--muted)) 15%,transparent);color:color-mix(in oklab,var(--warning,var(--muted)) 62%,var(--text))}
+.pw-flag.is-target{background:color-mix(in oklab,var(--success) 12%,transparent);color:color-mix(in oklab,var(--success) 74%,var(--text))}
+.pw-checked{margin-inline-start:auto;font-size:11px;line-height:1.5;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%}
+.pw-item-foot{display:flex;align-items:center;gap:4px;min-width:0}
+.pw-target-btn{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:70%;padding:2px 7px;border:1px solid var(--border);border-radius:999px;
+ background:transparent;color:var(--muted);font:inherit;font-size:11px;line-height:1.7;cursor:pointer}
+.pw-target-btn:hover{background:var(--hover-bg);color:var(--text)}
+.pw-target-btn svg{width:11px;height:11px;flex:none}
+.pw-target-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pw-target-btn.is-set{border-color:color-mix(in oklab,var(--accent) 32%,var(--border));color:var(--accent-text);background:var(--accent-soft)}
+.pw-target-btn.is-hit{border-color:color-mix(in oklab,var(--success) 38%,var(--border));color:color-mix(in oklab,var(--success) 74%,var(--text));background:color-mix(in oklab,var(--success) 9%,transparent)}
+.km-act.is-busy svg{animation:pw-spin var(--t-spin) var(--ease-linear) infinite}
+.pw-spacer{flex:1}
+.pw-mini{height:23px;min-width:23px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 5px;border:1px solid var(--border);border-radius:calc(7px*var(--r-k,1));
+ background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.pw-mini:hover{background:var(--hover-bg);color:var(--text)}
+.pw-mini.primary{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.pw-mini.is-danger:hover{border-color:color-mix(in oklab,var(--danger) 35%,var(--border))}
+.pw-mini svg{width:11px;height:11px}
+.pw-mini.is-busy svg{animation:pw-spin var(--t-spin) var(--ease-linear) infinite}
+@keyframes pw-spin{to{transform:rotate(360deg)}}
+
+/* Inline target editor, opened from the target pill. */
+.pw-target-form{margin-top:2px;padding:8px 9px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));background:var(--surface-2,var(--surface))}
+.pw-target-label{display:flex;flex-direction:column;gap:1px;margin-bottom:5px;font-size:11px;font-weight:650;color:var(--text)}
+.pw-target-label small{font-size:11px;font-weight:400;line-height:1.4;color:var(--muted)}
+.pw-target-fields{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pw-target-fields input{flex:1;min-width:76px;height:26px;padding:0 7px;border:1px solid var(--border);border-radius:calc(6px*var(--r-k,1));
+ background:var(--input,var(--surface));color:var(--text);font:inherit;font-size:11px;font-variant-numeric:tabular-nums}
+.pw-target-fields .pw-mini{height:26px;padding:0 8px}
+
+/* Price compare: the same product at other stores, under the chart. One row per store, by price; the cheapest trusted
+   offer is marked, a likely match asks to be confirmed. Colours follow the theme. */
+.pw-offers{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pw-offers-head{display:flex;align-items:center;gap:6px;min-width:0}
+.pw-offers-title{font-size:11px;font-weight:650;color:var(--muted);white-space:nowrap}
+.pw-offers-head small{font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw-offers-head .pw-mini{margin-inline-start:auto;font-size:11px}
+.pw-offers-note{display:flex;align-items:center;gap:5px;margin:0;font-size:11px;line-height:1.5;color:var(--muted)}
+.pw-offers-note svg{width:11px;height:11px;flex:none}
+.pw-offers-note.is-busy svg{animation:pw-spin var(--t-spin) var(--ease-linear) infinite;color:var(--accent-text)}
+.pw-offers-note.is-error{color:var(--danger)}
+.pw-offer-list{display:flex;flex-direction:column;min-width:0;border:1px solid color-mix(in oklab,var(--border) 60%,transparent);border-radius:var(--zen-r-in);overflow:hidden}
+.pw-offer{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;min-width:0;padding:4px 7px;border-top:1px solid color-mix(in oklab,var(--border) 55%,transparent)}
+.pw-offer:first-child{border-top:0}
+.pw-offer.is-own{background:var(--surface-2,color-mix(in oklab,var(--text) 3%,var(--surface)))}
+.pw-offer.is-cheapest{background:color-mix(in oklab,var(--success) 8%,transparent)}
+.pw-offer.is-out .pw-offer-price{color:var(--faint);text-decoration:line-through}
+.pw-offer-open{display:flex;align-items:center;gap:5px;min-width:0;flex:1;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.pw-offer-store{font-size:11px;font-weight:650;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw-offer-open:hover .pw-offer-store{color:var(--accent-text)}
+.pw-match{flex:none;padding:0 5px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-size:11px;font-weight:650;line-height:1.6;white-space:nowrap}
+.pw-match.is-own{background:var(--surface,transparent);color:var(--muted);border:1px solid var(--border)}
+.pw-match.is-likely{background:color-mix(in oklab,var(--warning,var(--muted)) 15%,transparent);color:var(--warning,var(--muted))}
+.pw-match.is-cheapest{background:color-mix(in oklab,var(--success) 14%,transparent);color:var(--success)}
+.pw-match.is-out{background:color-mix(in oklab,var(--danger) 10%,transparent);color:var(--danger)}
+.pw-offer-price{flex:none;font-size:11.5px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pw-offer.is-cheapest .pw-offer-price{color:var(--success)}
+.pw-offer-save{flex-basis:100%;font-size:11px;font-weight:600;color:var(--success);text-align:end}
+.pw-offer-ask{display:flex;align-items:center;flex-wrap:wrap;gap:4px;flex-basis:100%;font-size:11px;color:var(--muted)}
+.pw-offer-ask span{margin-inline-end:auto}
+.pw-offer-ask .pw-mini{height:21px;font-size:11px}
+section[data-kx-addon="priceWatch"] .pw-offers{max-width:420px}
+.pw-offer-save.is-elsewhere{color:var(--muted);font-weight:500}
+.pw-offer-hint{flex-basis:100%;font-size:11px;color:var(--faint);text-align:end}
+.pw-offer-hint.is-foot{margin:4px 2px 0;text-align:start}
+.pw-offer-go{display:inline-grid;margin-inline-start:auto;color:var(--muted)}
+.pw-offer-go svg{width:11px;height:11px}
+
+/* Empty list. */
+.pw-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 12px;text-align:center}
+.pw-empty-icon{width:44px;height:44px;display:grid;place-items:center;margin-bottom:2px;border-radius:calc(13px*var(--r-k,1));
+ background:var(--accent-soft);color:var(--accent-text)}
+.pw-empty-icon svg{width:22px;height:22px}
+.pw-empty strong{font-size:12.5px;font-weight:650;color:var(--text)}
+.pw-empty p{margin:0;max-width:270px;font-size:11px;line-height:1.6;color:var(--muted)}
+
+/* Settings footer inside the popover. */
+.price-watch-settings{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:2px;padding:8px 0 0;
+ border:0;border-top:1px solid var(--border);background:none;color:var(--accent-text);font:inherit;font-size:11.5px;cursor:pointer}
+.price-watch-settings:hover span{text-decoration:underline}
+.price-watch-settings svg{width:13px;height:13px}
+
+/* Settings › Add-ons: the list is part of the card. Rows are flat, indented with the dependent band's guide, and
+   never draw a second box; the summary is a row of figures, not a tile. */
+section[data-kx-addon="priceWatch"] .kx-price-watch-summary{padding-block:8px 6px;padding-inline:var(--dep-indent,52px) var(--card-pad)}
+section[data-kx-addon="priceWatch"] .pw-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+section[data-kx-addon="priceWatch"] .pw-stat{display:flex;flex-direction:row;align-items:baseline;gap:5px;min-height:0;padding:0;border:0;border-radius:0;background:none}
+section[data-kx-addon="priceWatch"] .pw-stat b{font-size:15px;color:var(--text)}
+section[data-kx-addon="priceWatch"] .pw-stat span{font-size:11.5px;color:var(--muted)}
+section[data-kx-addon="priceWatch"] .pw-stat.is-target b{color:color-mix(in oklab,var(--success) 74%,var(--text))}
+section[data-kx-addon="priceWatch"] .pw-stat.is-wide{grid-column:auto;margin-inline-start:auto;padding:0;justify-content:flex-start}
+section[data-kx-addon="priceWatch"] .pw-stat.is-wide b{font-size:11px;font-weight:500;color:var(--muted);text-align:start}
+section[data-kx-addon="priceWatch"] .pw-stat.is-wide span{font-size:11px;color:var(--muted)}
+section[data-kx-addon="priceWatch"] .pw-note-line{margin:0;padding:0 0 2px;font-size:11px;color:var(--muted)}
+section[data-kx-addon="priceWatch"] .kx-price-watch-link{display:flex;align-items:center;gap:6px;padding-block:0 10px;padding-inline:var(--dep-indent,52px) var(--card-pad)}
+section[data-kx-addon="priceWatch"] .kx-price-watch-link[hidden]{display:none}
+section[data-kx-addon="priceWatch"] .kx-price-watch-link input{flex:1;min-width:0;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));
+ background:var(--input,var(--surface));color:var(--text);font:inherit;font-size:12px}
+section[data-kx-addon="priceWatch"] .kx-price-watch-link .kx-action{margin:0;padding:8px 12px;border:1px solid color-mix(in oklab,var(--accent) 30%,var(--border));
+ border-radius:calc(9px*var(--r-k,1));background:var(--accent-soft);color:var(--accent-text);font-size:12px}
+section[data-kx-addon="priceWatch"] .kx-price-watch-list{gap:0;max-height:500px}
+section[data-kx-addon="priceWatch"] .pw-item{display:flex;flex-direction:column;gap:5px;padding-block:11px;padding-inline:var(--dep-indent,52px) var(--card-pad);
+ border:0;border-top:1px solid var(--card-line,var(--border));border-radius:0;background:transparent}
+section[data-kx-addon="priceWatch"] .pw-item:hover{background:var(--hover-bg)}
+section[data-kx-addon="priceWatch"] .pw-title{font-size:12.5px}
+section[data-kx-addon="priceWatch"] .pw-price{font-size:16px}
+section[data-kx-addon="priceWatch"] .pw-chart{max-width:none}
+section[data-kx-addon="priceWatch"] .pw-empty{align-items:flex-start;text-align:start;padding-block:14px 16px;padding-inline:var(--dep-indent,52px) var(--card-pad)}
+section[data-kx-addon="priceWatch"] .pw-empty p{max-width:420px}
+section[data-kx-addon="priceWatch"] .kx-price-watch-list>.kx-note{padding-block:10px;padding-inline:var(--dep-indent,52px) var(--card-pad)}
+
+/* Focus and motion. */
+
+@media(prefers-reduced-motion:reduce){
+ .pw-primary:active{transform:none}
+ .pw-mini.is-busy svg,.km-act.is-busy svg{animation:none}
+}
+
+/* Page zoom bubble (Ctrl + wheel). Logical side: the menu side, like the main menu. */
+.zoom-bubble{position:fixed;inset-inline-end:16px;z-index:var(--layer-menu);display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:calc(14px*var(--r-k,1));background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 10px 28px rgba(0,0,0,.18);font-size:14px}
+.zoom-bubble[hidden]{display:none}
+.update-bubble{position:fixed;z-index:var(--layer-menu);width:300px;box-sizing:border-box;padding:14px 16px 12px;border-radius:calc(14px*var(--r-k,1));background:var(--accent);color:var(--on-accent);box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:12.5px;line-height:1.5}
+.update-bubble[hidden]{display:none}
+.update-bubble strong{display:block;font-size:14px;margin-bottom:2px}
+.update-bubble p{margin:0 0 10px;opacity:.9}
+.update-bubble-actions{display:flex;justify-content:flex-end;gap:8px}
+.update-bubble button{height:30px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in oklab,var(--on-accent) 45%,transparent);background:transparent;color:var(--on-accent);font:inherit;font-weight:600;cursor:pointer}
+.update-bubble button.update-bubble-go{background:var(--on-accent);color:var(--accent);border-color:transparent}
+.zoom-bubble output{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.zoom-bubble button{min-width:30px;height:30px;padding:0 8px;border:0;border-radius:calc(9px*var(--r-k,1));background:transparent;color:var(--text);font:inherit;cursor:pointer}
+.zoom-bubble button:hover:not(:disabled){background:var(--hover-bg)}
+.zoom-bubble button:disabled{opacity:.4;cursor:default}
+/* «إعادة الضبط» / Reset (owner 2026-12-06): a whole pill. Its one-sided border (border-inline-start on a rounded
+   button) drew as a clipped arc beside the label; now one border all round, even padding, the label on one line. */
+.zoom-bubble .zoom-bubble-reset{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  height:30px;min-width:max-content;padding:0 12px;margin-inline-start:6px;border:1px solid var(--border);
+  border-radius:calc(15px*var(--r-k,1));white-space:nowrap;line-height:1;overflow:visible}
+/* PDF editor card (Settings › Add-ons): the current shortcut beside «تغيير الاختصار», written left to right. */
+.kx-kbd{font:500 12px/1 "Segoe UI",system-ui,sans-serif;color:var(--muted);border:1px solid var(--border);border-radius:calc(6px*var(--r-k,1));padding:4px 7px;margin-inline-end:8px;white-space:nowrap;align-self:center}
+
+/* Respond to the address card width, including sidebar and split layouts. */
+#clipboardPanel .clipboard-list{container:clips / inline-size}
+#clipboardPanel .clip-layout,#clipboardPanel .clip-group{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;min-width:0}
+#clipboardPanel .clipboard-row{min-width:0;max-width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:var(--zen-r-in)}
+#clipboardPanel .clipboard-row .address-suggest-text{min-width:0;overflow:hidden;overflow-wrap:anywhere;flex:1}
+#clipboardPanel .clipboard-foot{flex-wrap:wrap}
+#clipboardPanel .clipboard-clear-on-close{min-width:0;white-space:normal}
+#clipboardPanel .clip-group{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+#clipboardPanel .clip-group>strong{grid-column:1/-1;padding:5px 7px;color:var(--muted);font-size:12px}
+#clipboardPanel .clipboard-list{min-height:0}
+
+#clipboardPanel .clipboard-row{min-height:50px;padding-inline-end:68px}
+/* the chosen filter: the legal-switch selected look (owner 2026-12-19), never a solid accent pill */
+.clip-filters [aria-pressed=true]{background:var(--km-on-bg);color:var(--km-on-ink);box-shadow:var(--km-on-shadow);font-weight:600}
+.clip-filters{display:flex;gap:6px;flex-wrap:wrap;padding:4px 10px 10px;background:var(--surface);pointer-events:auto}
+.clip-filters button{border:1px solid transparent;background:var(--km-choice-rest);color:var(--text);border-radius:var(--zen-r-in);min-block-size:var(--m-row);padding:4px 12px;cursor:pointer;font:inherit}
+.clip-filters button:not([aria-pressed=true]):hover{background:var(--hover-bg)}
+#clipboardPanel .clipboard-foot button{border:1px solid var(--border);color:var(--text)}
+#clipboardPanel button:disabled{opacity:.55;cursor:default}
+@media(forced-colors:active){
+ #clipboardPanel [aria-pressed=true]{border:2px solid Highlight}
+ #clipboardPanel button:focus-visible{outline-color:Highlight}
+}

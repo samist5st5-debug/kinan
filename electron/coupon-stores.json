@@ -1,0 +1,1006 @@
+{
+ "note": "Store keys (lower-case letters and digits of the name a coupon source uses) and the web domains each store sells on; a parent domain covers its subdomains. Built from Coupons Radar stores.json (CC BY 4.0, couponsradar.com) plus hand-checked country domains. Used only to tell which store a sourced code belongs to; nothing here is sent anywhere.",
+ "stores": {
+  "2b": {
+   "domains": [
+    "2b.com.eg"
+   ]
+  },
+  "6thstreet": {
+   "domains": [
+    "aivi.com",
+    "6thstreet.com"
+   ]
+  },
+  "adguardvpn": {
+   "domains": [
+    "adguard-vpn.com"
+   ]
+  },
+  "adidas": {
+   "domains": [
+    "adidas.com",
+    "adidas.ae",
+    "adidas.sa"
+   ]
+  },
+  "aigner": {
+   "domains": [
+    "aignermunich.com"
+   ]
+  },
+  "airalo": {
+   "domains": [
+    "airalo.com"
+   ]
+  },
+  "airarabia": {
+   "domains": [
+    "airarabia.com"
+   ]
+  },
+  "ajmal": {
+   "domains": [
+    "ajmal.com"
+   ]
+  },
+  "ajmalperfumes": {
+   "domains": [
+    "ajmal.com"
+   ]
+  },
+  "alanees": {
+   "domains": [
+    "alaneesqatar.qa"
+   ]
+  },
+  "aldakheeloud": {
+   "domains": [
+    "aldakheeloud.com"
+   ]
+  },
+  "aldawaa": {
+   "domains": [
+    "al-dawaa.com"
+   ]
+  },
+  "aldawaapharmacies": {
+   "domains": [
+    "al-dawaa.com"
+   ]
+  },
+  "alhabib": {
+   "domains": [
+    "alhabibshop.com"
+   ]
+  },
+  "alibaba": {
+   "domains": [
+    "alibaba.com"
+   ]
+  },
+  "aliexpress": {
+   "domains": [
+    "aliexpress.com"
+   ]
+  },
+  "allbirds": {
+   "domains": [
+    "allbirds.com"
+   ]
+  },
+  "almajed4oud": {
+   "domains": [
+    "almajed4oud.com"
+   ]
+  },
+  "almanea": {
+   "domains": [
+    "almanea.sa"
+   ]
+  },
+  "almatar": {
+   "domains": [
+    "almatar.com"
+   ]
+  },
+  "almosafer": {
+   "domains": [
+    "almosafer.com"
+   ]
+  },
+  "aloyayri": {
+   "domains": [
+    "aloyayri.sa"
+   ]
+  },
+  "alsaifgallery": {
+   "domains": [
+    "alsaifgallery.com"
+   ]
+  },
+  "altibbi": {
+   "domains": [
+    "altibbi.com"
+   ]
+  },
+  "amazon": {
+   "domains": [
+    "amazon.sa",
+    "amazon.ae",
+    "amazon.eg"
+   ]
+  },
+  "americaneagle": {
+   "domains": [
+    "americaneagle.ae",
+    "ae.com"
+   ]
+  },
+  "anghami": {
+   "domains": [
+    "anghami.com"
+   ]
+  },
+  "arabianoud": {
+   "domains": [
+    "arabianoud.com"
+   ]
+  },
+  "asos": {
+   "domains": [
+    "asos.com"
+   ]
+  },
+  "athleta": {
+   "domains": [
+    "athleta.com"
+   ]
+  },
+  "avantcha": {
+   "domains": [
+    "avantcha.com"
+   ]
+  },
+  "babyshop": {
+   "domains": [
+    "babyshopstores.com"
+   ]
+  },
+  "bahraman": {
+   "domains": [
+    "bahrmaan.com"
+   ]
+  },
+  "balabala": {
+   "domains": [
+    "balabala.com.sa"
+   ]
+  },
+  "bananarepublic": {
+   "domains": [
+    "bananarepublic.com",
+    "bananarepublic.ae"
+   ]
+  },
+  "bathandbodyworks": {
+   "domains": [
+    "bathandbodyworks.com",
+    "bathandbodyworks.ae",
+    "bathandbodyworks.sa",
+    "bathandbodyworks.com.kw",
+    "bathandbodyworks.qa",
+    "bathandbodyworks.com.bh"
+   ]
+  },
+  "beluar": {
+   "domains": [
+    "beluar-fr.com"
+   ]
+  },
+  "bloomingdales": {
+   "domains": [
+    "bloomingdales.ae",
+    "bloomingdales.com"
+   ]
+  },
+  "blueage": {
+   "domains": [
+    "theblueage.com"
+   ]
+  },
+  "boots": {
+   "domains": [
+    "boots.com"
+   ]
+  },
+  "boutiqaat": {
+   "domains": [
+    "boutiqaat.com"
+   ]
+  },
+  "brandsforless": {
+   "domains": [
+    "brandsforless.com"
+   ]
+  },
+  "btech": {
+   "domains": [
+    "btech.com"
+   ]
+  },
+  "careem": {
+   "domains": [
+    "careem.com"
+   ]
+  },
+  "carrefour": {
+   "domains": [
+    "carrefouruae.com",
+    "carrefourksa.com",
+    "carrefouregypt.com",
+    "carrefourkuwait.com",
+    "carrefourqatar.com",
+    "carrefourbahrain.com",
+    "carrefouroman.com",
+    "carrefourjordan.com"
+   ]
+  },
+  "cartlow": {
+   "domains": [
+    "cartlow.com"
+   ]
+  },
+  "centrepoint": {
+   "domains": [
+    "centrepointstores.com"
+   ]
+  },
+  "charlottetilbury": {
+   "domains": [
+    "charlottetilbury.com"
+   ]
+  },
+  "childrensalon": {
+   "domains": [
+    "childrensalon.com"
+   ]
+  },
+  "clarks": {
+   "domains": [
+    "clarks.com",
+    "clarksgulf.com"
+   ]
+  },
+  "columbia": {
+   "domains": [
+    "columbia.com",
+    "columbiasportswear.ae"
+   ]
+  },
+  "crocs": {
+   "domains": [
+    "crocsgulf.com"
+   ]
+  },
+  "dabdoob": {
+   "domains": [
+    "dabdoob.com"
+   ]
+  },
+  "damasjewellery": {
+   "domains": [
+    "damasjewellery.com"
+   ]
+  },
+  "daralamirat": {
+   "domains": [
+    "daralamirat.com.sa"
+   ]
+  },
+  "defacto": {
+   "domains": [
+    "defacto.com"
+   ]
+  },
+  "deliveroo": {
+   "domains": [
+    "deliveroo.ae",
+    "deliveroo.com.kw",
+    "deliveroo.qa"
+   ]
+  },
+  "deraah": {
+   "domains": [
+    "deraahstore.com"
+   ]
+  },
+  "diesel": {
+   "domains": [
+    "diesel.com"
+   ]
+  },
+  "dkny": {
+   "domains": [
+    "dkny.com"
+   ]
+  },
+  "drnutrition": {
+   "domains": [
+    "drnutrition.com"
+   ]
+  },
+  "dyson": {
+   "domains": [
+    "dyson.ae",
+    "dyson.sa",
+    "dyson.com"
+   ]
+  },
+  "elfaleh": {
+   "domains": [
+    "elfaleh.sa"
+   ]
+  },
+  "extra": {
+   "domains": [
+    "extra.com"
+   ]
+  },
+  "eyewa": {
+   "domains": [
+    "eyewa.com"
+   ]
+  },
+  "ezhire": {
+   "domains": [
+    "ezhire.ae"
+   ]
+  },
+  "faces": {
+   "domains": [
+    "faces.com"
+   ]
+  },
+  "falke": {
+   "domains": [
+    "falke.com"
+   ]
+  },
+  "faly": {
+   "domains": [
+    "faly.me"
+   ]
+  },
+  "farfetch": {
+   "domains": [
+    "farfetch.com"
+   ]
+  },
+  "fashionsa": {
+   "domains": [
+    "fashion.sa"
+   ]
+  },
+  "firstcry": {
+   "domains": [
+    "firstcry.ae",
+    "firstcry.sa"
+   ]
+  },
+  "firstcryarabia": {
+   "domains": [
+    "firstcry.ae",
+    "firstcry.sa"
+   ]
+  },
+  "florose": {
+   "domains": [
+    "florose.com"
+   ]
+  },
+  "flydubai": {
+   "domains": [
+    "flydubai.com"
+   ]
+  },
+  "flynas": {
+   "domains": [
+    "flynas.com"
+   ]
+  },
+  "fnp": {
+   "domains": [
+    "fnp.ae",
+    "fnp.sa",
+    "fnp.com"
+   ]
+  },
+  "footlocker": {
+   "domains": [
+    "footlocker.ae",
+    "footlocker.sa",
+    "footlocker.com.kw",
+    "footlocker.qa",
+    "footlocker.com.bh",
+    "footlocker.com.om"
+   ]
+  },
+  "glasseslit": {
+   "domains": [
+    "glasseslit.com"
+   ]
+  },
+  "goldenscent": {
+   "domains": [
+    "goldenscent.com"
+   ]
+  },
+  "gosport": {
+   "domains": [
+    "gosportme.com"
+   ]
+  },
+  "handm": {
+   "domains": [
+    "hm.com"
+   ]
+  },
+  "hm": {
+   "domains": [
+    "hm.com"
+   ]
+  },
+  "homecentre": {
+   "domains": [
+    "homecentre.com"
+   ]
+  },
+  "homzmart": {
+   "domains": [
+    "homzmart.com"
+   ]
+  },
+  "honor": {
+   "domains": [
+    "honor.com"
+   ]
+  },
+  "hostinger": {
+   "domains": [
+    "hostinger.com",
+    "hostinger.ae"
+   ]
+  },
+  "huawei": {
+   "domains": [
+    "huawei.com"
+   ]
+  },
+  "hungerstation": {
+   "domains": [
+    "hungerstation.com"
+   ]
+  },
+  "igp": {
+   "domains": [
+    "igp.com"
+   ]
+  },
+  "iherb": {
+   "domains": [
+    "iherb.com"
+   ]
+  },
+  "ikea": {
+   "domains": [
+    "ikea.com",
+    "ikea.sa"
+   ]
+  },
+  "izilbeauty": {
+   "domains": [
+    "izilbeauty.com"
+   ]
+  },
+  "jahez": {
+   "domains": [
+    "jahez.net"
+   ]
+  },
+  "jarir": {
+   "domains": [
+    "jarir.com"
+   ]
+  },
+  "jarirbookstore": {
+   "domains": [
+    "jarir.com"
+   ]
+  },
+  "jashanmal": {
+   "domains": [
+    "jashanmal.com"
+   ]
+  },
+  "jdsports": {
+   "domains": [
+    "jdsports.ae",
+    "jdsports.sa",
+    "jdsports.com"
+   ]
+  },
+  "jeeny": {
+   "domains": [
+    "jeeny.me"
+   ]
+  },
+  "jumbo": {
+   "domains": [
+    "jumbo.ae"
+   ]
+  },
+  "jumboelectronics": {
+   "domains": [
+    "jumbo.ae"
+   ]
+  },
+  "jumia": {
+   "domains": [
+    "jumia.com.eg"
+   ]
+  },
+  "justlife": {
+   "domains": [
+    "justlife.com"
+   ]
+  },
+  "karamalnakhil": {
+   "domains": [
+    "karamalnakhil.com"
+   ]
+  },
+  "keeta": {
+   "domains": [
+    "keeta.com"
+   ]
+  },
+  "kickscrew": {
+   "domains": [
+    "kickscrew.com"
+   ]
+  },
+  "kipling": {
+   "domains": [
+    "kipling.com"
+   ]
+  },
+  "kizik": {
+   "domains": [
+    "kizik.com"
+   ]
+  },
+  "klook": {
+   "domains": [
+    "klook.com"
+   ]
+  },
+  "levelshoes": {
+   "domains": [
+    "levelshoes.com"
+   ]
+  },
+  "lg": {
+   "domains": [
+    "lg.com"
+   ]
+  },
+  "lifepharmacy": {
+   "domains": [
+    "lifepharmacy.com"
+   ]
+  },
+  "linajoudi": {
+   "domains": [
+    "linajoudi.com"
+   ]
+  },
+  "lookfantastic": {
+   "domains": [
+    "lookfantastic.com",
+    "lookfantastic.ae"
+   ]
+  },
+  "lulu": {
+   "domains": [
+    "luluhypermarket.com"
+   ]
+  },
+  "lumatissue": {
+   "domains": [
+    "luma-tissue.com"
+   ]
+  },
+  "mamasandpapas": {
+   "domains": [
+    "mamasandpapas.ae",
+    "mamasandpapas.sa"
+   ]
+  },
+  "mashaerperfumes": {
+   "domains": [
+    "mashaer.com"
+   ]
+  },
+  "maxfashion": {
+   "domains": [
+    "maxfashion.com"
+   ]
+  },
+  "mejuri": {
+   "domains": [
+    "mejuri.com"
+   ]
+  },
+  "metrobrazil": {
+   "domains": [
+    "metrobrazil.com"
+   ]
+  },
+  "mothercare": {
+   "domains": [
+    "mothercare.com",
+    "mothercare.com.sa",
+    "mothercare.ae"
+   ]
+  },
+  "muji": {
+   "domains": [
+    "muji.ae",
+    "muji.com"
+   ]
+  },
+  "mumzworld": {
+   "domains": [
+    "mumzworld.com"
+   ]
+  },
+  "myprotein": {
+   "domains": [
+    "myprotein.ae",
+    "myprotein.com"
+   ]
+  },
+  "nahdi": {
+   "domains": [
+    "nahdionline.com"
+   ]
+  },
+  "namshi": {
+   "domains": [
+    "namshi.com"
+   ]
+  },
+  "naseem": {
+   "domains": [
+    "naseem.sa"
+   ]
+  },
+  "newbalance": {
+   "domains": [
+    "newbalance.com",
+    "newbalance.ae",
+    "newbalance.sa"
+   ]
+  },
+  "next": {
+   "domains": [
+    "nextdirect.com",
+    "next.co.uk"
+   ]
+  },
+  "niceone": {
+   "domains": [
+    "niceonesa.com",
+    "niceone.com"
+   ]
+  },
+  "nike": {
+   "domains": [
+    "nike.com"
+   ]
+  },
+  "noon": {
+   "domains": [
+    "noon.com"
+   ]
+  },
+  "nordvpn": {
+   "domains": [
+    "nordvpn.com"
+   ]
+  },
+  "novakid": {
+   "domains": [
+    "novakidenglish.com"
+   ]
+  },
+  "nysaa": {
+   "domains": [
+    "nysaa.com"
+   ]
+  },
+  "optionb": {
+   "domains": [
+    "option-b.shop"
+   ]
+  },
+  "osmaperfumes": {
+   "domains": [
+    "osmaperfumes.com"
+   ]
+  },
+  "osn": {
+   "domains": [
+    "osnplus.com"
+   ]
+  },
+  "ounass": {
+   "domains": [
+    "ounass.ae",
+    "ounass.sa",
+    "ounass.com.kw",
+    "ounass.qa",
+    "ounass.com.bh",
+    "ounass.com.om",
+    "ounass.com"
+   ]
+  },
+  "puma": {
+   "domains": [
+    "puma.com",
+    "me.puma.com"
+   ]
+  },
+  "raisingcanes": {
+   "domains": [
+    "raisingcanes.com"
+   ]
+  },
+  "reebok": {
+   "domains": [
+    "reebok.ae",
+    "reebok.sa",
+    "reebok.com"
+   ]
+  },
+  "renty": {
+   "domains": [
+    "renty.ae"
+   ]
+  },
+  "rituals": {
+   "domains": [
+    "rituals.com"
+   ]
+  },
+  "roamless": {
+   "domains": [
+    "roamless.com"
+   ]
+  },
+  "samsung": {
+   "domains": [
+    "samsung.com"
+   ]
+  },
+  "selene": {
+   "domains": [
+    "selene-official.com"
+   ]
+  },
+  "sephora": {
+   "domains": [
+    "sephora.me",
+    "sephora.ae",
+    "sephora.sa"
+   ]
+  },
+  "shahid": {
+   "domains": [
+    "shahid.mbc.net"
+   ]
+  },
+  "sharafdg": {
+   "domains": [
+    "sharafdg.com"
+   ]
+  },
+  "shein": {
+   "domains": [
+    "shein.com"
+   ]
+  },
+  "snoonu": {
+   "domains": [
+    "snoonu.com"
+   ]
+  },
+  "splash": {
+   "domains": [
+    "splashfashions.com"
+   ]
+  },
+  "squatwolf": {
+   "domains": [
+    "squatwolf.com"
+   ]
+  },
+  "starzplay": {
+   "domains": [
+    "starzplay.com"
+   ]
+  },
+  "stevemadden": {
+   "domains": [
+    "stevemadden.com",
+    "stevemadden.ae"
+   ]
+  },
+  "storeus": {
+   "domains": [
+    "storeus.com"
+   ]
+  },
+  "styli": {
+   "domains": [
+    "stylishop.com"
+   ]
+  },
+  "sunandsandsports": {
+   "domains": [
+    "sssports.com"
+   ]
+  },
+  "talabat": {
+   "domains": [
+    "talabat.com"
+   ]
+  },
+  "tamkeen": {
+   "domains": [
+    "tamkeenstores.com.sa"
+   ]
+  },
+  "tamkeenstores": {
+   "domains": [
+    "tamkeenstores.com.sa"
+   ]
+  },
+  "tedbaker": {
+   "domains": [
+    "tedbaker.com"
+   ]
+  },
+  "temu": {
+   "domains": [
+    "temu.com"
+   ]
+  },
+  "thebodyshop": {
+   "domains": [
+    "thebodyshop.ae",
+    "thebodyshop.sa"
+   ]
+  },
+  "thechefz": {
+   "domains": [
+    "thechefz.co"
+   ]
+  },
+  "timehouse": {
+   "domains": [
+    "timehouse.store"
+   ]
+  },
+  "trendyol": {
+   "domains": [
+    "trendyol.com"
+   ]
+  },
+  "ubuy": {
+   "domains": [
+    "ubuy.com"
+   ]
+  },
+  "ulta": {
+   "domains": [
+    "ulta.com"
+   ]
+  },
+  "ultabeauty": {
+   "domains": [
+    "ulta.com"
+   ]
+  },
+  "under500": {
+   "domains": [
+    "under500.com"
+   ]
+  },
+  "underarmour": {
+   "domains": [
+    "underarmour.ae",
+    "underarmour.sa",
+    "underarmour.com"
+   ]
+  },
+  "victoriassecret": {
+   "domains": [
+    "victoriassecret.ae",
+    "victoriassecret.sa",
+    "victoriassecret.com.kw",
+    "victoriassecret.qa"
+   ]
+  },
+  "virginmegastore": {
+   "domains": [
+    "virginmegastore.ae"
+   ]
+  },
+  "vogacloset": {
+   "domains": [
+    "vogacloset.com"
+   ]
+  },
+  "waffarha": {
+   "domains": [
+    "waffarha.com"
+   ]
+  },
+  "watsons": {
+   "domains": [
+    "watsons.ae",
+    "watsons.sa"
+   ]
+  },
+  "wego": {
+   "domains": [
+    "wego.com"
+   ]
+  },
+  "whites": {
+   "domains": [
+    "whites.sa"
+   ]
+  },
+  "xcite": {
+   "domains": [
+    "xcite.com",
+    "xcite.com.sa"
+   ]
+  },
+  "yola": {
+   "domains": [
+    "shopatyola.com"
+   ]
+  }
+ },
+ "aliases": {
+  "2begypt": "2b",
+  "aivi": "6thstreet",
+  "aivi6thstreet": "6thstreet",
+  "ajmal": "ajmalperfumes",
+  "aldawaa": "aldawaapharmacies",
+  "firstcryarabia": "firstcry",
+  "handm": "hm",
+  "jarirbookstore": "jarir",
+  "jumbo": "jumboelectronics",
+  "lulu": "lulu",
+  "luluhypermarket": "lulu",
+  "nahdionline": "nahdi",
+  "sssports": "sunandsandsports",
+  "tamkeen": "tamkeenstores",
+  "ulta": "ultabeauty"
+ }
+}

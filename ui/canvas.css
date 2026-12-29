@@ -1,0 +1,149 @@
+/* Spatial canvas «اللوح المكاني» (ui/canvas.js). Theme variables only; group colours come from .tab-group-* (--group-hue). */
+.kinan-canvas{position:fixed;inset:0;z-index:calc(var(--layer-menu,1000) + 20);display:grid;grid-template-rows:auto 1fr;
+  background:var(--surface-2,var(--surface));color:var(--text);font:inherit;overflow:hidden}
+.kinan-canvas[hidden]{display:none}
+/* In and out: the board as a whole fades with a very small change of size, from the shell's motion tokens (0ms under
+   reduced motion). «backwards» leaves no transform behind, so the board stays sharp once it has arrived. */
+.kinan-canvas.cv-entering{animation:cv-enter var(--t-med) var(--ease-settle) backwards}
+.kinan-canvas.cv-leaving{animation:cv-leave var(--t-fast) var(--ease-settle) forwards;pointer-events:none}
+@keyframes cv-enter{from{opacity:0;scale:.97}to{opacity:1;scale:1}}
+@keyframes cv-leave{from{opacity:1;scale:1}to{opacity:0;scale:.98}}
+/* The board lies over the title bar's drag area (experience-v2.css .tabstrip): Windows would take real clicks there. */
+.kinan-canvas,.kinan-canvas *{-webkit-app-region:no-drag}
+.cv-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);min-height:48px}
+.cv-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:var(--zen-r-in);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.cv-btn:hover{background:var(--hover-bg)}
+.cv-btn svg.ki{width:var(--icon-m);height:var(--icon-m)}
+/* The board tabs look exactly like the browser's tabs: zen-sheet.css lists them in the tabs' own rules. Only their
+   layout is here; they keep their names, so their width follows the words. The padding is room for the open tab's lift. */
+.cv-boards{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;padding:5px 8px}
+.cv-board{flex:none;padding:0 14px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+/* The open board: the legal-switch selected look (owner 2026-12-21: surface fill, accent ink, 600, soft lift), the same as every
+   chosen option; never the browser tab's gradient frame or its lift. Renaming recolours the tab's own edge (no ring). */
+body #kinanCanvas .cv-boards .cv-board.current{background:var(--km-on-bg)!important;border-color:transparent!important;box-shadow:var(--km-on-shadow)!important;color:var(--km-on-ink);font-weight:600}
+body #kinanCanvas .cv-boards .cv-board[contenteditable="plaintext-only"]{cursor:text;border-color:var(--accent-text)!important}
+.cv-status{font-size:.85em;color:color-mix(in srgb,var(--text) 60%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}
+/* Find on the board: a small field beside the board tabs, a count and a way out. */
+.cv-find{display:flex;align-items:center;gap:6px;flex:none}
+.cv-find[hidden]{display:none}
+.cv-find-input{width:min(220px,30vw);height:30px;padding:0 10px;border:1px solid var(--border-strong,var(--border));border-radius:var(--zen-r-in);background:var(--surface-2,var(--surface));color:var(--text);font:inherit;font-size:13px}
+.cv-find-count{min-width:2.5em;text-align:center;font-size:.85em;color:color-mix(in srgb,var(--text) 60%,transparent);font-variant-numeric:tabular-nums}
+.cv-find-close{min-width:28px}
+/* What does not match the search fades back without being removed. */
+.cv-dim{opacity:.22;filter:saturate(.6)}
+/* A folded frame is a pile: a short header with its name and count; its cards are not drawn. */
+.cv-frame.collapsed{background:color-mix(in srgb,var(--group-hue,var(--accent)) 20%,var(--surface));cursor:pointer}
+.cv-fold{position:absolute;inset-block-start:6px;inset-inline-end:10px;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:999px;background:var(--surface);color:var(--text);cursor:pointer}
+.cv-fold:hover{background:var(--hover-bg)}
+.cv-fold svg.ki{width:14px;height:14px}
+.cv-fold-up svg.ki{transform:rotate(180deg)}
+.cv-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cv-tools{display:flex;align-items:center;gap:2px}
+/* Exclude board tools from the shell gradient. Keep the hover fill and pressed opener. */
+#kinanCanvas .cv-bar .cv-tools > .cv-btn{background-image:none!important}
+.cv-zoom-level{min-width:48px;text-align:center;font-variant-numeric:tabular-nums;font-size:.85em}
+.cv-viewport{position:relative;overflow:hidden;cursor:default;outline:none;touch-action:none;
+  background-image:radial-gradient(color-mix(in srgb,var(--text) 14%,transparent) 1px,transparent 1px);background-size:20px 20px}
+.cv-viewport.panning,.cv-viewport.grab{cursor:grabbing}
+.cv-world{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0;transition:transform var(--t-slow) var(--ease-settle)}
+.cv-card,.cv-frame{position:absolute;box-sizing:border-box}
+.cv-card{display:flex;flex-direction:column;border-radius:calc(12px*var(--r-k,1));background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);overflow:visible;cursor:grab;user-select:none} /* visible: the arrow dot sits on the edge */
+.cv-card.current{border-color:var(--accent)}
+/* Selected on the board (cards, notes, links, headings, clips, frames): the item's own edge takes the accent and it lifts on a
+   soft accent shadow; a card's head takes the accent tint. No outer ring (owner 2026-12-19); it eases in on the motion tokens. */
+.cv-card,.cv-note,.cv-linkcard,.cv-text,.cv-clip,.cv-frame{--cv-lift:0 0 0 0 transparent}
+.cv-card,.cv-note,.cv-linkcard,.cv-text,.cv-clip,.cv-frame,.cv-card-head{transition:opacity var(--t-quick) var(--ease-settle),filter var(--t-quick) var(--ease-settle),border-color var(--t-fast) var(--ease-settle),box-shadow var(--t-med) var(--ease-settle),background-color var(--t-fast) var(--ease-settle)}
+:is(.cv-card,.cv-note,.cv-linkcard,.cv-text,.cv-clip).selected{--cv-lift:0 8px 22px color-mix(in oklch,var(--accent) 26%,transparent);border-color:var(--accent);box-shadow:var(--cv-lift),var(--shadow)}
+.cv-card.selected>.cv-card-head{background:color-mix(in oklch,var(--accent) 12%,var(--surface));border-top-left-radius:inherit;border-top-right-radius:inherit}
+.cv-text.selected{box-shadow:inset 0 0 0 100vmax color-mix(in oklch,var(--accent) 8%,transparent)}
+.cv-frame.selected{border-color:color-mix(in oklch,var(--group-hue,var(--accent)),var(--text) 18%);background:color-mix(in srgb,var(--group-hue,var(--accent)) 16%,transparent)}
+.cv-card-head{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);min-height:20px}
+.cv-fav{display:inline-flex;width:16px;height:16px;flex:none}
+.cv-fav img,.cv-fav svg{width:16px;height:16px}
+.cv-card-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9em}
+.cv-card-body{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:0 0 calc(11px*var(--r-k,1)) calc(11px*var(--r-k,1));background:var(--surface-2,var(--surface))}
+.cv-pic{width:100%;height:100%;object-fit:cover;object-position:top;display:block;pointer-events:none}
+.cv-pic:not([src]){visibility:hidden}
+.cv-card.asleep .cv-card-body{opacity:.6}
+.cv-badge{position:absolute;inset-block-end:8px;inset-inline-start:8px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--border);font-size:.8em}
+.cv-badge svg{width:14px;height:14px}
+.cv-frame{border-radius:calc(16px*var(--r-k,1));border:2px solid var(--group-hue,var(--accent));background:color-mix(in srgb,var(--group-hue,var(--accent)) 9%,transparent);cursor:grab}
+.cv-frame-title{position:absolute;inset-block-start:6px;inset-inline-start:12px;max-width:calc(100% - 24px);padding:2px 10px;border-radius:999px;
+  background:var(--group-hue,var(--accent));color:var(--surface);font-weight:600;font-size:.9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
+.cv-frame-title[contenteditable="plaintext-only"]{background:var(--surface);color:var(--text);text-overflow:clip}
+.cv-resize{position:absolute;inset-block-end:0;inset-inline-end:0;width:16px;height:16px;cursor:nwse-resize;
+  background:linear-gradient(135deg,transparent 50%,color-mix(in srgb,var(--text) 35%,transparent) 50%)}
+:root[dir="rtl"] .cv-resize{cursor:nesw-resize;background:linear-gradient(225deg,transparent 50%,color-mix(in srgb,var(--text) 35%,transparent) 50%)}
+.cv-band{position:absolute;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);pointer-events:none}
+.cv-minimap{position:absolute;inset-block-end:16px;inset-inline-end:16px;width:180px;height:120px;border-radius:calc(10px*var(--r-k,1));background:var(--surface);
+  border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;direction:ltr}
+.cv-minimap span{position:absolute;box-sizing:border-box}
+.cv-mini-card{background:color-mix(in srgb,var(--text) 35%,transparent);border-radius:2px}
+.cv-mini-frame{border:1px solid var(--group-hue,var(--accent))}
+.cv-mini-view{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+/* Above everything else on the board (owner 2026-12-07): the open board tab is lifted with z-index 3 (zen-sheet.css) and the
+   canvas button with 4, and a board tab menu opens at the pointer over that row, so z-index 1 drew it under them. */
+/* The canvas's context menu is the browser's one menu: popover shell (design-v2.css §5), open motion (zen-sheet.css) and
+   the gliding highlight (kinan-motion.js AUTO). Only its place and size are its own. */
+.cv-menu{position:fixed;min-width:200px;padding:6px;z-index:10}
+.cv-menu[hidden]{display:none}
+.cv-menu-item{display:block;width:100%;min-height:var(--m-menu);padding:7px 10px;border:0;border-radius:var(--zen-r-in);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.cv-menu-item:disabled{opacity:.45;cursor:default}
+.cv-menu-sep{height:1px;margin:4px 6px;background:var(--border)}
+.cv-menu-sep:first-child,.cv-menu-sep:last-child,.cv-menu-sep+.cv-menu-sep{display:none}
+.cv-menu-colors{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px}
+.cv-swatch{width:20px;height:20px;border-radius:50%;border:2px solid transparent;background:var(--group-hue);cursor:pointer}
+.cv-swatch[aria-checked="true"]{border-color:var(--text)}
+.cv-arrows{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.cv-arrow-line{fill:none;stroke:color-mix(in srgb,var(--text) 45%,transparent);stroke-width:2.2;stroke-linecap:round}
+.cv-arrow-hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.cv-arrow.selected .cv-arrow-line{stroke:var(--accent);stroke-width:3}
+.cv-arrow-temp{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-dasharray:7 6}
+.cv-head{fill:color-mix(in srgb,var(--text) 45%,transparent)}.cv-head.sel{fill:var(--accent)}
+.cv-dot{position:absolute;top:50%;inset-inline-end:-7px;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);cursor:crosshair;opacity:0;transition:opacity var(--t-quick) var(--ease-settle)}
+.cv-card:hover .cv-dot,.cv-card.selected .cv-dot,.cv-card:focus-visible .cv-dot{opacity:1}
+.cv-note{position:absolute;box-sizing:border-box;padding:16px 16px 14px;border-radius:calc(4px*var(--r-k,1)) calc(4px*var(--r-k,1)) calc(16px*var(--r-k,1)) calc(4px*var(--r-k,1));background:color-mix(in srgb,var(--group-hue,var(--accent)) 38%,var(--surface));color:var(--text);box-shadow:var(--shadow);cursor:grab;font-size:15px;line-height:1.6}
+:root[dir="rtl"] .cv-note{border-radius:calc(4px*var(--r-k,1)) calc(4px*var(--r-k,1)) calc(4px*var(--r-k,1)) calc(16px*var(--r-k,1))}
+.cv-note-text{height:100%;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;user-select:none}
+.cv-note-text[contenteditable="plaintext-only"]{user-select:text;cursor:text;overflow:auto}
+.cv-note-text:empty::before{content:attr(data-ph);opacity:.55}
+.cv-note:hover .cv-dot,.cv-note.selected .cv-dot,.cv-note:focus-visible .cv-dot{opacity:1}
+.cv-mini-note{position:absolute;background:var(--group-hue,var(--accent));opacity:.7;border-radius:1px}
+.cv-linkcard{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;border-radius:calc(12px*var(--r-k,1));background:var(--surface);border:1px dashed color-mix(in srgb,var(--accent) 55%,var(--border));box-shadow:var(--shadow);cursor:grab;user-select:none}
+.cv-link-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;padding:8px 10px;overflow:hidden}
+.cv-link-host{font-weight:600;color:var(--accent);text-align:start}
+.cv-link-url{font-size:12px;color:var(--muted,var(--text));opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.cv-linkcard:hover .cv-dot,.cv-linkcard.selected .cv-dot,.cv-linkcard:focus-visible .cv-dot{opacity:1}
+.cv-viewport.cv-drop{background-color:color-mix(in oklch,var(--accent) 7%,transparent)}
+/* Headings («نص» / Text tool): large type straight on the board, no box until it is selected. */
+.cv-text{position:absolute;box-sizing:border-box;padding:4px 8px;border-radius:var(--zen-r-in);color:var(--text);cursor:grab;user-select:none}
+.cv-text:hover{box-shadow:inset 0 0 0 100vmax var(--km-hl)}
+.cv-text-body{height:100%;overflow:hidden;font-size:30px;font-weight:700;line-height:1.35;letter-spacing:-.2px;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;text-align:start}
+.cv-text-body[contenteditable="plaintext-only"]{user-select:text;cursor:text}
+.cv-text-body:empty::before{content:attr(data-ph);opacity:.45}
+.cv-text:hover .cv-dot,.cv-text.selected .cv-dot,.cv-text:focus-visible .cv-dot{opacity:1}
+/* Image clips («صورة» / Image tool): the picture with where it came from under it. */
+.cv-clip{position:absolute;box-sizing:border-box;margin:0;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:calc(10px*var(--r-k,1));background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);cursor:grab;user-select:none}
+.cv-clip-img{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:calc(6px*var(--r-k,1));background:color-mix(in srgb,var(--text) 5%,transparent);pointer-events:none}
+.cv-clip-cap{display:flex;gap:6px;align-items:center;padding:0 4px 2px;font-size:11.5px;color:var(--muted,var(--text));white-space:nowrap;overflow:hidden}
+.cv-clip-cap span{overflow:hidden;text-overflow:ellipsis}
+.cv-clip-cap svg{width:13px;height:13px;flex:none}
+.cv-clip:hover .cv-dot,.cv-clip.selected .cv-dot,.cv-clip:focus-visible .cv-dot{opacity:1}
+/* «الشريط الجانبي» on every page (owner, 2026-12-04): its «اللوح المكاني» button stays usable while the canvas is open. The
+   sidebar sits above the canvas, and the canvas keeps out of the reserved «دائماً» column (none with «عند المرور»: the
+   sidebar slides in over the canvas edge). */
+body[data-kx-side="left"] .kinan-canvas{left:var(--kx-sidebar-reserve,0px)}
+body[data-kx-side="right"] .kinan-canvas{right:var(--kx-sidebar-reserve,0px)}
+body.kinan-canvas-open:not(.website-fullscreen) #quickSidebar{z-index:calc(var(--layer-menu,1000) + 21)}
+/* Pinned («دائماً»), the sidebar runs the full height of the window beside the board, so nothing of the tab strip or the
+   toolbar (their Home tab, the back arrow, the window buttons) shows above it in the reserved column (owner 2026-12-21).
+   Its first button lines up with the board bar's row (--cv-bar-h, canvas.js). The hover sidebar is unchanged. */
+body.kinan-canvas-open.kx-sidebar-on:not(.kx-sidebar-auto,.website-fullscreen) #quickSidebar{top:0;padding-block-start:max(8px,calc((var(--cv-bar-h,48px) - 38px) / 2))}
+/* UI audit B6: the toolbar's canvas button drawn again as the last item of the board bar's tools (canvas.js placeOpener),
+   shown pressed; a second press closes the canvas. The size of the bar's buttons; theme tokens only. */
+.kinan-canvas .cv-opener{display:inline-grid;place-items:center;flex:0 0 auto;inline-size:36px;block-size:32px;padding:0;border:0;border-radius:var(--zen-r-in);
+  background:var(--km-on-bg);color:var(--km-on-ink);cursor:pointer;box-shadow:var(--km-on-shadow)}
+.kinan-canvas .cv-opener[hidden]{display:none}
+.kinan-canvas .cv-opener svg{width:18px;height:18px}
+.kinan-canvas .cv-opener:hover{background:color-mix(in oklch,var(--accent) 10%,var(--km-on-bg))}

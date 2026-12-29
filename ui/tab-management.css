@@ -1,0 +1,263 @@
+/* KINAN Browser — Chromium-style tabs with independent RTL/LTR alignment.
+   Loaded first among the browser shell stylesheets in index.html. */
+.tabstrip .tab{position:relative;display:flex;align-items:center;gap:5px}
+.tabstrip .tab.pinned{flex:0 0 44px!important;min-width:44px!important;max-width:44px!important;padding:0 8px;justify-content:center}
+.tabstrip .tab.pinned .tabname,.tabstrip .tab.pinned .tabclose{display:none!important}
+.tabstrip .tab.pinned .tab-symbol{width:18px}
+.tabstrip .tab-being-dragged{opacity:.45}
+.tabstrip .tab-drag-before::before,.tabstrip .tab-drag-after::after{
+  content:"";position:absolute;top:3px;bottom:4px;width:3px;background:var(--accent);border-radius:calc(5px*var(--r-k,1));z-index:2
+}
+html[dir="rtl"] .tabstrip .tab-drag-before::before{right:-3px}
+html[dir="ltr"] .tabstrip .tab-drag-before::before{left:-3px}
+html[dir="rtl"] .tabstrip .tab-drag-after::after{left:-3px}
+html[dir="ltr"] .tabstrip .tab-drag-after::after{right:-3px}
+/* «التبويبات العمودية»: the drop marker is a horizontal line above/below the tab, not a side bar. */
+.vertical-tabstrip .tab-drag-before::before,.vertical-tabstrip .tab-drag-after::after{top:auto;bottom:auto;left:6px!important;right:6px!important;width:auto;height:3px}
+.vertical-tabstrip .tab-drag-before::before{top:-2px}
+.vertical-tabstrip .tab-drag-after::after{bottom:-2px}
+.tabstrip .tab-group-dot{flex-shrink:0;height:16px;width:4px;border-radius:calc(5px*var(--r-k,1));background:var(--group-hue,#16b5b4)}
+.tabstrip .tab-group-violet{background:var(--group-hue)}
+.tabstrip .tab-group-blue{background:var(--group-hue)}
+.tabstrip .tab-group-amber{background:var(--group-hue)}
+.tabstrip .tab-group-teal{background:var(--group-hue)}
+.tab-context-menu{
+  position:fixed;z-index:110;width:min(280px,calc(100vw - 16px));
+  max-height:min(490px,calc(100vh - 55px));overflow:auto;
+  border-radius:calc(15px*var(--r-k,1));background:var(--surface);
+  border:1px solid var(--border);box-shadow:0 16px 52px rgba(6,24,45,.2);
+  padding:8px;backdrop-filter:none;color:var(--text);
+  text-align:start
+}
+.tab-context-menu[hidden]{display:none!important}
+.tab-context-heading{padding:10px 10px 9px;display:flex;flex-direction:column;gap:3px}
+.tab-context-heading strong{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:760}
+.tab-context-heading small{font-size:11px;color:var(--muted)}
+.tab-context-menu button{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 11px;min-height:33px;width:100%;text-align:start;color:var(--text);border-radius:var(--zen-r-in);font-size:12px}
+.tab-context-menu button:hover,.tab-context-menu button:focus-visible{background:var(--hover-bg);color:var(--accent-dark)}
+.tab-context-menu button span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab-context-menu button kbd{font:11px 'Segoe UI',monospace;white-space:nowrap;color:var(--muted);background:transparent}
+.tab-menu-divider{height:1px;background:var(--muted-border);margin:6px 7px}
+
+.kx-cascade-arrow{display:inline-grid;place-items:center;color:var(--muted);flex:none}
+.kx-cascade-arrow svg{width:14px;height:14px}
+/* The arrow points where the submenu opened (menu-submenu.js data-kx-sub-side): flipped to the far side at a window edge. */
+[dir="rtl"] .kx-cascade-trigger[data-kx-sub-side="right"] .kx-cascade-arrow svg{transform:none}
+[dir="ltr"] .kx-cascade-trigger[data-kx-sub-side="left"] .kx-cascade-arrow svg{transform:scaleX(-1)}
+.kx-cascade-trigger[aria-expanded="true"]{background:var(--hover-bg)}
+/* The page / address-bar menu the shell draws (showThemedContext): one label column on the reading side (right in
+   Arabic, left in English) whatever the row holds (a check, a shortcut, an arrow, nothing); shortcuts and arrows on the
+   far side. A label keeps dir="auto" for its own text but is aligned by the menu's direction, not its first letter. */
+.kx-themed-menu :is(button[data-themed-item],.kx-cascade-trigger){justify-content:flex-start}
+.kx-themed-menu :is(button[data-themed-item],.kx-cascade-trigger)>span:not(.themed-menu-check):not(.kx-cascade-arrow){flex:1 1 auto;min-width:0;max-width:none;text-align:left}
+html[dir="rtl"] .kx-themed-menu :is(button[data-themed-item],.kx-cascade-trigger)>span:not(.themed-menu-check):not(.kx-cascade-arrow){text-align:right}
+.kx-themed-menu :is(button[data-themed-item],.kx-cascade-trigger)>:is(kbd,.kx-cascade-arrow){flex:none;margin-inline-start:auto}
+html[dir="rtl"] .kx-themed-menu :is(button[data-themed-item],.kx-cascade-trigger)>kbd{margin-left:0;margin-right:0}
+#kxSubmenu.kx-submenu{position:fixed;z-index:calc(var(--layer-nested) + 11);width:max-content;min-width:200px;max-width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto}
+#kxSubmenu[hidden]{display:none!important}
+@media(max-width:730px){
+  .tabstrip .tab{gap:3px}
+}
+
+
+/* v0.2.1: real visible, collapsible tab groups */
+.tabstrip .tab-group-heading{
+  -webkit-app-region:no-drag!important;
+  align-self:center;display:flex;align-items:center;gap:2px;
+  flex:0 0 auto;max-width:155px;min-height:27px;min-width:54px;
+  padding:2px 5px;border-radius:calc(9px*var(--r-k,1));border:1px solid var(--border);
+  background:var(--tint);color:var(--text);margin-inline:4px;
+}
+.tabstrip .tab-group-heading::before{
+  content:"";flex:0 0 4px;align-self:stretch;border-radius:calc(4px*var(--r-k,1));
+  background:var(--group-hue,#16b5b4)
+}
+.tabstrip .tab-group-toggle{
+  display:flex;align-items:center;gap:4px;min-width:0;flex:1;
+  min-height:23px;padding:2px 3px;border-radius:calc(5px*var(--r-k,1));
+  color:var(--text);font-size:11px;font-weight:650
+}
+/* keyboard focus: the motion system's tint (ui/kinan-motion.css §3), never a ring */
+.tabstrip .tab-group-toggle:focus-visible,.tabstrip .tab-group-edit:focus-visible{box-shadow:inset 0 0 0 100vmax var(--km-focus)}
+.tabstrip .tab-group-toggle:hover,.tabstrip .tab-group-edit:hover{
+  background:var(--hover-bg)
+}
+.tabstrip .group-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:92px}
+.tabstrip .group-chevron{font-size:12px;color:var(--accent-dark)}
+.tabstrip .tab-group-toggle small{font-size:11px;min-width:12px;color:var(--muted)}
+.tabstrip .tab-group-edit{
+  flex:0 0 20px;width:20px;min-height:21px;
+  color:var(--muted);font-size:15px;border-radius:calc(5px*var(--r-k,1));padding:0
+}
+.single-site-form select{
+  width:100%;height:44px;border:1px solid var(--border);
+  border-radius:calc(10px*var(--r-k,1));background:var(--input);color:var(--text);
+  padding:9px 12px;font-size:13px
+}
+@media(max-width:760px){
+  .tabstrip .tab-group-heading{max-width:94px}
+  .tabstrip .group-name{max-width:38px}
+}
+
+
+/* Compact bilingual bookmark manager; never overflows the available dialog. */
+.bookmark-folder-heading{
+  font-size:11px;font-weight:740;color:var(--muted);
+  margin:12px 9px 3px;padding:5px 0;
+  border-bottom:1px solid var(--muted-border)
+}
+.bookmark-empty{font-size:12px;color:var(--muted);padding:10px}
+.bookmarks-folders,.bookmarks-manage-list{min-width:0;margin:14px 0;padding:12px 0;border-bottom:1px solid var(--muted-border)}
+.bookmarks-folders h3,.bookmarks-manage-list h3{margin:3px 0 12px;font-size:13px}
+.bookmark-folder-form,.bookmark-rename-form{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.bookmark-folder-row,.bookmark-manage-row{display:flex;gap:9px;align-items:center;padding:8px 3px;min-width:0}
+.bookmark-folder-row+.bookmark-folder-row,.bookmark-manage-row+.bookmark-manage-row{border-top:1px solid var(--muted-border)}
+.bookmarks-folders input,.bookmarks-manage-list select{
+  border:1px solid var(--border);background:var(--input);border-radius:calc(9px*var(--r-k,1));color:var(--text);
+  min-width:0;height:37px;font-size:12px;padding:7px 9px
+}
+.bookmarks-folders input{flex:1}
+.bookmark-folder-row button,.bookmark-folder-form button,.bookmark-manage-row button{
+  padding:7px 11px;border-radius:var(--zen-r-in);min-height:33px;
+  border:1px solid var(--border);white-space:nowrap;font-size:11px
+}
+.bookmark-folder-row button:hover,.bookmark-folder-form button:hover,.bookmark-manage-row button:hover{background:var(--hover-bg)}
+.bookmark-manage-details{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.bookmark-manage-details strong{font-size:12px;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bookmark-manage-details small{color:var(--muted);font-size:12px;line-height:1.6;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.bookmarks-manage-list select{flex:0 0 148px;max-width:40%}
+@media(max-width:700px){
+  .bookmark-manage-row{flex-wrap:wrap}
+  .bookmark-manage-details{flex:1 1 100%}
+  .bookmark-folder-form{flex-wrap:wrap}
+}
+
+/* Loading is the tile's own gradient outline sweeping round it: .tab-loading-ring in zen-sheet.css (no spinner, no progress line). */
+.tabstrip .tab.has-load-error .tab-failed-symbol{
+  display:grid;place-items:center;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--danger-fill);color:var(--on-danger,#fff);font-weight:750;
+  font-size:12px;line-height:1;
+}
+.tabstrip .tab-symbol{position:relative}
+
+/* Chrome-style shrinking (data-density from KINAN_TAB_STRIP.layout). Narrow: background tabs lose their close
+   button, even on hover, so a click near the edge never closes the wrong tab. Tiny: background tabs are their icon
+   alone, centered; the current tab shows only its close button, as Chrome does. */
+.tabstrip .tabs[data-density="narrow"] .tab:not(.pinned){padding-inline:8px;gap:5px}
+.tabstrip .tabs[data-density="narrow"] .tab:not(.current):not(.pinned) .tabclose{display:none}
+.tabstrip .tabs[data-density="tiny"] .tab:not(.pinned){padding-inline:0;gap:0;justify-content:center}
+.tabstrip .tabs[data-density="tiny"] .tab:not(.current):not(.pinned) :is(.tabname,.tabclose){display:none}
+/* A tiny site group shows only the account in use, like any tiny tab shows one icon. */
+.tabstrip .tabs[data-density="tiny"] .tab.site-group :is(.site-acc:not(.on),.site-acc-add){display:none}
+.tabstrip .tabs[data-density="tiny"] .tab.current:not(.pinned):not(.site-group) :is(.tab-symbol,.tabname){display:none}
+.tabstrip .tabs[data-density="tiny"] .tab.current .tabclose{opacity:1}
+.tabstrip .tabs[data-density="tiny"] .tab.current::after{inset-inline:6px}
+.tabstrip .tabs[data-density="tiny"] .tab.site-group{padding-inline:2px}
+
+/* Group colours added with the Chrome-style group menu (blue, violet, teal and amber keep their old rules). */
+.tabstrip .tab-group-purple{background:var(--group-hue)}
+.gp-color.tab-group-purple{background:var(--group-hue)}
+.tabstrip .tab-group-orange{background:var(--group-hue)}
+.gp-color.tab-group-orange{background:var(--group-hue)}
+.tabstrip .tab-group-red{background:var(--group-hue)}
+.gp-color.tab-group-red{background:var(--group-hue)}
+.tabstrip .tab-group-grey{background:var(--group-hue)}
+.gp-color.tab-group-grey{background:var(--group-hue)}
+.tabstrip .tab-group-green{background:var(--group-hue)}
+.gp-color.tab-group-green{background:var(--group-hue)}
+.tabstrip .tab-group-pink{background:var(--group-hue)}
+.gp-color.tab-group-pink{background:var(--group-hue)}
+.tabstrip .tab-group-yellow{background:var(--group-hue)}
+.gp-color.tab-group-yellow{background:var(--group-hue)}
+.tabstrip .tab-group-cyan{background:var(--group-hue)}
+.gp-color.tab-group-cyan{background:var(--group-hue)}
+.gp-color.tab-group-blue{background:var(--group-hue)}
+.group-popover{width:280px;padding:10px;display:grid;gap:4px}
+.group-popover .gp-name{width:100%;height:38px;padding:0 12px;border:2px solid var(--accent);border-radius:calc(10px*var(--r-k,1));background:var(--surface);color:var(--text);font:inherit}
+.group-popover .gp-colors{display:flex;justify-content:space-between;padding:8px 4px}
+.group-popover .gp-color{width:22px;height:22px;padding:0;border:2px solid transparent;border-radius:50%;cursor:pointer;outline-offset:2px}
+.group-popover .gp-color[aria-checked="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--text)}
+.group-popover [data-gp]{display:flex;align-items:center;width:100%;padding:8px 10px;border:0;border-radius:var(--zen-r-in);background:transparent;color:var(--text);font:inherit;text-align:start;cursor:pointer}
+.group-popover [data-gp]:hover,.group-popover [data-gp]:focus-visible{background:var(--hover-bg)}
+.group-popover [data-gp] span{display:flex;align-items:center;gap:10px}
+/* Tabs picked with Ctrl / Shift. */
+.tabstrip .tab.multi-selected{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.tab-menu-count{padding:6px 10px;font-weight:700;opacity:.8}
+/* The main menu's history cascade: the same panel as the tab menu's, with the main menu's own rows (icon, name, shortcut). */
+.kx-main-sub{min-width:240px;max-width:320px}
+.kx-main-sub button{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;width:100%;text-align:start;font-size:13px}
+.kx-main-sub .kx-menu-icon{display:grid;place-items:center;width:22px;color:var(--muted)}
+.kx-main-sub .kx-menu-icon img{width:16px;height:16px;border-radius:3px;object-fit:contain}
+.kx-main-sub .kx-menu-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start;unicode-bidi:isolate;direction:inherit}
+.kinan-main-menu .kx-cascade{display:block}
+.kinan-main-menu .kx-cascade-trigger{display:grid;grid-template-columns:22px 1fr auto;align-items:center;width:100%}/* Vertical tabs (Customize › Tabs; not the sidebar): the tab list on the start side, under the toolbar. */
+#verticalTabs.tabstrip{position:fixed;top:var(--shell-height,88px);bottom:0;width:198px;height:auto;padding:6px;display:flex;flex-direction:column;align-items:stretch;gap:4px;z-index:20;-webkit-app-region:no-drag;
+  background:var(--bar-1);box-shadow:none;overflow:hidden}
+/* Design v2 Flow: no edge line and no padding on the page side, so the current row (ui/tab-flow.js) runs into the page.
+   #tabs keeps that 6px as its own padding; the head row and + keep it as a margin. */
+#verticalTabs[data-side="left"]{left:var(--vtabs-offset,0px);padding-right:0}
+#verticalTabs[data-side="right"]{right:var(--vtabs-offset,0px);padding-left:0}
+#verticalTabs[data-side="left"] .tabs{padding-right:6px}
+#verticalTabs[data-side="right"] .tabs{padding-left:6px}
+#verticalTabs[data-side="left"]>:not(#tabs){margin-right:6px}
+#verticalTabs[data-side="right"]>:not(#tabs){margin-left:6px}
+/* Room above the first and below the last row for the concave corners; the list scrolls by wheel and keys. */
+#verticalTabs #tabs{padding-block:var(--flow-r,10px);scrollbar-width:none}
+body.kx-vertical-icons #verticalTabs.tabstrip{width:52px}
+/* Chrome's head row: collapse/expand, saved groups, tab search (the strip's own button, without its divider). */
+#verticalTabs .vtabs-head{display:flex;align-items:center;gap:2px;flex:none;padding-bottom:4px;border-bottom:1px solid var(--bar-edge)}
+body.kx-vertical-icons #verticalTabs .vtabs-head{flex-direction:column}
+#verticalTabs .vtabs-head .tab-action{width:32px;height:32px;flex:0 0 32px;margin:0;border:0;border-radius:calc(9px*var(--r-k,1)); /* UI audit G6: the strip's 32×32 r9 */display:grid;place-items:center}
+#verticalTabs .vtabs-head .tab-action svg{width:17px;height:17px}
+#verticalTabs .vtabs-head .tab-action[aria-pressed="true"],#verticalTabs .vtabs-head .tab-action[aria-expanded="true"]{color:var(--accent-text)}
+/* The list fills the panel (tabs from its top, scrolling past its height), and + sits centred at the bottom. */
+#verticalTabs .tabs{flex:1 1 auto;min-height:0;height:auto;max-width:none!important;flex-direction:column;align-items:stretch;gap:2px;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
+#verticalTabs #newtab{flex:none;width:auto;height:34px;margin:0;border-radius:var(--zen-r-in);display:flex;align-items:center;justify-content:center;gap:8px;padding-inline:9px}
+body.kx-vertical-icons #verticalTabs #newtab{justify-content:center;padding-inline:0}
+/* The top strip's dividers and its current-tab underline are not drawn in a list (they were the stray line beside an icon). */
+#verticalTabs .tab.current:not(.tab-drag-before)::before,#verticalTabs .tab.current:not(.tab-drag-after)::after{display:none}
+#verticalTabs .tab{width:auto!important;min-width:0!important;max-width:100%!important;flex:none!important;flex:none;height:34px;border-radius:var(--zen-r-in)}
+body.kx-vertical-icons #verticalTabs .tab{justify-content:center;padding-inline:0}
+body.kx-vertical-icons #verticalTabs :is(.tabname,.group-name,.tab-group-edit,.tab-group-toggle small){display:none}
+/* Icon-only list: nothing beside the icon takes room, so every icon sits centred. Close floats on the corner while
+   hovered, the group colour is a rail on the start edge, and a group heading (70px wide in the top strip) is one short row. */
+body.kx-vertical-icons #verticalTabs .tabclose{position:absolute;top:1px;inset-inline-end:1px;width:16px;height:16px}
+body.kx-vertical-icons #verticalTabs .tabclose svg{width:14px;height:14px}
+body.kx-vertical-icons #verticalTabs .tab:not(:hover) .tabclose{opacity:0}
+body.kx-vertical-icons #verticalTabs .tab-group-dot{position:absolute;inset-inline-start:1px;top:9px;width:3px}
+body.kx-vertical-icons #verticalTabs .tab-group-heading{flex:none;max-width:none;height:24px!important;min-height:0;margin:0;padding:0;justify-content:center}
+body.kx-vertical-tabs :is(#homeView,#settingsView,#bookmarkExplorerView){margin-inline-start:var(--vtabs-width,0px)}
+body.website-fullscreen #verticalTabs{display:none}
+/* «التبويبات العمودية»: pinned tabs sit as a compact block of icon tiles at the top; every other row stays full width. */
+/* #tabs holds the fixed pinned block (.tabs-pins, wrapping rows of tiles) above the scrolling rest (.tabs-scroll, one row per tab). */
+body:not(.kx-vertical-icons) #verticalTabs .tabs-pins{display:flex;flex-flow:row wrap;align-content:flex-start}
+body:not(.kx-vertical-icons) #verticalTabs .tabs-scroll>*{flex:0 0 auto!important;max-width:100%!important}
+/* Pinned tabs in the full list are rows like every other tab (owner, 2026-12-10): same height, tone and name; only their container differs. */
+body:not(.kx-vertical-icons) #verticalTabs .tabs-pins>.tab.pinned{flex:0 0 auto!important;width:100%!important;max-width:100%!important;justify-content:flex-start;padding-inline:10px;gap:7px}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tabs-pins>.tab.pinned:not(.accounts-open) .tab-symbol{width:28px;height:28px}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tabs-pins>.tab.pinned .tabname{display:block!important;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline-end:6px}
+/* Pinned tiles sit side by side in the icon rail, so their drop marker is the usual side bar (list rows keep the row marker). */
+body.kx-vertical-icons #verticalTabs .tab.pinned.tab-drag-before::before,body.kx-vertical-icons #verticalTabs .tab.pinned.tab-drag-after::after{top:3px;bottom:4px;width:3px;height:auto;left:auto!important;right:auto!important}
+html[dir="rtl"] body.kx-vertical-icons #verticalTabs .tab.pinned.tab-drag-before::before,html[dir="ltr"] body.kx-vertical-icons #verticalTabs .tab.pinned.tab-drag-after::after{right:-3px!important}
+html[dir="ltr"] body.kx-vertical-icons #verticalTabs .tab.pinned.tab-drag-before::before,html[dir="rtl"] body.kx-vertical-icons #verticalTabs .tab.pinned.tab-drag-after::after{left:-3px!important}
+/* + in the strip is the icon alone; in the full vertical list it reads «New tab», as in Chrome. */
+.vtabs-label{display:none}
+body:not(.kx-vertical-icons) #verticalTabs #newtab .vtabs-label{display:inline;font-size:13px}
+/* Vertical tabs (as in Chrome and Firefox): no tab strip at the top. The window buttons sit at the end of the toolbar
+   row, the list runs from the top of the window, and the toolbar moves over by the list's width. The toolbar row's
+   free space drags the window (its controls do not). */
+body.kx-vertical-tabs #browserChrome{width:auto;margin-inline-start:calc(var(--vtabs-width,0px) + var(--vtabs-offset,0px))}
+
+body.kx-vertical-tabs .window-controls{width:146px;height:var(--vtabs-nav-h,48px);background:var(--bar-2)}
+body.kx-vertical-tabs #browserChrome .tabstrip{height:0;min-height:0;padding:0;box-shadow:none;background:none;overflow:visible}
+body.kx-vertical-tabs #browserChrome .tabstrip>:not(.window-controls){display:none}
+/* Over the toolbar row the window buttons take its colour at rest; hover/press (and the red close) are unchanged. */
+body.kx-vertical-tabs .window-controls button:not(:hover,:active){background:transparent}
+/* A margin, not padding: a drag region over the window buttons (the toolbar row comes later in the page) would take
+   their presses for window moves, and the buttons would do nothing. */
+body.kx-vertical-tabs .navigation{width:auto;margin-inline-start:146px;-webkit-app-region:drag}
+body.kx-vertical-tabs .navigation :is(button,input,select,a,[role="button"],label){-webkit-app-region:no-drag}
+body.kx-vertical-tabs #verticalTabs.tabstrip{top:0}
+#verticalTabs .vtabs-head{-webkit-app-region:drag}
+#verticalTabs .vtabs-head>*{-webkit-app-region:no-drag}

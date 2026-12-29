@@ -1,0 +1,318 @@
+/* KINAN motion system (owner 2026-12-20, hark/kinan-motion-system): the ONE place that says how anything in the shell moves.
+   Every transition and animation in ui/ uses these tokens; no sheet writes its own duration or curve
+   (scripts/motion-system-qa.js). JS reads the same tokens through ui/kinan-motion.js (KinanMotion.ms / .token / .spring).
+   Colours, corners and sizes here are never literal: they come from the theme (--accent, --accent-ink, --danger, --success,
+   --surface, --text, the gradients --grad-a/--grad-b) and the corner setting (--r-k), so a change in Settings or setup
+   repaints every moving part at once.
+   Sections: 1 tokens, 2 reduced motion, 3 keyboard focus (tint, never a ring), 4 shared highlight, 5 expanding row
+   actions + confirm in place, 6 inline confirm, 7 list remove + undo toast, 8 icon morph, 9 segmented pill,
+   10 progress spring, 11 suggestions unfold, 12 truncation at the logical end. */
+
+/* ---------- 1 Tokens ---------- */
+body{
+  /* Durations: one scale. Exit uses the step below its entry. */
+  --t-instant:90ms;--t-fast:120ms;--t-quick:160ms;--t-med:220ms;--t-slow:320ms;--t-slower:480ms;
+  --t-spin:800ms;--t-loop:1200ms;--t-stagger:30ms;
+  /* First-run welcome only: the words and the start button. */
+  --t-intro:640ms;
+  /* Tooltips: the first one waits, the next one within the window opens at once. */
+  --t-tip-delay:250ms;--t-tip-warm:300ms;
+  /* The tab hover card waits longer than a tip (a pass along the tabs shows nothing); not motion, kept under reduced motion. */
+  --t-card-delay:450ms;
+  /* How long confirm in place stays before it goes back, a toast stays, and a toast with Undo stays (not motion). */
+  --t-confirm:1400ms;--t-notice:4000ms;--t-undo:6000ms;
+  /* Curves. spring: highlights, pills, widths, popups (a little bounce). settle: anything that reports state, colour
+     fades, entries (no overshoot). exit: leaving. wave: loops that breathe. linear: spinners and shimmer. */
+  --ease-spring:cubic-bezier(.34,1.32,.5,1);--ease-settle:cubic-bezier(.22,1,.36,1);--ease-exit:cubic-bezier(.4,0,1,1);
+  --ease-wave:cubic-bezier(.5,0,.5,1);--ease-linear:linear;
+  /* Vertical rail opening only: the owner's ease-out from the preview (2026-12-10), the rail's width and its icons ride it. */
+  --ease-rail:cubic-bezier(.33,1,.68,1);
+  /* First-run welcome only: the measured spring of the words and the start button (moved here from first-run.js). */
+  --ease-intro:linear(0,.095,.285,.516,.715,.882,.991,1.056,1.087,1.091,1.078,1.06,1.039,1.021,1.008,.999,.994,.992,.992,.993,.995,.997,.998,1,1);
+  --ease-intro-word:linear(0,.055,.179,.325,.484,.623,.75,.851,.923,.978,1.011,1.032,1.042,1.044,1.041,1.036,1.029,1.022,1.016,1.01,1.006,1.003,1.001,1,1);
+  --ease-intro-pop:linear(0,.165,.494,.828,1.074,1.199,1.218,1.169,1.093,1.022,.974,.953,.953,.966,.983,.998,1.007,1.011,1.01,1.007,1.003,1,.998,1,1);
+  /* Distances and scales. */
+  --m-rise:3px;--m-nudge:6px;--m-slide:8px;--m-remove:28px;--m-toast:18px;
+  --m-pop-from:.96;--m-tip-from:.97;--m-press:.9;
+  /* Shapes and sizes of the moving parts (owner: 8px × corner style; 28 rows, 34 menus/cards, 38 footers). */
+  --zen-r-in:calc(8px * var(--r-k,1));--m-row:28px;--m-menu:34px;--m-foot:38px;
+  /* The corner family on the same 8px × corner-style base (owner 2026-12-21: pages and websites must match exactly):
+     --zen-r-page is the page card's corner where every page meets the bars (a website's view, electron/view-layout.js via
+     floating-corners.js PAGE = 10, Home, Settings, Bookmarks) and a page's own search field; --zen-r-card is a page's main card.
+     Whole pixels, so the native view and the CSS corner are the same curve. check:page-corners */
+  --zen-r-page:round(calc(var(--zen-r-in) * 1.25),1px);--zen-r-card:calc(var(--zen-r-in) * 2);
+  /* Colours of the moving parts, all from the theme. */
+  --km-hl:var(--hover-bg,color-mix(in oklch,var(--text) 7%,transparent));
+  --km-press:var(--state-press,color-mix(in oklch,var(--text) 11%,transparent));
+  --km-focus:color-mix(in oklch,currentColor 14%,transparent);
+  --km-danger-tint:color-mix(in oklch,var(--danger) 14%,transparent);
+  --km-done-tint:color-mix(in oklch,var(--success) 15%,transparent);
+  --km-done-ink:var(--success);
+  --km-on-ink:var(--accent-ink,var(--accent-text));
+  --km-on-bg:var(--surface);
+  --km-on-shadow:0 1px 2px rgb(0 0 0 / .08);
+  /* the quiet track a choice card sits on (§15), the same fill as setup's wallpaper tiles and the segmented track */
+  --km-choice-rest:color-mix(in oklch,var(--text) 5%,transparent);
+  /* the chosen choice card (§15): an accent-tinted surface with the card's own edge in the accent, so it reads as chosen at a
+     glance and never as lighter or weaker than the cards around it (owner 2026-12-23) */
+  --km-pick-bg:color-mix(in oklab,var(--accent) 22%,var(--surface));
+  --km-pick-line:color-mix(in oklab,var(--accent) 70%,transparent);
+  --km-progress-fill:var(--accent);
+}
+/* Dark: the chosen surface is a clear step above the hover tone over a track (surface-3 alone was the same lightness as a
+   pointed option, so the chosen one could not be told from it while the pointer was on another option; §15). */
+body.dark,body.theme-midnight,body.private-mode{--km-on-bg:color-mix(in oklch,var(--surface-3,var(--surface)),var(--text) 14%)}
+/* dark: the chosen card's tint and edge a step stronger, so they show on the dark surfaces */
+body.dark,body.theme-midnight,body.private-mode{--km-pick-bg:color-mix(in oklab,var(--accent) 34%,var(--surface-3,var(--surface)));--km-pick-line:color-mix(in oklab,var(--accent-ink,var(--accent)) 75%,transparent)}
+body[data-look-loading-gradient="true"]:not(.kx-high-contrast,.private-mode){--km-progress-fill:linear-gradient(var(--grad-run,90deg),var(--grad-b,var(--accent)),var(--grad-a,var(--accent)))}
+
+/* ---------- 2 Reduced motion: every duration is 0, so everything jumps to its end (fades included). ---------- */
+body.kx-reduced-motion{--t-instant:0ms;--t-fast:0ms;--t-quick:0ms;--t-med:0ms;--t-slow:0ms;--t-slower:0ms;--t-stagger:0ms;--t-tip-delay:0ms;--m-remove:0px;--m-toast:0px;--m-slide:0px;--m-rise:0px}
+@media (prefers-reduced-motion:reduce){body{--t-instant:0ms;--t-fast:0ms;--t-quick:0ms;--t-med:0ms;--t-slow:0ms;--t-slower:0ms;--t-stagger:0ms;--t-tip-delay:0ms;--m-remove:0px;--m-toast:0px;--m-slide:0px;--m-rise:0px}}
+/* The net under the tokens (loops, spinners, anything a page part animates on its own): it ends at once and runs once.
+   Opacity is left alone so nothing that fades in stays invisible. The only literal durations outside section 1. */
+body.kx-reduced-motion *,body.kx-reduced-motion *::before,body.kx-reduced-motion *::after{
+  animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{
+  animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
+
+/* ---------- 3 Keyboard focus: a tint of the element's own ink, never a ring or a frame (owner 2026-12-19). Text fields keep
+   their own edge. High contrast and forced colours keep a system outline: those are accessibility modes. ---------- */
+body:not(.kx-high-contrast) :focus-visible{outline:none!important}
+body:not(.kx-high-contrast) :is(button,a,summary,[role="option"],[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"],[role="tab"],[role="radio"],[role="treeitem"],[tabindex="0"]):not(input,textarea,select,[contenteditable]):focus-visible{
+  box-shadow:inset 0 0 0 100vmax var(--km-focus)!important}
+/* a text field or a select shows keyboard focus on its own edge (no ring around it) */
+body:not(.kx-high-contrast) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"]),textarea,select):focus-visible{border-color:var(--accent-text)}
+@media (forced-colors:active){:focus-visible{outline:2px solid Highlight!important}}
+
+/* ---------- 4 Shared highlight: one pill under the rows of a menu, list or suggestion card (data-km-hl, ui/kinan-motion.js).
+   It appears where the pointer enters (no slide from the last spot), glides between rows on the spring, jumps for keys,
+   and fades where it is. Rows of a highlighted container paint no hover of their own. ---------- */
+:where(.km-hl-host){position:relative}
+.km-hl-host{isolation:isolate}
+.km-hl{position:absolute;z-index:-1;left:0;top:0;pointer-events:none;border-radius:var(--zen-r-in);background:var(--km-hl);opacity:0;
+  transition:opacity var(--t-fast) var(--ease-settle),transform var(--t-med) var(--ease-spring),width var(--t-med) var(--ease-spring),height var(--t-med) var(--ease-spring)}
+.km-hl.km-on{opacity:1}
+.km-hl.km-jump{transition:opacity var(--t-fast) var(--ease-settle)}
+/* pressed: the pill under the pressed row darkens (the one press state of every highlighted list) */
+.km-hl-host:has(.km-hl-item:active:not(:disabled,[aria-disabled="true"]))>.km-hl{background:var(--km-press)}
+/* (the body:not() prefix outranks the focus tint of §3, so a keyboard row shows the pill once, never pill + tint; a chosen
+   card or option keeps its legal-switch surface under the pointer) */
+body:not(.kx-high-contrast) .km-hl-live .km-hl-item:focus-visible:not(:disabled){box-shadow:none!important}
+body:not(.kx-high-contrast) .km-hl-live .km-hl-item:is(:hover,:focus-visible):not(:disabled,.selected,[aria-checked="true"],[aria-pressed="true"],[data-km-hl-choice]>*),body:not(.kx-high-contrast) .km-hl-live[data-km-hl-list] .km-hl-item:is(.selected,[aria-selected="true"]){background-color:transparent!important;box-shadow:none!important}
+
+/* ---------- 5 Expanding row actions (KinanMotion.action). Icons at rest; the pointed or keyboard-focused action grows
+   to icon + label while its neighbours slide; the label slot holds the longer of its two words (Copy / Copied) so the
+   width never jumps; the group lies over the row end on the row's own colours, so the text never reflows. ---------- */
+.km-actions{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto}
+.km-actions>.km-act{position:relative;flex:0 0 auto;display:inline-grid;grid-template-columns:var(--m-row) 0fr;align-items:center;justify-items:start;
+  inline-size:auto;min-inline-size:var(--m-row);block-size:var(--m-row);min-block-size:var(--m-row);padding:0;margin:0;border:0;border-radius:var(--zen-r-in);
+  background:transparent;box-shadow:none!important;color:var(--muted);font:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;
+  transition:grid-template-columns var(--t-quick) var(--ease-settle),background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle)}
+.km-act>.km-ico{grid-area:1/1;justify-self:center;display:grid;place-items:center;inline-size:var(--m-row);block-size:var(--m-row);pointer-events:none}
+.km-act>.km-ico>*{grid-area:1/1}
+.km-act>.km-ico svg{inline-size:15px;block-size:15px}
+.km-act>.km-lab{grid-column:2;justify-self:stretch;min-inline-size:0;overflow:hidden;display:grid;pointer-events:none}
+.km-lab>span{grid-area:1/1;white-space:nowrap;padding-inline-end:9px;opacity:0;transition:opacity var(--t-instant) var(--ease-settle)}
+.km-lab>.km-lab-done{visibility:hidden}
+.km-actions>.km-act:is(:hover,:focus-visible,[data-km-done]):not(:disabled){grid-template-columns:var(--m-row) 1fr;background:var(--km-hl);color:var(--text);
+  transition:grid-template-columns var(--t-med) var(--ease-spring),background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle)}
+.km-actions:has(>.km-act:is(:hover,:focus-visible):not([data-km-done]))>.km-act[data-km-done]:not(:hover){grid-template-columns:var(--m-row) 0fr}
+.km-act:is(:hover,:focus-visible,[data-km-done])>.km-lab>span:first-child{opacity:1;transition:opacity var(--t-quick) var(--ease-settle) var(--t-stagger)}
+.km-actions>.km-act:active:not(:disabled){background:var(--km-press)}
+/* a row of fields (Home's sites, a site's dark-mode choice): the same tones and press, the label stays folded so the fields
+   never change width; the name is the tip */
+.km-actions.km-still>.km-act:is(:hover,:focus-visible,[data-km-done]):not(:disabled){grid-template-columns:var(--m-row) 0fr}
+.km-actions.km-still>.km-act>.km-lab>span{opacity:0!important}
+.km-actions>.km-act:disabled{opacity:.4;cursor:default}
+.km-act:active>.km-ico{scale:var(--m-press);transition:scale var(--t-instant) var(--ease-settle)}
+/* delete: red ink on a soft red tint, solid red only while pressed (the fill red --danger-fill under white ink: --danger is
+   the text red, too light under white in dark) */
+.km-actions>.km-act[data-km-danger]:is(:hover,:focus-visible):not(:disabled){background:var(--km-danger-tint);color:var(--danger)}
+.km-actions>.km-act[data-km-danger]:active:not(:disabled){background:var(--danger-fill,var(--danger));color:var(--on-danger,var(--on-accent))}
+/* confirmed in place: the check where the icon was, the past tense, the success tint */
+.km-actions>.km-act[data-km-done]:not(:disabled){background:var(--km-done-tint);color:var(--km-done-ink)}
+.km-act[data-km-done]>.km-lab>span:first-child{opacity:0!important}
+.km-act[data-km-done]>.km-lab>.km-lab-done{visibility:visible;opacity:1}
+/* on (pinned): the legal-switch selected look */
+.km-actions>.km-act[aria-pressed="true"]:not(:disabled){background:var(--km-on-bg);color:var(--km-on-ink);box-shadow:var(--km-on-shadow)!important}
+.km-actions>.km-act[aria-pressed="true"]:focus-visible{box-shadow:var(--km-on-shadow),inset 0 0 0 100vmax var(--km-focus)!important}
+/* the group over the row end: it is hidden until the row is pointed at, selected or holds focus; its backing is the row's own
+   colour fading toward the text. The row keeps room for the collapsed icons (--km-n), so nothing moves at rest. */
+.km-row{position:relative}
+.km-row>.km-actions.km-over{position:absolute;inset-inline-end:var(--km-over-gap,6px);top:50%;translate:0 -50%;padding-inline-start:14px;border-radius:var(--zen-r-in);
+  background:linear-gradient(to var(--km-fade-to,left),var(--km-row-bg,var(--surface)) calc(100% - 14px),transparent);opacity:0;visibility:hidden;
+  transition:opacity var(--t-fast) var(--ease-settle),visibility 0s var(--t-fast)}
+html[dir="ltr"] .km-row>.km-actions.km-over{--km-fade-to:right}
+.km-row:is(:hover,.selected,:focus-within,[data-km-hold])>.km-actions.km-over{opacity:1;visibility:visible;transition:opacity var(--t-fast) var(--ease-settle),visibility 0s}
+/* (a row under the shared highlight has the pill's colour while pointed, kept actions or not) */
+.km-row:not(:has(>.km-actions.km-keep)):is(:hover,.selected),.km-hl-item:hover>.km-row{--km-row-bg:color-mix(in oklch,var(--text) 7%,var(--pop-surface,var(--surface)))}
+/* actions that were always on screen stay so (downloads manager, history): only the pointed one grows over the text */
+.km-row>.km-actions.km-over.km-keep{opacity:1;visibility:visible}
+/* (the reserve covers the group, its fade and its gap from the row end, so the text's last glyph never sits under the fade) */
+.km-row:has(>.km-actions.km-over){padding-inline-end:calc(var(--km-n,2) * (var(--m-row) + 2px) + 14px + var(--km-over-gap,6px))}
+/* a whole row that confirms in place (the clipboard row that was copied): its icon turns to the check, success tint */
+.km-row[data-km-done]{background-color:var(--km-done-tint)!important;transition:background-color var(--t-fast) var(--ease-settle)}
+.km-row[data-km-done]>.km-morph{color:var(--km-done-ink)}
+
+/* ---------- 6 Inline confirm (KinanMotion.confirm): a destructive button widens in place into Ask, Cancel, Confirm;
+   the last face is the solid red; the slot is reserved so nothing around it moves (overlay: the ask floats over its
+   neighbours instead, for a header too tight to reserve it). ---------- */
+.km-confirm{display:inline-grid;align-items:center;justify-items:end;vertical-align:middle}
+.km-confirm>*{grid-area:1/1}
+.km-confirm>.km-confirm-ask{display:inline-flex;align-items:center;gap:4px;opacity:0;visibility:hidden;scale:var(--m-pop-from);transform-origin:var(--km-origin,left) center;
+  transition:opacity var(--t-fast) var(--ease-settle),scale var(--t-med) var(--ease-spring),visibility 0s var(--t-fast)}
+html[dir="ltr"] .km-confirm{--km-origin:right}
+.km-confirm-over{position:relative}
+.km-confirm-over>.km-confirm-ask{position:absolute;inset-inline-end:0;inset-block:0;margin-block:auto;block-size:max-content;z-index:1;padding-inline-start:4px;background:var(--pop-surface,var(--surface));border-radius:var(--zen-r-in)}
+.km-confirm[data-km-asking]>.km-confirm-ask{opacity:1;visibility:visible;scale:1;transition:opacity var(--t-fast) var(--ease-settle),scale var(--t-med) var(--ease-spring),visibility 0s}
+.km-confirm[data-km-asking]>.km-confirm-start{opacity:0;visibility:hidden;transition:opacity var(--t-instant) var(--ease-exit),visibility 0s var(--t-instant)}
+.km-confirm-ask>span{color:var(--muted);font-size:12px;white-space:nowrap;padding-inline:4px}
+/* two classes deep so a host's own button sizes (a popover header's 32px icon buttons) never reach the ask's buttons */
+.km-confirm>.km-confirm-ask>button{inline-size:auto;min-block-size:var(--m-row);block-size:var(--m-row);padding-inline:10px;border:0;border-radius:var(--zen-r-in);background:transparent;color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer;
+  transition:background-color var(--t-fast) var(--ease-settle)}
+.km-confirm-ask>button:hover{background:var(--km-hl)}
+.km-confirm-ask>button.km-confirm-yes{background:var(--danger);color:var(--on-danger,var(--on-accent))}
+.km-confirm-ask>button.km-confirm-yes:hover{background:color-mix(in oklch,var(--danger),var(--text) 12%)}
+
+/* ---------- 7 List remove + undo toast. A removed row slips aside and its gap closes (KinanMotion.undoList); the toast
+   rises from the bar and leaves faster than it came; repeated removals merge into one toast with a rolling count. ---------- */
+.km-leaving{overflow:hidden;pointer-events:none;animation:km-row-out var(--t-med) var(--ease-exit) forwards}
+@keyframes km-row-out{0%{opacity:1;translate:0 0}55%{opacity:0;translate:calc(var(--m-remove) * var(--km-dir,1)) 0;block-size:var(--km-h);min-block-size:0}100%{opacity:0;translate:calc(var(--m-remove) * var(--km-dir,1)) 0;block-size:0;min-block-size:0;padding-block:0;margin-block:0}}
+@keyframes km-row-in{from{opacity:0;translate:0 calc(var(--m-nudge) * -1)}}
+.notice{transition:opacity var(--t-fast) var(--ease-exit),translate var(--t-fast) var(--ease-exit)}
+.notice.km-toast-in{animation:km-toast-in var(--t-med) var(--ease-spring) both}
+.notice.km-toast-out{opacity:0;translate:0 var(--m-nudge)}
+@keyframes km-toast-in{from{opacity:0;translate:0 var(--m-toast);scale:var(--m-pop-from)}}
+.notice .km-count{display:inline-block;min-inline-size:1ch;font-variant-numeric:tabular-nums}
+
+/* ---------- 8 Icon morph (KinanMotion.morph): copy to check, play or pause, reload or stop. The two icons share one cell;
+   the leaving one shrinks and fades, the coming one grows in; the size of the button never changes. ---------- */
+.km-morph{display:inline-grid;place-items:center}
+.km-morph>*{grid-area:1/1;transition:opacity var(--t-fast) var(--ease-settle),scale var(--t-med) var(--ease-spring)}
+.km-morph>.km-morph-off{opacity:0;scale:.6}
+/* reload and stop are two buttons that take turns: the one that appears grows its icon in, the same morph as above */
+.km-swap-in>svg{animation:km-morph-in var(--t-med) var(--ease-spring) both}
+@keyframes km-morph-in{from{opacity:0;scale:.6}}
+
+/* ---------- 9 Segmented pill: the one sliding pill wears the legal-switch selected look (owner 2026-12-19), never the
+   option's own fill, so it can never copy a half-faded colour. ---------- */
+.kx-choices.kx-seg>.kx-seg-pill{position:absolute;z-index:0;pointer-events:none;transform-origin:0 0;will-change:transform;
+  border-radius:var(--zen-r-in);background:var(--km-on-bg);box-shadow:var(--km-on-shadow)}
+body.kx-reduced-motion .kx-seg-pill{display:none}
+@media (prefers-reduced-motion:reduce){.kx-seg-pill{display:none}}
+
+/* ---------- 10 Progress: one value drives the bar (scaleX, no overshoot) and the number (KinanMotion.springValue);
+   at 100% the fill turns the success colour. The fill follows the accent and the loading gradient. ---------- */
+.km-progress{position:relative;display:block;inline-size:100%;block-size:4px;border-radius:calc(var(--zen-r-in) / 4);overflow:hidden;background:color-mix(in oklch,var(--text) 10%,transparent)}
+.km-progress>i{position:absolute;inset:0;border-radius:inherit;background:var(--km-progress-fill);transform-origin:var(--km-origin,right) center;scale:var(--km-p,0) 1;
+  transition:scale var(--t-slow) var(--ease-settle),background var(--t-med) var(--ease-settle)}
+html[dir="ltr"] .km-progress>i{--km-origin:left}
+.km-progress.km-indeterminate>i{scale:.32 1;animation:km-bar-run var(--t-loop) var(--ease-wave) infinite}
+@keyframes km-bar-run{from{translate:calc(100% * var(--km-dir,-1)) 0}to{translate:calc(-320% * var(--km-dir,-1)) 0}}
+html[dir="ltr"] .km-progress{--km-dir:-1}
+html[dir="rtl"] .km-progress{--km-dir:1}
+.km-progress.km-done>i{background:var(--success)}
+.km-progress[hidden]{display:none}
+body[data-accent-near-danger="true"] .km-progress{--km-progress-fill:var(--text)}
+body.kx-reduced-motion .km-progress.km-indeterminate>i{animation:none;scale:1 1;opacity:.5}
+@media (prefers-reduced-motion:reduce){.km-progress.km-indeterminate>i{animation:none;scale:1 1;opacity:.5}}
+
+/* ---------- 11 Suggestions unfold from the field: the card opens downward from the field's edge (or upward when it flips
+   above), its rows fade in a step later. ---------- */
+.km-unfold{animation:km-unfold var(--t-med) var(--ease-settle) both}
+@keyframes km-unfold{from{clip-path:inset(0 0 100% 0 round var(--zen-r-in));opacity:.6}to{clip-path:inset(0 0 0 0 round var(--zen-r-in));opacity:1}}
+.km-unfold.km-unfold-up{animation-name:km-unfold-up}
+@keyframes km-unfold-up{from{clip-path:inset(100% 0 0 0 round var(--zen-r-in));opacity:.6}to{clip-path:inset(0 0 0 0 round var(--zen-r-in));opacity:1}}
+.km-unfold :is([role="option"],.address-suggest-row){animation:km-row-in var(--t-med) var(--ease-settle) both;animation-delay:var(--t-instant)}
+
+/* ---------- 12 Truncation at the logical end: a line takes the direction of its own text (dir=auto on a block), so an
+   English address in the Arabic interface loses its END, not «https», and a long Arabic title loses its end too. ---------- */
+.km-trunc{display:block;min-inline-size:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;unicode-bidi:plaintext}
+html[dir="rtl"] .km-trunc:dir(ltr){text-align:right}
+html[dir="ltr"] .km-trunc:dir(rtl){text-align:left}
+
+/* ---------- 13 Tint answer: a whole row that is not in a highlight list (a settings card's heading, the way to an add-on's
+   own page, a Home element in Customize) answers the pointer with the highlight's colour, fades it on the highlight's timing and darkens while pressed,
+   like the pill. It keeps its own corners (a card heading follows the card's), so it never reads as a box inside the card. ---------- */
+.km-tint{transition:background-color var(--t-fast) var(--ease-settle)}
+body:not(.kx-high-contrast) .km-tint:not(:disabled):hover{background-color:var(--km-hl)}
+body:not(.kx-high-contrast) .km-tint:not(:disabled):active{background-color:var(--km-press)}
+
+/* ---------- 14 Select lists (ui/kinan-select.js): a <select>'s list is the browser's one menu. The shell's popover sheet
+   (design-v2.css §5) and open motion (zen-sheet.css) draw it in the main window; the values here are the same tokens for a
+   window without those sheets. Rows are the menu rows; the gliding pill is the only fill; the chosen option keeps the
+   legal-switch ink (accent, 600), never a tick or a tint of its own. The field shows no ring or frame while its list is
+   open: the hover tone only. The browser's own list never shows where the script runs (html.km-select). ---------- */
+html.km-select ::picker(select){display:none}
+.km-select-menu{position:fixed;inset:auto;margin:0;box-sizing:border-box;min-width:0;max-width:min(var(--menu-max,320px),calc(100vw - 16px));
+  padding:6px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  background:var(--pop-surface,var(--surface));color:var(--text);border:1px solid var(--border);
+  box-shadow:var(--elev-2,0 10px 28px -8px rgb(0 0 0 / .2));font:inherit;font-size:13px;text-align:start;
+  animation:km-pop-in var(--t-med) var(--ease-spring) both}
+.km-select-menu:not(:popover-open){display:none}
+@keyframes km-pop-in{from{opacity:0;scale:var(--m-pop-from);translate:0 calc(var(--m-rise) * -1)}to{opacity:1;scale:1;translate:0 0}}
+/* a dialog in a window without the shell's sheets (the PDF editor): the shade fades, the card unfolds (design-v2.css kx-unfold) */
+@keyframes km-fade{from{opacity:0}to{opacity:1}}
+@keyframes km-dialog-in{from{opacity:0;scale:.96;translate:0 -4px}to{opacity:1;scale:1;translate:0 0}}
+.km-select-menu.km-select-up{animation-name:km-pop-in-up}
+@keyframes km-pop-in-up{from{opacity:0;scale:var(--m-pop-from);translate:0 var(--m-rise)}to{opacity:1;scale:1;translate:0 0}}
+.km-select-row{display:flex;align-items:center;gap:10px;min-height:var(--menu-item-h,var(--m-menu));padding:6px 10px;border-radius:var(--zen-r-in);
+  color:var(--text);cursor:pointer;white-space:nowrap;user-select:none}
+/* options never touch (sami 2026-11-14): a clear gap between rows, the settings list's step */
+.km-select-row+.km-select-row{margin-top:4px}
+.km-select-row>span{min-width:0;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+/* the chosen option of any list (a select's menu, the local-font list): the legal-switch ink, no fill, no tick */
+.km-chosen{color:var(--km-on-ink);font-weight:600}
+.km-select-row[aria-disabled="true"]{opacity:.5;cursor:default}
+.km-select-group{padding:8px 10px 4px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:default}
+.km-select-group:not(:first-of-type){margin-top:4px;border-top:1px solid var(--border)}
+select[data-km-open]{background-color:var(--km-hl)!important;box-shadow:none!important;outline:none!important}
+select[data-km-open]::picker-icon{transform:translateY(2px) rotate(225deg)}
+body.kx-high-contrast .km-select-menu{background:var(--surface);border:2px solid var(--border-strong,var(--text))}
+body.kx-high-contrast .km-select-row.selected{outline:2px solid var(--text);outline-offset:-2px}
+body.kx-reduced-motion .km-select-menu{animation:none}
+@media (prefers-reduced-motion:reduce){.km-select-menu{animation:none}}
+
+/* ---------- 15 Choices keep the chosen one in sight (owner 2026-12-22: «the chosen option disappears under the pointer»).
+   One rule for every group that picks one of several: segmented strips, chips, choice cards (Light / Dark / Device, search
+   engines, card styles, setup's tiles), the legal switch, setup's lists, the PDF editor's segments, the clipboard filters.
+   The chosen option wears the legal-switch look (surface fill, accent ink, 600, soft lift) and keeps it, unchanged, while
+   the pointer is on it, presses it or points at any other option; a pointed option takes the hover tone, which is never the
+   chosen fill. Choice cards (data-km-hl-choice hosts, ui/kinan-motion.js) sit on the quiet track fill with no frame, so
+   the chosen card's surface stands out of the card it lies in; the gliding pill shows through the pointed card's fill.
+   scripts/motion-system-qa.js (static) and scripts/choice-hover-runtime.js (every group, pointer on and off). ---------- */
+[data-km-hl-choice]>.km-hl-item{background-color:var(--km-choice-rest);border-color:transparent}
+/* the chosen card (owner 2026-12-23: «the selected Light card looks lighter, weaker than the others, so it reads as not
+   selected»): the accent-tinted surface, its own edge in the accent, the label and its check in the accent ink; kept as it
+   is under the pointer and the press, while a pointed card only takes the neutral hover tone (never accent) */
+body:not(.kx-high-contrast) [data-km-hl-choice]>.km-hl-item:is(.selected,[aria-checked="true"],[aria-pressed="true"]),
+body:not(.kx-high-contrast) [data-km-hl-choice]>.km-hl-item:is(.selected,[aria-checked="true"],[aria-pressed="true"]):is(:hover,:active){
+  background-color:var(--km-pick-bg)!important;background-image:none!important;border-color:var(--km-pick-line)!important;box-shadow:none!important;color:var(--km-on-ink)}
+[data-km-hl-choice]>.km-hl-item:is(.selected,[aria-checked="true"],[aria-pressed="true"]) :is(.kx-mode-name,strong){color:var(--km-on-ink);font-weight:700}
+body:not(.kx-high-contrast) :is(.kx-choices.kx-seg>button,:is(section.kx-group,#kinanSetup) .kx-choices>button,.legal-switch-item,.kpdf-seg button,.clip-filters button,#kinanSetup .ks-imp-list .ks-opt):is(.selected,[aria-checked="true"],[aria-pressed="true"],[aria-selected="true"]):is(:hover,:active){
+  background-color:var(--km-on-bg)!important;background-image:none!important;border-color:transparent!important;box-shadow:var(--km-on-shadow)!important}
+/* a menu's checked or current row (the main menu, a tab's menu, More, the tab list, submenus, the notes menu) keeps its
+   state layer and ink under the pointer and the press (sweep 2026-12-23: the menus' plain hover outranked it, so the current
+   tab and a checked option turned into a plain pointed row); the pill shows only under the other rows */
+body:not(.kx-high-contrast) :is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,#kxSubmenu,.kn-menu) :is(button.selected,[aria-checked="true"],[aria-current="true"],[aria-pressed="true"]):not(.gp-color):is(:hover,:active){
+  background:var(--state-selected)!important;color:var(--state-selected-ink)!important}
+/* ---------- 17 Press (sweep 2026-12-23): the controls and rows that answered the pointer with the shared hover tone but had
+   no press of their own (history's day rows and row buttons, the bookmarks tree and duplicate tools, the canvas buttons, the
+   capture editor's modes, every dialog's close, the find bar, the site look and site info rows, Clear data's chips and kinds,
+   sessions, the bookmark folder rows, the translate actions, the PDF editor's tool tiles, cards and group menu, recent
+   downloads) darken to the shared press tone while pressed, like every highlighted list (§4) and row action (§5). A chosen,
+   primary or destructive one keeps its own face. scripts/motion-system-qa.js §19. ---------- */
+:is(.browser-management-row button,.history-day .history-day-row,.bm-folder-edit-btn,.bm-tree-toggle,.bm-dupe-tools button,.bm-dupe-head button,.cv-btn,.cv-fold,.capture-editor-mode,.dialog-close,.find-bar button,.site-look-more,.kpdf-tile,.kpdf-card,.kpdf-group-more,.bookmark-folder-row button,.bookmark-folder-form button,.bookmark-manage-row button,.translate-popover .translate-actions button,.translate-popover button.translate-never,button.site-info-row,button.site-info-row-main,.site-info-clear,.sessions-actions button,.sessions-rename button,.cd-chip,.clear-data-type:has(input:enabled),.capture-mode-row label,.chrome-popover-heading button,.recent-download-row):active:not(:disabled,[aria-disabled="true"],.primary,.danger,.is-danger,.selected,[aria-checked="true"],[aria-pressed="true"]){
+  background-color:var(--km-press)!important;background-image:none!important;transition:background-color var(--t-instant) var(--ease-settle)}
+/* ---------- 16 Destructive text buttons (owner 2026-12-23 sweep: «every tool moves the same way»). The delete and cancel
+   buttons that are words, not row icons (history's Delete selected, a shape's Delete in the editors' properties, Downloads'
+   Clear all, a password's Remove, the PDF editor's Delete page / Delete field, the update's Cancel) answer like a row's
+   delete (§5): red ink on the soft red tint while pointed or focused, solid red only while pressed, a short settle; their
+   sheets keep only their resting look and edge. scripts/motion-system-qa.js §18. ---------- */
+:is(#historyDeleteSelected,.kx-props-danger,.downloads-clear,.pw-mini.is-danger,.kpdf-prop-del,.kpdf-del,.kx-upd-cancel){
+  transition:background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle),border-color var(--t-fast) var(--ease-settle)}
+:is(#historyDeleteSelected,.kx-props-danger,.downloads-clear,.pw-mini.is-danger,.kpdf-prop-del,.kpdf-del,.kx-upd-cancel):is(:hover,:focus-visible):not(:disabled){
+  background:var(--km-danger-tint);color:var(--danger)}
+:is(#historyDeleteSelected,.kx-props-danger,.downloads-clear,.pw-mini.is-danger,.kpdf-prop-del,.kpdf-del,.kx-upd-cancel):active:not(:disabled){
+  background:var(--danger-fill,var(--danger));border-color:transparent;color:var(--on-danger,var(--on-accent))}

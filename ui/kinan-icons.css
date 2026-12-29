@@ -1,0 +1,103 @@
+
+
+/* Theme inks. --ki-ink is the line at rest inside a control, --ki-hover the line on hover/focus/active. */
+:root{--ki-rest-tone:.14}
+/* --ki-ink and --ki-hover are declared on body, where the theme sets --icon-ink and --accent: on :root they resolved
+   against fixed defaults, so icons stayed #111 / near-white (and active ones violet) whatever the theme colour.
+   The rest ink is the theme's --icon-ink (theme-system.css: tinted, ≥3:1 on the bars in light, dark and private). */
+:where(body){--ki-ink:var(--icon-ink,var(--text,currentColor));--ki-hover:var(--accent-text,var(--accent,currentColor))}
+:where(body.dark,body.theme-midnight,body.private-mode){--ki-hover:color-mix(in srgb,var(--accent,currentColor) 70%,white);--ki-rest-tone:.18}
+:where(body.kx-high-contrast){--ki-ink:var(--text,currentColor);--ki-hover:var(--accent-text,var(--accent,currentColor))}
+
+/* :root raises the stroke rule above container rules such as `.toolbar-button svg{stroke-width:1.8}`. */
+.ki{display:inline-block;flex:none;vertical-align:middle;color:inherit;overflow:visible;
+  --ki-accent:var(--accent,currentColor);--ki-tone:var(--ki-rest-tone,.14);
+  transition:color var(--t-quick) var(--ease-settle),transform var(--t-slow) var(--ease-spring)}
+:root svg.ki{stroke-width:var(--ki-stroke,1.25)}
+.ki .ki-line{transition:stroke var(--t-quick) var(--ease-settle),fill var(--t-quick) var(--ease-settle),transform var(--t-quick) var(--ease-settle)}
+/* The tone follows the theme accent everywhere: outer chrome (toolbar, tabs) and inner pages (home, settings). */
+.ki .ki-tone-fill{fill:var(--ki-accent);fill-opacity:var(--ki-tone);transform-box:fill-box;transform-origin:center;
+  transition:transform var(--t-slow) var(--ease-spring),fill-opacity var(--t-quick) var(--ease-settle),fill var(--t-quick) var(--ease-settle)}
+.ki .ki-tone-line{stroke:var(--ki-accent);stroke-width:var(--ki-tone-stroke,1.25);transform-box:fill-box;transform-origin:center;
+  transition:transform var(--t-slow) var(--ease-spring),opacity var(--t-quick) var(--ease-settle),stroke var(--t-quick) var(--ease-settle)}
+[dir="rtl"] .ki-flip{transform:scaleX(-1)}
+
+/* Dark and midnight themes: a slightly brighter tone so it does not sink into the surface. */
+:where(body.dark,body.theme-midnight,body.private-mode) .ki{--ki-accent:color-mix(in srgb,var(--accent,currentColor) 80%,white)}
+/* High contrast: full-contrast ink and a heavier line for legibility. */
+body.kx-high-contrast .ki,body.kx-high-contrast .toolbar-button .ki{--ki-stroke:1.75;--ki-tone-stroke:1.75}
+
+/* Interactive controls that carry an icon. At rest the line takes the strong theme ink (not the muted text colour of
+   the control); controls whose icon has its own meaning (primary, danger, update, colour swatches) keep their colour.
+   The home page keeps its wallpaper-aware --home-ink at rest. */
+:where(.toolbar-button:not(.nav-update),.tab-action,.tabclose,#quickSidebar button,[role="menuitem"],.kx-menu-section button,
+  .toolbar-more-menu button,.kx-settings-nav button,.kx-action:not([class*="danger"]),.kx-row-button,.kx-site-remove,
+  .site-info-clear,.km-act,.kc-icon,.home-notes-floating,.quick-access-tile,.bm-item-menu,.bm-menu-trigger,.bm-folder,
+  .prayer-refresh,.dialog-close,.kx-custom-close,.kx-studio-nav button,.downloads-clear,.ks-back,[data-task-edit],.k-ib) .ki{color:var(--ki-ink)}
+:where(.dashboard-main) :where(.quick-access-tile,.home-notes-floating,.kc-icon,.prayer-refresh,[data-task-edit]) .ki{color:inherit}
+
+/* Hover and keyboard focus: the line turns the accent and the tone strengthens; the control keeps its soft accent background. */
+@media (hover:hover){
+  :where(.toolbar-button:not(.nav-update),.tab-action,.tabclose,#quickSidebar button,[role="menuitem"],.kx-menu-section button,
+    .toolbar-more-menu button,.kx-settings-nav button,.kx-action:not([class*="danger"]),.kx-row-button,.kx-site-remove,
+    .site-info-clear,.km-act,.kc-icon,.home-notes-floating,.quick-access-tile,.bm-item-menu,.bm-menu-trigger,.bm-folder,
+    .prayer-refresh,.dialog-close,.kx-custom-close,.kx-studio-nav button,.downloads-clear,.ks-back,[data-task-edit],.k-ib):not(:disabled,[aria-disabled="true"]):hover .ki{
+    color:var(--ki-hover);--ki-tone:.28}
+}
+:where(.toolbar-button:not(.nav-update),.tab-action,.tabclose,#quickSidebar button,[role="menuitem"],.kx-menu-section button,
+  .toolbar-more-menu button,.kx-settings-nav button,.kx-action:not([class*="danger"]),.kx-row-button,.kx-site-remove,
+  .site-info-clear,.km-act,.kc-icon,.home-notes-floating,.quick-access-tile,.bm-item-menu,.bm-menu-trigger,.bm-folder,
+  .prayer-refresh,.dialog-close,.kx-custom-close,.kx-studio-nav button,.downloads-clear,.ks-back,[data-task-edit],.k-ib):focus-visible .ki{color:var(--ki-hover);--ki-tone:.28}
+
+/* Active, pressed, selected and saved (bookmarked page, VPN connected, split view on, current settings page):
+   the line and the tone take the accent and the tone is stronger. */
+/* :root lifts these above older per-file active colours. */
+:root :is(.is-active,.active,[aria-pressed="true"],.kx-settings-nav .selected,.kx-studio-nav .selected)>.ki,
+:root :is(.is-active,.active,[aria-pressed="true"],.kx-settings-nav .selected,.kx-studio-nav .selected)>span>.ki,
+:root .ki.is-active,
+:root .k-ib:has(>input:checked)>.ki{color:var(--ki-hover);--ki-tone:.36}
+/* The saved star is filled in the accent. */
+:root .nav-bookmark.is-saved .ki{color:var(--ki-hover);--ki-tone:.36}
+/* Ad blocker and video skip stay on most of the time, so «on» is not a coloured line: the line keeps the rest ink of
+   every other toolbar icon, the tone inside it is the full accent, and hover/focus/toggle react like the others. */
+:root :is(.nav-adblock,.nav-video-skip):is(.is-active,[aria-pressed="true"]):not(:hover,:focus-visible)>.ki,
+:root :is(.nav-adblock,.nav-video-skip):is(.is-active,[aria-pressed="true"]):not(:hover,:focus-visible)>span>.ki{color:var(--ki-ink);--ki-tone:.42}
+
+/* On/off toggles: when off, the tone fades and shrinks; turning on springs it back. */
+[aria-pressed="false"]>.ki,[aria-pressed="false"]>span>.ki{--ki-tone:.1}
+[aria-pressed="false"]>.ki .ki-tone,[aria-pressed="false"]>span>.ki .ki-tone{transform:scale(.8)}
+[aria-pressed="false"]>.ki .ki-tone-line,[aria-pressed="false"]>span>.ki .ki-tone-line{opacity:.3}
+/* VPN connecting or disconnecting: the tone breathes until the state settles. */
+.nav-vpn.is-connecting .ki .ki-tone,.nav-vpn.is-disconnecting .ki .ki-tone{animation:ki-breathe var(--t-loop) var(--ease-wave) infinite}
+.nav-vpn.is-warning .ki{--ki-accent:var(--warning);--ki-tone:.4}
+/* Downloads: the arrow keeps dropping while a transfer runs, and lands with a small pop when it finishes. */
+.nav-downloads.has-active .ki .ki-line{animation:ki-drop var(--t-loop) var(--ease-wave) infinite}
+.nav-downloads.has-active .ki{--ki-tone:.36}
+.nav-downloads.has-done .ki{animation:ki-pop var(--t-slower) var(--ease-spring) 1}
+.nav-downloads.has-failed .ki{animation:ki-shake var(--t-slower) var(--ease-settle) 1;--ki-accent:var(--danger);--ki-tone:.4}
+
+/* Small hover motions: the settings gear turns a little; back and forward nudge their arrow on press (inside the
+   svg, so the RTL mirror carries the nudge with it). */
+@media (hover:hover){:where(button,[role="menuitem"]):not(:disabled):hover>.ki-settings,
+  :where(button,[role="menuitem"]):not(:disabled):hover>span>.ki-settings{transform:rotate(60deg)}}
+:where(.nav-back,.nav-forward):not(:disabled):active .ki .ki-line{transform:translateX(-1px)}
+:where(.nav-forward):not(:disabled):active .ki .ki-line{transform:translateX(1px)}
+
+/* One-shot motions, started by KinanIcons.play(). */
+.ki-anim-pop{animation:ki-pop var(--t-slower) var(--ease-spring)}
+.ki-anim-pop .ki-tone{animation:ki-burst var(--t-slower) var(--ease-settle)}
+.ki-anim-spin{animation:ki-spin var(--t-slower) var(--ease-settle)}
+.ki-anim-drop{animation:ki-drop var(--t-slower) var(--ease-wave)}
+.ki-anim-shake{animation:ki-shake var(--t-slower) var(--ease-settle)}
+@keyframes ki-pop{0%{transform:scale(1)}35%{transform:scale(.78)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes ki-burst{0%{transform:scale(1)}50%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes ki-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes ki-drop{0%{transform:translateY(-2px);opacity:.4}40%{transform:translateY(0);opacity:1}80%{transform:translateY(1.5px)}100%{transform:translateY(-2px);opacity:.4}}
+@keyframes ki-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}50%{transform:translateX(2px)}75%{transform:translateX(-1px)}}
+@keyframes ki-breathe{0%,100%{opacity:.35}50%{opacity:1}}
+[dir="rtl"] .ki-flip.ki-anim-pop,[dir="rtl"] .ki-flip.ki-anim-spin{animation-name:none}
+@media (prefers-reduced-motion:reduce){
+  .ki,.ki *{animation:none!important;transition:none!important}
+  :where(button,[role="menuitem"]):hover>.ki-settings,:where(button,[role="menuitem"]):hover>span>.ki-settings{transform:none}
+  :where(.nav-back,.nav-forward):active .ki .ki-line{transform:none}
+}

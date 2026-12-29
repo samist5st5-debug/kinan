@@ -1,0 +1,81 @@
+/* Slim floating toolbar. Shared tab geometry and 32px targets stay intact. */
+:root{color-scheme:light;color:var(--g-ink);background:transparent}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+/* Floating tabs (2026-12-16): one Glassline sheet holds the tab row (46px, the main window's horizontal strip) over the
+   38px bar; the sheet is the window, shaped to its corners (--g-r, the main popover shell --r-lg on the corner setting's scale). */
+#sheet{position:relative;isolation:isolate;display:grid;grid-template-rows:46px 38px;width:100%;height:100%;border:var(--g-line);border-radius:var(--g-r);background:var(--g-sheet);backdrop-filter:blur(20px) saturate(115%);box-shadow:var(--g-hi);color:var(--g-ink);overflow:hidden}
+#bar{position:relative;display:grid;--navigation-w:140px;--address-min:144px;grid-template-columns:var(--navigation-w) minmax(0,1fr) max-content;align-items:center;gap:8px;width:100%;height:38px;padding:0 8px;color:var(--g-ink);-webkit-app-region:drag}
+#bar nav{display:flex;align-items:center;gap:4px;min-width:0;-webkit-app-region:no-drag}.tools{overflow:hidden;justify-content:flex-start}
+/* Icon-only buttons show a surface on interaction. */
+#browserChrome .caption-controls button,
+#bar button{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:var(--r-sm);background:transparent;box-shadow:none;color:var(--g-ink);cursor:default;-webkit-app-region:no-drag}
+:is(#bar,.caption-controls) button:hover{background:var(--g-hover)}:is(#bar,.caption-controls) button:active{background:var(--g-press)}:is(#bar,.caption-controls) button[aria-pressed="true"]{background:transparent;color:var(--g-ink);border-color:transparent}:is(#bar,.caption-controls) button:focus-visible{outline:0;box-shadow:var(--g-focus)}:is(#bar,.caption-controls) button:disabled{opacity:.45}
+button[hidden],#bar button[hidden]{display:none}
+:is(#bar,.caption-controls) :is(i,svg){display:block;width:18px;height:18px;flex-shrink:0;pointer-events:none}:is(#bar,.caption-controls) svg{color:currentColor}
+#search{display:flex;align-items:center;gap:4px;min-width:0;width:100%;height:31px;padding-inline:14px 4px;direction:rtl;border:var(--g-glass-line);border-radius:var(--r-md);background:var(--g-glass);box-shadow:var(--g-cap-hi);-webkit-app-region:no-drag}
+#search:focus-within{background:rgb(255 255 255 / .64);box-shadow:var(--g-focus)}
+#search button{flex-basis:28px;width:28px;height:28px;background:transparent;border:0;box-shadow:none;color:var(--g-sec)}#search button:hover{background:var(--g-hover);color:var(--g-ink)}
+#search button[aria-pressed="true"]{background:transparent;color:var(--g-ink)}#search button[data-action="reader"][aria-pressed="true"]{background:transparent;color:var(--g-ink)}
+/* the per-site icons inside the field: site information (a warning without a secure connection), reader, translate */
+#search .indicator{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:var(--r-sm);color:var(--g-sec)}#search .indicator[hidden]{display:none}#search .indicator.insecure{color:#724100}
+#search .indicator svg{width:16px;height:16px}
+/* The field keeps its one approved layout (search and star at its left end); in English the site icon sits just
+   before the address as in the main browser, not at the far end. */
+html[dir="rtl"] #q:not(:placeholder-shown){text-align:right}html[dir="ltr"] #search>*{order:2}html[dir="ltr"] #q{order:0}html[dir="ltr"] #siteInfo{order:1}
+#search button[data-action="translate"][aria-pressed="true"]{background:transparent;color:var(--g-ink)}
+input{min-width:0;width:100%;height:28px;border:0;outline:0;background:transparent;color:var(--g-ink);font:400 14px "Segoe UI Variable Text","Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;user-select:text;cursor:text;-webkit-app-region:no-drag}input::placeholder{color:var(--g-sec);opacity:1}
+/* A short failure line, drawn over the bar's lower edge (the bar window has no room under it). */
+#status{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);max-width:calc(100% - 70px);width:fit-content;padding:0 8px;border-radius:var(--r-sm);font-size:10px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;color:var(--g-ink);background:rgb(var(--g-tint-rgb) / .92)}#status:empty{display:none}
+/* Keep room for all four navigation buttons while giving the tools a flexible budget. */
+@media(max-width:800px){#bar{gap:5px;padding-inline:8px;--navigation-w:124px}#bar button{flex-basis:28px;width:28px;height:28px}#search>i{display:none}#search{padding-inline:6px 3px}input{font-size:12px}}
+@media(max-width:400px){#bar{gap:3px;--address-min:126px}#search{gap:2px;padding-inline:4px 2px}#bar #search button{flex-basis:21px;width:21px}}
+@media(max-width:300px){#bar{--navigation-w:92px;--address-min:88px}#bar .navigation button{flex-basis:20px;width:20px;height:24px}#search{gap:2px}#bar #search button{flex-basis:18px;width:18px}#bar #search button[type="submit"]{display:none}}
+@media(prefers-reduced-motion:no-preference){#bar button{transition:background var(--t-fast) var(--ease-settle)}}
+@media(forced-colors:active){#sheet,#search{background:Canvas;color:CanvasText}:is(#bar,#browserChrome .caption-controls) :is(button,svg),input{color:CanvasText}}
+/* UI audit B13: the bar's own tip (floating-bar.js), drawn inside the bar's window in the strip under the control
+   (2026-12-16: no longer over its lower edge, which hid the button's bottom), compact so it fits the 56px bar. */
+#tip{position:fixed;z-index:10;max-width:min(320px,calc(100vw - 8px));padding:0 8px;border-radius:var(--r-sm);background:rgb(22 24 28 / .92);color:#fff;font:11px/13px "Segoe UI",Tahoma,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;-webkit-app-region:no-drag}#tip[hidden]{display:none}
+
+#browserChrome .caption-controls{display:flex;flex:none;align-self:center;align-items:center;gap:4px;padding-inline-start:8px;border-inline-start:1px solid var(--sheet-line);flex-direction:row-reverse}
+/* The shared strip reserves caption space; the floating caption already has its own flex item. */
+html[dir] #browserChrome .tabstrip:not(#verticalTabs){padding-inline:2px 8px!important}
+#browserChrome #tabs{min-width:0}
+/* Keep the active tile inside the scroller after device-pixel rounding. */
+#browserChrome #tabs .tab.current{scroll-margin-inline:1px}
+#browserChrome .tabs-pins{max-width:100%;overflow:hidden;scrollbar-width:none}
+#browserChrome .tabs-pins:has(+ .tabs-scroll:not(:empty)){max-width:50%}
+@media(max-width:800px){#browserChrome .caption-controls button{flex-basis:28px;width:28px;height:28px}}
+@media(max-width:400px){#browserChrome .window-drag-spacer{min-width:8px}}
+@media(max-width:300px){
+ body #browserChrome .tabstrip:not(#verticalTabs) :is(#newtab,#tabSearchButton){flex-basis:26px;width:26px}
+}
+/* Chrome feedback on the approved Glassline material; layout and on/off pills are unchanged. */
+#bar,#browserChrome{
+  --g-control-hover:rgb(255 255 255/.24);
+  --g-control-press:rgb(255 255 255/.32);
+  --chrome-button-hover:var(--g-control-hover);
+  --chrome-button-press:var(--g-control-press);
+}
+:is(#bar,#browserChrome) :is(.caption-controls button,.tab-action,.navigation button,#search button,.tools button):not(:disabled,[aria-disabled="true"],[aria-pressed="true"],[aria-expanded="true"],[data-action="close"]):hover{
+  background:var(--g-control-hover);color:var(--g-ink);
+}
+:is(#bar,#browserChrome) :is(.caption-controls button,.tab-action,.navigation button,#search button,.tools button):not(:disabled,[aria-disabled="true"],[aria-pressed="true"],[aria-expanded="true"],[data-action="close"]):active{
+  background:var(--g-control-press);color:var(--g-ink);
+}
+#browserChrome .caption-controls button[data-action="close"]:hover{
+  background:var(--caption-close-hover);color:var(--caption-close-ink);border-color:transparent;
+}
+#browserChrome .caption-controls button[data-action="close"]:active{
+  background:var(--caption-close-press);color:var(--caption-close-ink);border-color:transparent;
+}
+#browserChrome .caption-controls button[data-action="close"]:is(:hover,:active) :is(svg.ki,.ki-line){
+  color:var(--caption-close-ink)!important;stroke:var(--caption-close-ink)!important;transition:none;
+}
+
+body #browserChrome .tabstrip:not(#verticalTabs) :is(#newtab,#tabSearchButton):not(:hover,:active,:focus-visible){
+ background:transparent!important;border:0!important;box-shadow:none!important;outline:none
+}
+#bar .tools button[aria-pressed="true"]{position:relative}
+#bar .tools button[aria-pressed="true"]::after{content:"";position:absolute;bottom:1px;width:8px;height:2px;border-radius:var(--r-xs);background:currentColor}
+#bar .tools button[aria-pressed="true"]:hover{background:var(--g-control-hover)}
+#browserChrome{border-bottom:1px solid var(--sheet-line)}

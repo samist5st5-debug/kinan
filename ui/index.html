@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- Only KINAN's own scripts run in the shell: a page title, file name or bookmark that slipped past esc()
+       can never execute. Forms never submit natively (form-action). Site icons arrive as data: URLs read in main through the tab's own session; the shell loads no site address. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file: data:; media-src 'self' file: data: blob:; connect-src 'self' file: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+  <meta name="theme-color" content="#f4f6f8">
+  <title>متصفح كنان</title>
+  <link rel="stylesheet" href="kinan-motion.css">
+  <link rel="stylesheet" href="tab-management.css">
+  <link rel="stylesheet" href="bookmarks-explorer.css">
+  <link rel="stylesheet" href="browser-management.css">
+  <link rel="stylesheet" href="experience-v2.css">
+  <link rel="stylesheet" href="kinan-icons.css">
+  <link rel="stylesheet" href="command-bar.css">
+  <link rel="stylesheet" href="sticky-notes.css">
+  <link rel="stylesheet" href="snap-layouts.css">
+  <link rel="stylesheet" href="theme-system.css">
+  <link rel="stylesheet" href="settings-cards.css">
+  <link rel="stylesheet" href="first-run.css">
+  <link rel="stylesheet" href="home-brave.css">
+  <link rel="stylesheet" href="customize-studio.css">
+  <link rel="stylesheet" href="quick-peek.css">
+  <link rel="stylesheet" href="canvas.css">
+  <link rel="stylesheet" href="find-bar.css">
+  <link rel="stylesheet" href="popup-window.css">
+  <link rel="stylesheet" href="update-dialog.css">
+  <link rel="stylesheet" href="capture-toast.css">
+  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="editor-props.css">
+  <link rel="stylesheet" href="media-panel.css">
+  <link rel="stylesheet" href="site-dark.css">
+  <link rel="stylesheet" href="site-styles.css">
+  <link rel="stylesheet" href="theme-backdrop.css">
+  <link rel="stylesheet" href="design-v2.css">
+  <link rel="stylesheet" href="design-tabs.css">
+  <link rel="stylesheet" href="design-settings.css">
+  <link rel="stylesheet" href="zen-sheet.css">
+  <link rel="stylesheet" href="tab-anatomy.css">
+  <link rel="stylesheet" href="dialogs-v3.css">
+</head>
+<body class="kx-booting">
+  <div id="safeModeBanner" class="safe-mode-banner" role="status" hidden></div>
+  <header class="browser-chrome" id="browserChrome">
+    <div class="tabstrip">
+      <div class="window-controls" data-i18n-aria="windowControls" aria-label="التحكم بالنافذة">
+        <button id="windowClose" type="button" data-i18n-title="close" data-i18n-aria="close"><i data-icon="close"></i></button>
+        <button id="windowMaximize" type="button" data-i18n-title="windowMaximize" data-i18n-aria="windowMaximize"><i data-icon="win-max"></i></button>
+        <button id="windowMinimize" type="button" data-i18n-title="windowMinimize" data-i18n-aria="windowMinimize"><i data-icon="win-min"></i></button>
+      </div>
+      <div class="tabs" id="tabs" role="tablist" aria-orientation="horizontal" data-i18n-aria="tabs" aria-label="علامات التبويب"><div class="tabs-pins"></div><div class="tabs-scroll"></div></div>
+      <button id="tabSearchButton" type="button" aria-haspopup="menu" aria-expanded="false" class="tab-action tab-search-action" data-i18n-title="tabSearchShortcut" data-i18n-aria="tabSearchTitle" title="البحث في التبويبات" aria-label="البحث في التبويبات"><i data-icon="chevron-down"></i></button>
+      <button id="newtab" type="button" class="tab-action add-tab" data-i18n-title="newTab" data-i18n-aria="newTab" title="تبويب جديد" aria-label="تبويب جديد"><i data-icon="plus"></i><span class="vtabs-label" data-i18n="newTab">تبويب جديد</span></button>
+      <div class="window-drag-spacer"></div>
+      <span id="privateBadge" class="private-badge" data-i18n="private" hidden>تصفح خاص</span>
+    </div>
+
+    <div class="navigation">
+      <div class="toolbar-cluster toolbar-start">
+        <button id="mainmenu" type="button" class="toolbar-button menu-button" aria-haspopup="menu" aria-expanded="false" data-i18n-title="menu" data-i18n-aria="openMenu" title="القائمة الرئيسية" aria-label="فتح القائمة الرئيسية"><i data-icon="menu"></i></button>
+        <button id="updateToolbar" type="button" class="toolbar-button nav-update" data-i18n-title="updateToolbarReady" data-i18n-aria="updateToolbarReady" title="تحديث كنان جاهز: اضغط لإعادة التشغيل والتثبيت" aria-label="تحديث كنان جاهز: اضغط لإعادة التشغيل والتثبيت" hidden><i data-icon="update"></i><span class="nav-update-label" data-i18n="updateToolbar">تحديث كنان</span></button>
+        <div id="toolbarOptional" class="toolbar-cluster">
+        <button id="privateToolbar" type="button" class="toolbar-button nav-private" data-i18n-title="privateWindow" data-i18n-aria="privateWindow" title="نافذة خاصة" aria-label="نافذة خاصة"><i data-icon="private-window"></i></button>
+        <button id="splitToolbar" type="button" class="toolbar-button nav-split" data-i18n-title="kxSplitView" data-i18n-aria="kxSplitView" title="تقسيم العرض" aria-label="تقسيم العرض" aria-pressed="false"><i data-icon="split-view"></i></button>
+        <button id="canvasToolbar" type="button" class="toolbar-button nav-canvas" data-i18n-title="canvasTitle" data-i18n-aria="canvasTitle" title="اللوح المكاني" aria-label="اللوح المكاني"><i data-icon="canvas"></i></button>
+        <button id="addons" type="button" class="toolbar-button nav-extensions" data-i18n-title="extensions" data-i18n-aria="extensions" title="الإضافات" aria-label="الإضافات">
+          <span aria-hidden="true"><i data-icon="extensions"></i></span>
+        </button>
+        <button id="adblock" type="button" class="toolbar-button nav-adblock" data-i18n-title="adBlocker" data-i18n-aria="adBlocker" title="مانع الإعلانات" aria-label="مانع الإعلانات" aria-pressed="true" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true"><i data-icon="ad-blocker"></i></span><span id="adBlockCount" class="nav-badge" hidden>0</span></button>
+        <button id="vpn" type="button" class="toolbar-button nav-vpn is-disconnected" data-i18n-title="encryptedConnection" data-i18n-aria="encryptedConnection" title="الاتصال المشفر" aria-label="الاتصال المشفر" aria-pressed="false"><i data-icon="vpn"></i></button>
+        <button id="downloadsToolbar" type="button" class="toolbar-button nav-downloads" data-i18n-title="downloads" data-i18n-aria="downloads" title="التنزيلات" aria-label="التنزيلات">
+          <span aria-hidden="true"><i data-icon="download"></i></span><span class="download-line" aria-hidden="true"><span class="download-line-bar"></span></span><span id="downloadCount" class="nav-badge" hidden>0</span>
+        </button>
+        <button id="historyToolbar" type="button" class="toolbar-button" data-i18n-title="history" data-i18n-aria="history" hidden><i data-icon="history"></i></button>
+<button id="bookmarksToolbar" type="button" class="toolbar-button" data-i18n-title="kxToolbarBookmarksOpen" data-i18n-aria="kxToolbarBookmarksOpen" hidden><i data-icon="bookmarks"></i></button>
+        <button id="settingsToolbar" type="button" class="toolbar-button" data-i18n-title="settings" data-i18n-aria="settings" hidden><i data-icon="settings"></i></button>
+        <button id="videoSkip" type="button" class="toolbar-button nav-video-skip" data-i18n-title="videoSkipTitle" data-i18n-aria="videoSkipTitle" title="SponsorBlock" aria-haspopup="dialog" aria-expanded="false"><i data-icon="video-skip"></i></button>
+        <button id="screenshotToolbar" type="button" class="toolbar-button nav-screenshot" data-i18n-title="screenshotTitle" data-i18n-aria="screenshotTitle" title="التقاط الشاشة" aria-label="التقاط الشاشة" aria-haspopup="dialog" aria-expanded="false"><i data-icon="screenshot"></i></button>
+        <button id="mediaPanelToolbar" type="button" class="toolbar-button nav-media-panel" data-i18n-title="mediaPanelTitle" data-i18n-aria="mediaPanelTitle" title="وسائط الصفحة" aria-label="وسائط الصفحة" aria-haspopup="dialog" aria-expanded="false"><i data-icon="media-panel"></i></button>
+        <button id="priceWatchToolbar" type="button" class="toolbar-button nav-price-watch" data-i18n-title="priceWatchTitle" data-i18n-aria="priceWatchTitle" title="مراقب الأسعار" aria-label="مراقب الأسعار" aria-haspopup="dialog" aria-expanded="false"><i data-icon="price-watch"></i></button>
+        <button id="pdfEditorToolbar" type="button" class="toolbar-button nav-pdf-editor" data-i18n-title="pdfEditorTitle" data-i18n-aria="pdfEditorTitle" title="محرر كنان" aria-label="محرر كنان" hidden><i data-icon="pdf-editor"></i></button>
+        </div>
+        <button id="toolbarMore" type="button" class="toolbar-button" aria-haspopup="menu" aria-expanded="false" data-i18n-title="kxToolbarMore" data-i18n-aria="kxToolbarMore" hidden><i data-icon="more"></i></button>
+      </div>
+
+      <div class="omnibox-wrap">
+        <form id="addressForm" class="address" role="search">
+          <span class="address-search" aria-hidden="true"><i data-icon="search"></i></span>
+          <button id="bookmark" type="button" class="toolbar-button nav-bookmark" data-i18n-title="bookmark" data-i18n-aria="bookmark" title="إضافة إلى المفضلة" aria-label="إضافة إلى المفضلة"><i data-icon="star"></i></button>
+          <input id="address" dir="ltr" spellcheck="false" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="addressSuggest" aria-expanded="false" data-i18n-placeholder="address" data-i18n-aria="address" aria-label="ابحث أو أدخل عنوان موقع" placeholder="ابحث أو أدخل عنوان موقع">
+          <button id="passwordKey" class="connection-button password-key" type="button" aria-haspopup="dialog" data-i18n-title="vaultSavePrompt" data-i18n-aria="vaultSavePrompt" title="هل تريد حفظ معلومات تسجيل الدخول لهذا الموقع؟" aria-label="هل تريد حفظ معلومات تسجيل الدخول لهذا الموقع؟" hidden><i data-icon="key"></i></button>
+          <button id="popupBlockedKey" class="connection-button popup-blocked-key" type="button" aria-haspopup="dialog" aria-expanded="false" data-i18n-title="popupBlockedTitle" data-i18n-aria="popupBlockedTitle" title="حُظرت نوافذ منبثقة في هذه الصفحة" aria-label="حُظرت نوافذ منبثقة في هذه الصفحة" hidden><i data-icon="popup-blocked"></i></button>
+          <button id="couponsButton" class="connection-button coupons-button" type="button" aria-haspopup="dialog" aria-expanded="false" data-i18n-title="couponsButton" data-i18n-aria="couponsButton" title="جرّب كوبونات الخصم" aria-label="جرّب كوبونات الخصم" hidden><i data-icon="coupon"></i></button>
+          <button id="siteNoteButton" class="connection-button note-button" type="button" aria-haspopup="dialog" aria-expanded="false" data-i18n-title="noteTitle" data-i18n-aria="noteTitle" title="ملاحظة الموقع" aria-label="ملاحظة الموقع" hidden><i data-icon="sticky-note"></i></button>
+          <button id="siteDarkButton" class="connection-button site-dark-button" type="button" aria-haspopup="dialog" aria-expanded="false" data-i18n-title="siteStyles" data-i18n-aria="siteStyles" aria-pressed="false" hidden><i data-icon="site-styles"></i></button>
+          <button id="readerSettings" class="connection-button reader-button" type="button" aria-haspopup="dialog" aria-expanded="false" data-i18n-title="readerSettings" data-i18n-aria="readerSettings" title="إعدادات القراءة" aria-label="إعدادات القراءة" hidden><span class="reader-aa" aria-hidden="true">Aa</span></button>
+          <button id="readerToggle" class="connection-button reader-button" type="button" aria-pressed="false" data-i18n-title="readerEnter" data-i18n-aria="readerEnter" title="وضع القراءة" aria-label="وضع القراءة" hidden><i data-icon="reader"></i></button>
+          <button id="pdfOpenEditor" class="connection-button pdf-open-editor" type="button" data-i18n-title="pdfOpenInEditor" data-i18n-aria="pdfOpenInEditor" title="افتح في محرر كنان" aria-label="افتح في محرر كنان" hidden><i data-icon="pdf-editor"></i></button>
+          <button id="accountAdd" class="connection-button account-button" type="button" aria-haspopup="menu" data-i18n-title="siteAccountAdd" data-i18n-aria="siteAccountAdd" title="إضافة حساب لهذا الموقع" aria-label="إضافة حساب لهذا الموقع" hidden><i data-icon="user-plus"></i></button>
+          <button id="siteAppButton" class="connection-button site-app-button" type="button" data-site-app="" aria-label="فتح في التطبيق" hidden><i data-icon="app-install"></i></button>
+          <button id="translateButton" class="connection-button translate-button" type="button" aria-haspopup="dialog" aria-expanded="false" data-i18n-title="tpButton" data-i18n-aria="tpButton" title="ترجمة هذه الصفحة" aria-label="ترجمة هذه الصفحة" hidden><i data-icon="language"></i></button>
+          <button id="secure" class="connection-button site-info-button" type="button" aria-haspopup="dialog" aria-expanded="false" data-i18n-title="siteInfoButton" data-i18n-aria="siteInfoButton" title="معلومات الموقع" aria-label="معلومات الموقع"><i data-icon="site-info"></i></button>
+          <button id="clipboardButton" class="connection-button clipboard-button" type="button" aria-haspopup="dialog" aria-expanded="false" data-i18n-title="clipboardTitle" data-i18n-aria="clipboardTitle" title="مدير الحافظة" aria-label="مدير الحافظة"><i data-icon="clipboard"></i></button>
+        </form>
+      </div>
+
+      <div class="toolbar-cluster toolbar-end" id="toolbarNavigation">
+        <button id="home" type="button" class="toolbar-button nav-home" data-i18n-title="home" data-i18n-aria="openHome" title="الرئيسية" aria-label="العودة إلى الرئيسية"><i data-icon="home"></i></button>
+        <button id="harkToggle" type="button" class="toolbar-button nav-hark" data-i18n-title="kxToolbarHark" data-i18n-aria="kxToolbarHark" title="هارك" aria-label="هارك" aria-pressed="false"><i data-icon="hark"></i></button>
+        <button id="stopLoading" type="button" class="toolbar-button nav-stop" data-i18n-title="stopLoading" data-i18n-aria="stopLoading" title="إيقاف تحميل الصفحة" aria-label="إيقاف تحميل الصفحة" hidden><i data-icon="close"></i></button>
+        <button id="reload" type="button" class="toolbar-button" data-i18n-title="reload" data-i18n-aria="reload" title="تحديث الصفحة" aria-label="تحديث الصفحة"><i data-icon="reload"></i></button>
+        <button id="forward" type="button" class="toolbar-button nav-forward" data-i18n-title="forward" data-i18n-aria="forward" title="تقدم" aria-label="تقدم"><i data-icon="forward"></i></button>
+        <button id="back" type="button" class="toolbar-button nav-back" data-i18n-title="back" data-i18n-aria="back" title="رجوع" aria-label="رجوع"><i data-icon="back"></i></button>
+      </div>
+    </div>
+
+    <div id="bookmarkBar" class="bookmark-bar" role="toolbar" data-i18n-aria="bookmarksBar" aria-label="شريط المفضلة"></div>
+  </header>
+
+  <div id="tabContext" class="tab-context-menu" role="menu" data-i18n-aria="tabMenuTitle" aria-label="خيارات التبويب" hidden></div>
+  <section id="downloadsPopover" class="downloads-popover" role="dialog" aria-modal="false" hidden></section>
+  <section id="translateHint" class="kx-translate-hint" role="dialog" aria-modal="false" hidden></section>
+  <section id="translatePopover" class="downloads-popover site-info-popover translate-popover" role="dialog" aria-modal="false" hidden></section>
+  <section id="siteInfoPopover"class="downloads-popover site-info-popover" role="dialog" aria-modal="false" hidden></section>
+  <div id="addressSuggest" class="address-suggest" role="listbox" hidden></div>
+  <div id="clipboardPanel" class="address-suggest" role="dialog" aria-modal="false" data-i18n-aria="clipboardTitle" aria-label="مدير الحافظة" hidden></div>
+  <div id="homeSuggest" class="address-suggest home-suggest" role="listbox" hidden></div>
+  <section id="notePopover" class="downloads-popover site-info-popover note-popover" role="dialog" aria-modal="false" hidden></section>
+  <section id="readerPopover" class="downloads-popover site-info-popover reader-popover" role="dialog" aria-modal="false" hidden></section>
+  <section id="siteDarkPopover" class="downloads-popover site-info-popover site-dark-popover" role="dialog" aria-modal="false" hidden></section>
+  <section id="adBlockPopover" class="downloads-popover site-info-popover block-report-popover" role="dialog" aria-modal="false" hidden></section>
+  <section id="videoSkipPopover" class="downloads-popover site-info-popover video-skip-popover" role="dialog" aria-modal="false" hidden></section>
+  <section id="snapLayouts" class="snap-layouts" role="dialog" aria-modal="false" data-i18n-aria="snapLayoutsTitle" aria-label="تخطيطات النوافذ" hidden></section>
+  <section id="screenshotPopover" class="downloads-popover site-info-popover screenshot-popover" role="dialog" aria-modal="false" hidden></section>
+  <section id="priceWatchPopover" class="downloads-popover site-info-popover price-watch-popover" role="dialog" aria-modal="false" hidden></section>
+  <section id="couponsPopover" class="downloads-popover site-info-popover coupons-popover" role="dialog" aria-modal="false" hidden></section>
+  <section id="mediaPanelPopover" class="downloads-popover site-info-popover media-panel-popover" role="dialog" aria-modal="false" hidden></section>
+  <section id="mediaClipEditor" class="media-clip-editor" role="dialog" aria-modal="false" hidden></section>
+  <div id="captureRecordBar" class="capture-record-bar" role="dialog" aria-modal="false" hidden></div>
+  <section id="autofillSaveBubble" class="autofill-save-bubble" role="dialog" aria-modal="false" hidden></section>
+  <section id="popupBlockedBubble" class="autofill-save-bubble popup-blocked-bubble" role="dialog" aria-modal="false" hidden></section>
+  <div id="tabOverflowMenu" class="tab-overflow-menu" role="menu" hidden></div>
+  <div id="toolbarMoreMenu" class="toolbar-more-menu" role="menu" hidden></div>
+  <div id="homeAddMenu" class="home-add-menu" role="menu" aria-labelledby="homeAddMenuTitle" hidden>
+    <p id="homeAddMenuTitle" class="home-add-title" data-i18n="hbAddChoice">ماذا تريد أن تضيف؟</p>
+    <button type="button" role="menuitem" data-home-add="site">
+      <span class="home-add-icon" aria-hidden="true"><i data-icon="globe"></i></span>
+      <span class="home-add-text"><strong data-i18n="hbAddSite">إضافة موقع</strong><small data-i18n="hbAddSiteHint">الاسم والعنوان والأيقونة</small></span>
+    </button>
+    <button type="button" role="menuitem" data-home-add="program">
+      <span class="home-add-icon" aria-hidden="true"><i data-icon="app"></i></span>
+      <span class="home-add-text"><strong data-i18n="hbAddApp">إضافة برنامج</strong><small data-i18n="hbAddAppHint">اختر برنامجاً من جهازك</small></span>
+    </button>
+  </div>
+  <div id="kinanMainMenu" class="kinan-menu-portal" aria-label="Browser menu">
+    <div id="menu" class="flyout kinan-main-menu" role="menu" hidden></div>
+  </div>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <div id="captureToast" class="capture-toast" role="status" aria-live="polite" hidden></div>
+  <div id="captureEditor" class="capture-editor" role="dialog" aria-modal="true" aria-labelledby="captureEditorTitle" hidden>
+    <div class="capture-editor-panel">
+      <header class="capture-editor-bar">
+        <h2 id="captureEditorTitle" class="kx-visually-hidden"></h2>
+        <div class="capture-editor-tabs" id="captureEditorModes" role="tablist" aria-orientation="horizontal">
+          <button type="button" class="capture-editor-mode" id="captureEditorModeImage" role="tab" aria-selected="true" aria-controls="captureEditorProps" tabindex="0"><i data-icon="image"></i><span id="captureEditorModeImageLabel"></span></button>
+          <button type="button" class="capture-editor-mode" id="captureEditorModePdf" role="tab" aria-selected="false" tabindex="-1"><i data-icon="pdf-editor"></i><span id="captureEditorModePdfLabel"></span></button>
+        </div>
+        <div class="capture-editor-tools" role="toolbar" data-i18n-aria="screenshotEditTitle">
+          <button type="button" class="k-ib" id="captureEditorUndo"><i data-icon="undo"></i></button>
+          <button type="button" class="k-ib" id="captureEditorRedo"><i data-icon="redo"></i></button>
+        </div>
+        <div class="capture-editor-end">
+          <button type="button" id="captureEditorPin" class="k-ib"><i data-icon="pin"></i></button>
+          <button type="button" id="captureEditorRead" class="k-ib" hidden><i data-icon="read-text"></i></button>
+          <button type="button" id="captureEditorSave" class="k-ib"><i data-icon="save"></i></button>
+          <button type="button" id="captureEditorClose" class="k-ib"><i data-icon="close"></i></button>
+        </div>
+      </header>
+      <div class="capture-editor-body">
+        <div class="capture-editor-rail kx-rail kx-float" id="captureEditorRail" role="toolbar" aria-orientation="vertical">
+          <div class="kx-rail-group" role="group">
+            <button type="button" class="k-ib" id="captureEditorSelect" data-editor-tool="select" aria-pressed="false"><i data-icon="pointer"></i></button>
+            <button type="button" class="k-ib" id="captureEditorTextTool" data-editor-tool="text" aria-pressed="false"><i data-icon="text-tool"></i></button>
+            <button type="button" class="k-ib" id="captureEditorPen" data-editor-tool="pen" aria-pressed="false"><i data-icon="pen"></i></button>
+            <button type="button" class="k-ib" id="captureEditorHighlight" data-editor-tool="highlight" aria-pressed="false"><i data-icon="marker"></i></button>
+          </div>
+          <span class="kx-rail-sep" role="separator"></span>
+          <div class="kx-rail-group" role="group">
+            <button type="button" class="k-ib" id="captureEditorArrow" data-editor-tool="arrow" aria-pressed="false"><i data-icon="shape-arrow"></i></button>
+            <span class="capture-editor-shape-wrap">
+              <button type="button" class="k-ib" id="captureEditorShapes" aria-pressed="false" aria-haspopup="true" aria-expanded="false"><span id="captureEditorShapeIcon"><i data-icon="shape-rect"></i></span><span class="capture-editor-shape-caret"><i data-icon="chevron-down" data-size="12"></i></span></button>
+              <span id="captureEditorShapeMenu" class="capture-editor-shape-menu" role="menu" hidden>
+                <button type="button" class="k-ib" data-editor-shape="rect"><i data-icon="shape-rect"></i></button>
+                <button type="button" class="k-ib" data-editor-shape="ellipse"><i data-icon="shape-ellipse"></i></button>
+                <button type="button" class="k-ib" data-editor-shape="line"><i data-icon="shape-line"></i></button>
+                <button type="button" class="k-ib" data-editor-shape="arrow"><i data-icon="shape-arrow"></i></button>
+                <button type="button" class="k-ib" data-editor-shape="triangle"><i data-icon="shape-triangle"></i></button>
+                <button type="button" class="k-ib" data-editor-shape="diamond"><i data-icon="shape-diamond"></i></button>
+                <button type="button" class="k-ib" data-editor-shape="hexagon"><i data-icon="shape-hexagon"></i></button>
+                <button type="button" class="k-ib" data-editor-shape="star"><i data-icon="star"></i></button>
+                <button type="button" class="k-ib" data-editor-shape="callout"><i data-icon="shape-callout"></i></button>
+              </span>
+            </span>
+            <button type="button" class="k-ib" id="captureEditorInsertImage" data-editor-action="insert-image"><i data-icon="image-add"></i></button>
+            <input type="file" id="captureEditorInsertFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+            <button type="button" class="k-ib" id="captureEditorStep" data-editor-tool="step" aria-pressed="false"><i data-icon="step-number"></i></button>
+          </div>
+          <span class="kx-rail-sep" role="separator"></span>
+          <div class="kx-rail-group" role="group">
+            <button type="button" class="k-ib" id="captureEditorPixelate" data-editor-tool="pixelate" aria-pressed="false"><i data-icon="pixelate"></i></button>
+            <button type="button" class="k-ib" id="captureEditorBlur" data-editor-tool="blur" aria-pressed="false"><i data-icon="blur"></i></button>
+            <button type="button" class="k-ib" id="captureEditorSpotlight" data-editor-tool="spotlight" aria-pressed="false"><i data-icon="spotlight"></i></button>
+            <button type="button" class="k-ib" id="captureEditorCrop" data-editor-tool="crop" aria-pressed="false"><i data-icon="crop"></i></button>
+          </div>
+          <span class="kx-rail-sep" role="separator"></span>
+          <div class="kx-rail-group" role="group">
+            <button type="button" class="k-ib" id="captureEditorEraser" data-editor-tool="eraser" aria-pressed="false"><i data-icon="eraser"></i></button>
+            <button type="button" class="k-ib" id="captureEditorPick" data-editor-tool="pick" aria-pressed="false"><i data-icon="eyedropper"></i></button>
+          </div>
+          <span class="kx-rail-sep" role="separator"></span>
+          <button type="button" class="kx-rail-colour" id="captureEditorRailColour" aria-haspopup="dialog"></button>
+          <button type="button" class="kx-grip" id="captureEditorRailGrip" data-act="rail-grip"><i data-icon="grip" data-size="16"></i></button>
+        </div>
+        <div class="capture-editor-options kx-pill kx-float" id="captureEditorOptions" role="toolbar">
+          <button type="button" class="kx-grip" id="captureEditorOptionsGrip" data-act="props-grip"><i data-icon="grip" data-size="16"></i></button>
+          <button type="button" class="k-ib" data-editor-color="#e5484d" data-editor-key="screenshotEditColorRed" aria-pressed="false"><span class="capture-editor-dot" aria-hidden="true"></span></button>
+          <button type="button" class="k-ib" data-editor-color="#f5b300" data-editor-key="screenshotEditColorYellow" aria-pressed="false"><span class="capture-editor-dot" aria-hidden="true"></span></button>
+          <button type="button" class="k-ib" data-editor-color="#2f9e44" data-editor-key="screenshotEditColorGreen" aria-pressed="false"><span class="capture-editor-dot" aria-hidden="true"></span></button>
+          <button type="button" class="k-ib" data-editor-color="#2563eb" data-editor-key="screenshotEditColorBlue" aria-pressed="false"><span class="capture-editor-dot" aria-hidden="true"></span></button>
+          <button type="button" class="k-ib" data-editor-color="#111111" data-editor-key="screenshotEditColorBlack" aria-pressed="false"><span class="capture-editor-dot" aria-hidden="true"></span></button>
+          <button type="button" class="k-ib" data-editor-color="#ffffff" data-editor-key="screenshotEditColorWhite" aria-pressed="false"><span class="capture-editor-dot" aria-hidden="true"></span></button>
+          <button type="button" class="k-ib capture-editor-custom" id="captureEditorCustomColor" aria-haspopup="dialog" aria-pressed="false"><i data-icon="color-picker"></i><span class="capture-editor-custom-bar" aria-hidden="true"></span></button>
+          <span class="capture-editor-sep" aria-hidden="true"></span>
+          <button type="button" class="k-ib" data-editor-width="thin" data-editor-key="screenshotEditWidthThin" aria-pressed="false"><span class="capture-editor-nib" aria-hidden="true"></span></button>
+          <button type="button" class="k-ib" data-editor-width="medium" data-editor-key="screenshotEditWidthMedium" aria-pressed="false"><span class="capture-editor-nib" aria-hidden="true"></span></button>
+          <button type="button" class="k-ib" data-editor-width="thick" data-editor-key="screenshotEditWidthThick" aria-pressed="false"><span class="capture-editor-nib" aria-hidden="true"></span></button>
+          <span id="captureEditorSelWrap" data-off>
+            <span class="capture-editor-sep" aria-hidden="true"></span>
+            <button type="button" class="k-ib" id="captureEditorBringForward"><i data-icon="arrow-up"></i></button>
+            <button type="button" class="k-ib" id="captureEditorSendBackward"><i data-icon="arrow-down"></i></button>
+            <button type="button" class="k-ib" id="captureEditorDelete"><i data-icon="trash"></i></button>
+          </span>
+          <span id="captureEditorFontWrap" data-off>
+            <span class="capture-editor-sep" aria-hidden="true"></span>
+            <select id="captureEditorFont" class="capture-editor-font"></select>
+            <select id="captureEditorFontSize" class="capture-editor-size"></select>
+          </span>
+        </div>
+        <div class="capture-editor-stage"><div id="captureEditorSheet" class="capture-editor-sheet"><canvas id="captureEditorCanvas" class="capture-editor-canvas" tabindex="0"></canvas></div></div>
+        <aside class="capture-editor-props" id="captureEditorProps">
+          <div class="capture-editor-scroll">
+            <section class="kx-acc" data-acc="arrange">
+              <div class="kx-acc-head">
+                <button type="button" class="kx-acc-btn" data-acc-toggle aria-expanded="true" aria-controls="captureEditorArrangeBody"><i data-icon="chevron-down" data-size="16" class="kx-acc-caret" aria-hidden="true"></i><span class="kx-acc-title" id="captureEditorArrangeTitle"></span></button>
+              </div>
+              <div class="kx-acc-body" id="captureEditorArrangeBody">
+                <div class="kx-tiles">
+                  <button type="button" class="kx-tile" id="captureEditorRotateRight" data-editor-action="rotate-right"><i data-icon="rotate-right"></i><span data-k-label="editorRotateRightShort" data-k-tip-label="editorRotateRight"></span></button>
+                  <button type="button" class="kx-tile" id="captureEditorRotateLeft" data-editor-action="rotate-left"><i data-icon="rotate-left"></i><span data-k-label="editorRotateLeftShort" data-k-tip-label="editorRotateLeft"></span></button>
+                  <button type="button" class="kx-tile" id="captureEditorFlipH" data-editor-action="flip-h"><i data-icon="flip-h"></i><span data-k-label="editorFlipH"></span></button>
+                  <button type="button" class="kx-tile" id="captureEditorFlipV" data-editor-action="flip-v"><i data-icon="flip-v"></i><span data-k-label="editorFlipV"></span></button>
+                  <button type="button" class="kx-tile" id="captureEditorResize" data-editor-action="resize" aria-expanded="false" aria-controls="captureEditorResizeBox"><i data-icon="resize"></i><span data-k-label="editorResize"></span></button>
+                  <button type="button" class="kx-tile" id="captureEditorFrame" data-editor-action="frame"><i data-icon="frame"></i><span data-k-label="editorFrameShort" data-k-tip-label="editorFrame"></span></button>
+                </div>
+                <div class="capture-editor-resize" id="captureEditorResizeBox" hidden>
+                  <label class="kx-slider-row"><span class="kx-slider-top"><span id="captureEditorResizeWLabel"></span></span><input type="number" id="captureEditorResizeW" min="8" max="12000" step="1" inputmode="numeric"></label>
+                  <button type="button" class="k-ib" id="captureEditorResizeKeep" aria-pressed="true"><i data-icon="link"></i></button>
+                  <label class="kx-slider-row"><span class="kx-slider-top"><span id="captureEditorResizeHLabel"></span></span><input type="number" id="captureEditorResizeH" min="8" max="12000" step="1" inputmode="numeric"></label>
+                  <button type="button" class="k-ib" id="captureEditorResizeApply"><i data-icon="check"></i></button>
+                </div>
+              </div>
+            </section>
+            <section class="kx-acc" data-acc="bg">
+              <div class="kx-acc-head">
+                <button type="button" class="kx-acc-btn" data-acc-toggle aria-expanded="true" aria-controls="captureEditorBgBody"><i data-icon="chevron-down" data-size="16" class="kx-acc-caret" aria-hidden="true"></i><span class="kx-acc-title" id="captureEditorBgTitle"></span></button>
+              </div>
+              <div class="kx-acc-body" id="captureEditorBgBody">
+                <div class="capture-editor-bg">
+                  <button type="button" class="kx-tile" id="captureEditorBgRemove"><i data-icon="bg-remove"></i><span data-k-label="imageBgRemoveShort" data-k-tip-label="imageBgRemove"></span></button>
+                  <label class="kx-slider-row" id="captureEditorBgColour"><span class="kx-slider-top"><span id="captureEditorBgToleranceLabel"></span><output id="captureEditorBgToleranceOut" dir="ltr"></output></span>
+                    <input type="range" id="captureEditorBgTolerance" min="0" max="100" step="1" value="40"></label>
+                </div>
+                <p class="kx-acc-hint" id="captureEditorBgHintShort"></p>
+              </div>
+            </section>
+            <section class="kx-acc" data-acc="filters">
+              <div class="kx-acc-head">
+                <button type="button" class="kx-acc-btn" data-acc-toggle aria-expanded="true" aria-controls="captureEditorFiltersBody"><i data-icon="chevron-down" data-size="16" class="kx-acc-caret" aria-hidden="true"></i><span class="kx-acc-title" id="captureEditorFiltersTitle"></span></button>
+                <button type="button" class="kx-acc-link" id="captureEditorFilterMore" aria-expanded="false" aria-controls="captureEditorFilterExtra"></button>
+              </div>
+              <div class="kx-acc-body" id="captureEditorFiltersBody">
+                <div class="capture-editor-filters" id="captureEditorFilters">
+                  <button type="button" class="k-ib capture-editor-filter" data-editor-action="filter-none" aria-pressed="true"></button>
+                  <button type="button" class="k-ib capture-editor-filter" data-editor-action="filter-gray" aria-pressed="false"></button>
+                  <button type="button" class="k-ib capture-editor-filter" data-editor-action="filter-sepia" aria-pressed="false"></button>
+                  <button type="button" class="k-ib capture-editor-filter" data-editor-action="filter-bright" aria-pressed="false"></button>
+                  <button type="button" class="k-ib capture-editor-filter" data-editor-action="filter-contrast" aria-pressed="false"></button>
+                  <button type="button" class="k-ib capture-editor-filter" data-editor-action="filter-vivid" aria-pressed="false"></button>
+                </div>
+                <div class="capture-editor-filter-extra" id="captureEditorFilterExtra" hidden>
+                  <button type="button" class="kx-filter-chip" data-editor-action="filter-cool" aria-pressed="false" data-k-label="editorFilterCool"></button>
+                </div>
+              </div>
+            </section>
+            <section class="kx-acc" data-acc="adjust">
+              <div class="kx-acc-head">
+                <button type="button" class="kx-acc-btn" data-acc-toggle aria-expanded="true" aria-controls="captureEditorAdjustBody"><i data-icon="chevron-down" data-size="16" class="kx-acc-caret" aria-hidden="true"></i><span class="kx-acc-title" id="captureEditorAdjustTitle"></span></button>
+                <button type="button" class="k-ib" id="captureEditorAdjustReset"><i data-icon="reset"></i></button>
+              </div>
+              <div class="kx-acc-body" id="captureEditorAdjustBody">
+                <label class="kx-slider-row"><span class="kx-slider-top"><span id="captureEditorBrightnessLabel"></span><output id="captureEditorBrightnessOut" dir="ltr"></output></span>
+                  <input type="range" id="captureEditorBrightness" data-editor-adjust="b" min="50" max="150" step="1" value="100"></label>
+                <label class="kx-slider-row"><span class="kx-slider-top"><span id="captureEditorContrastLabel"></span><output id="captureEditorContrastOut" dir="ltr"></output></span>
+                  <input type="range" id="captureEditorContrast" data-editor-adjust="c" min="50" max="150" step="1" value="100"></label>
+                <label class="kx-slider-row"><span class="kx-slider-top"><span id="captureEditorSaturationLabel"></span><output id="captureEditorSaturationOut" dir="ltr"></output></span>
+                  <input type="range" id="captureEditorSaturation" data-editor-adjust="s" min="0" max="200" step="1" value="100"></label>
+              </div>
+            </section>
+          </div>
+          <div class="capture-editor-export" id="captureEditorExportBar">
+            <div class="kx-exp-row">
+              <select id="captureEditorFormat" class="kx-exp-select"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option><option value="bmp">BMP</option><option value="tiff">TIFF</option><option value="gif">GIF</option></select>
+              <button type="button" class="kx-exp-btn" id="captureEditorExport"><i data-icon="image-convert"></i><span id="captureEditorExportLabel"></span></button>
+            </div>
+            <label class="kx-slider-row" id="captureEditorQualityRow" hidden><span class="kx-slider-top"><span id="captureEditorQualityLabel"></span><output id="captureEditorQualityOut" dir="ltr"></output></span>
+              <input type="range" id="captureEditorQuality" min="10" max="100" step="1" value="85"></label>
+            <p class="kx-exp-size" id="captureEditorSize"></p>
+          </div>
+        </aside>
+      </div>
+      <footer class="capture-editor-foot">
+        <p id="captureEditorStatus" class="capture-editor-status" role="status" aria-live="polite"></p>
+        <div class="capture-editor-zoom k-ib-row">
+          <button type="button" class="k-ib" id="captureEditorZoomOut" data-editor-action="zoom-out"><i data-icon="zoom-out"></i></button>
+          <output id="captureEditorZoomLabel" class="capture-editor-zoom-label" dir="ltr">100%</output>
+          <button type="button" class="k-ib" id="captureEditorZoomIn" data-editor-action="zoom-in"><i data-icon="zoom-in"></i></button>
+          <button type="button" class="k-ib" id="captureEditorZoomFit" data-editor-action="zoom-fit"><i data-icon="zoom-fit"></i></button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <section id="homeView" class="homeview" data-i18n-aria="home" aria-label="الرئيسية">
+    <div class="background" id="background" aria-hidden="true"></div>
+    <div class="home-shade" aria-hidden="true"></div>
+    <main class="dashboard-main hb-main">
+      <div class="hb-top">
+        <form id="quickSearch" role="search" class="home-search hb-search">
+          <button id="homeSearchEngine" class="home-search-engine" type="button" data-i18n-aria="kxSearchEngine" aria-label="محرك البحث"></button>
+          <input id="query" autocomplete="off" data-i18n-aria="address" data-i18n-placeholder="searchPlaceholder" aria-label="ابحث أو أدخل عنوان موقع" placeholder="ما الذي تبحث عنه اليوم؟">
+          <button type="submit" class="home-search-symbol" data-i18n-aria="hxSearchGo" aria-label="بحث"><i data-icon="search"></i></button>
+        </form>
+        <section id="quickAccess" class="hb-shortcuts" data-i18n-aria="hbShortcuts" aria-label="اختصاراتي">
+          <div id="quickSites" class="hb-shortcut-row"></div>
+        </section>
+      </div>
+      <div class="hb-slot" data-slot="topStart"></div>
+      <div class="hb-slot" data-slot="topEnd"></div>
+      <div class="hb-slot" data-slot="bottomStart"></div>
+      <div class="hb-slot" data-slot="bottomEnd"></div>
+      <section id="homeDailyCard" class="hb-card hb-daily" data-card="daily" data-home-section="daily" data-i18n-aria="homeDaily" aria-label="بطاقة اليوم">
+        <div id="homeClock" class="hb-clock"></div><div id="homeDate" class="hb-dates"></div><div id="homePrayer" class="hb-prayer"></div>
+      </section>
+      <section id="homeWeather" class="hb-card hb-weather" data-card="weather" data-home-section="weather" data-i18n-aria="weather" aria-label="الطقس"></section>
+      <section id="homeSports" class="hb-card hb-sports" data-card="sports" data-i18n-aria="league" aria-label="رياضة">
+        <nav id="homeRail" class="hb-rail" data-i18n-aria="hbRail" aria-label="أدوات الرئيسية">
+          <button id="homeCustomizeFloating" type="button" class="hb-rail-button" data-i18n-tip="kxCustomization" data-i18n-aria="kxCustomization" aria-label="تخصيص الرئيسية"><i data-icon="customize"></i></button>
+          <button id="harkHome" type="button" class="hb-rail-button" aria-pressed="false" data-i18n-tip="kxHarkOpen" data-i18n-aria="kxHarkOpen" aria-label="هارك"><i data-icon="hark"></i></button>
+          <button id="homeNotesFloating" type="button" class="hb-rail-button hb-rail-notes" data-i18n-tip="hbNoteNew" data-i18n-aria="hbNoteNew" aria-label="ملاحظة لاصقة جديدة"><i data-icon="sticky-note"></i></button>
+          <button id="homeSportsSettings" type="button" class="hb-rail-button is-on" data-i18n-tip="hbSportsSettings" data-i18n-aria="hbSportsSettings" aria-label="إعدادات الرياضة"><i data-icon="football"></i></button>
+        </nav>
+        <article id="homeLeague" class="home-league hb-sports-body"></article>
+      </section>
+      <section id="homeWallCard" class="hb-card hb-wall" data-card="wallpaper" data-home-section="wallpaperPreview" data-i18n-aria="hbWallCard" aria-label="معاينة الخلفيات" hidden>
+        <button type="button" class="hb-wall-image" data-wall-home data-i18n-aria="hbWallSetHint" aria-label="اضغط لتغيير خلفية كنان"></button>
+        <span class="hb-wall-tip" data-i18n="hbWallSetHint" aria-hidden="true">اضغط لتغيير خلفية كنان</span>
+        <span class="hb-wall-empty-msg" data-i18n="hbWallEmpty" aria-hidden="true">اختر مجلد خلفيات</span>
+        <button type="button" class="hb-wall-nav hb-wall-next" data-wall-step="1" data-i18n-aria="hbWallNext" data-i18n-title="hbWallNext" aria-label="الصورة التالية" title="الصورة التالية"><i data-icon="chevron-right"></i></button>
+      </section>
+      <div id="homeEditBar" class="hb-editbar" role="toolbar" data-i18n-aria="hbEditHome" aria-label="تعديل الرئيسية" hidden>
+        <span data-i18n="hbEditHome">تعديل الرئيسية</span>
+        <small class="hb-edit-hint" data-i18n="hbFreeHint">اسحب أي بطاقة إلى أي مكان، بعيداً عن البحث والاختصارات.</small>
+        <button type="button" data-home-layout-default data-i18n="hbLayoutDefault">الافتراضي</button>
+        <button type="button" class="primary" data-home-edit-done data-i18n="hbEditDone">تم</button>
+      </div>
+      <input id="wallInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <div id="grid" hidden></div>
+    </main>
+  </section>
+  <section id="bookmarkExplorerView" hidden data-i18n-aria="bookmarkExplorer" aria-label="مستكشف المفضلة"></section>
+  <section id="settingsView" hidden data-i18n-aria="settingsTitle" aria-label="الإعدادات"></section>
+  <template id="kinanSettingsTemplate">
+    <header class="kx-settings-header">
+      <div class="kx-settings-brand"><svg class="brand-mark" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true"><path d="M16 36L38 10V110H16Z"/><path d="M48 60L90 10H116L74 60L116 110H90Z"/></svg><h1 data-i18n="settingsTitle">الإعدادات</h1></div>
+      <label class="kx-settings-search"><span><i data-icon="search"></i></span><input id="kxSettingsFilter" type="search" data-i18n-placeholder="kxSearchSettings" data-i18n-aria="kxSearchSettings" aria-label="البحث في الإعدادات"></label>
+    </header>
+    <div class="kx-settings-layout">
+      <nav id="kxSettingsNav" class="kx-settings-nav" role="tablist" aria-orientation="vertical"></nav>
+      <main id="kxSettingsPanel" class="kx-settings-main" role="tabpanel" tabindex="0" aria-live="polite">
+        <h2 id="kxSettingsHeading"></h2>
+        <div id="kxSettingsContent"></div>
+      </main>
+    </div>
+  </template>
+  <aside id="quickSidebar" hidden data-i18n-aria="kxSidePanelTitle" aria-label="الشريط الجانبي"></aside>
+  <div id="dialogRoot"></div>
+  <div id="customizeModal" class="kinan-customize-portal"></div>
+  <script src="kinan-icons.js"></script>
+  <script src="motion-curve.js"></script>
+  <script src="kinan-motion.js"></script>
+  <script src="kinan-select.js"></script>
+  <script src="kinan-switch.js"></script>
+  <script src="kinan-hint.js"></script>
+  <script src="menu-submenu.js"></script>
+  <script src="i18n.js"></script>
+<script src="text-utils.js"></script>
+<script src="focus-return.js"></script>
+  <script src="tab-strip.js"></script>
+  <script src="tab-sites.js"></script>
+  <script src="shortcuts.js"></script>
+  <script src="command-actions.js"></script>
+  <script src="address-input.js"></script>
+  <script src="command-parser.js"></script>
+  <script src="prayer.js"></script>
+  <script src="bookmarks-explorer.js"></script>
+  <script src="home-preferences.js"></script>
+  <script src="widget-preferences.js"></script>
+  <script src="home-appearance.js"></script>
+  <script src="theme-preferences.js"></script>
+  <script src="theme-packs.js"></script>
+  <script src="sticky-notes-core.js"></script>
+  <script src="suggest-core.js"></script>
+  <script src="../electron/internal-addons.js"></script>
+  <script src="kinan-experience.js"></script>
+  <script src="league-card.js"></script>
+  <script src="address-display.js"></script>
+  <script src="app-widgets.js"></script>
+  <script src="home-board.js"></script>
+  <script src="app.js"></script>
+  <script src="features/prayer-card.js"></script>
+  <script src="app-price-watch.js"></script>
+  <script src="app-site-apps.js"></script>
+  <script src="app-video-subtitles.js"></script>
+  <script src="app-toolbar.js"></script>
+  <script src="features/tab-tile.js"></script>
+  <script src="features/vtabs-peek.js"></script>
+  <script src="features/bookmark-bar.js"></script>
+  <script src="app-autofill.js"></script>
+  <script src="app-popup-blocked.js"></script>
+  <script src="app-league.js"></script>
+  <script src="app-league-drawer.js"></script>
+  <script src="app-league-customize.js"></script>
+  <script src="app-translate-hint.js"></script>
+  <script src="app-translate-popover.js"></script>
+  <script src="app-tab-preview.js"></script>
+  <script src="quick-peek.js"></script>
+  <script src="app-panels.js"></script>
+  <script src="features/site-info.js"></script>
+  <script src="features/reader-panel.js"></script>
+  <script src="features/note-panel.js"></script>
+  <script src="features/address-suggest.js"></script>
+  <script src="features/clipboard-panel.js"></script>
+  <script src="site-styles.js"></script>
+  <script src="app-managers.js"></script>
+  <script src="features/downloads-ui.js"></script>
+  <script src="features/history-ui.js"></script>
+  <script src="features/tab-search.js"></script>
+  <script src="features/tab-context-menu.js"></script>
+  <script src="features/addons-launcher.js"></script>
+  <script src="app-account-tabs.js"></script>
+  <script src="app-events.js"></script>
+  <script src="features/side-peek-ui.js"></script>
+  <script src="features/video-skip-popover.js"></script>
+  <script src="features/capture-popover.js"></script>
+  <script src="menu-surface-shell.js"></script>
+  <script src="capture-toast.js"></script>
+  <script src="pdf-editor/pdf-color.js"></script>
+  <script src="pdf-editor/pdf-shapes.js"></script>
+  <script src="editor-tools.js"></script>
+  <script src="image-dimensions.js"></script>
+  <script src="editor.js"></script>
+  <script src="media-panel.js"></script>
+  <script src="site-dark.js"></script>
+  <script src="app-boot.js"></script>
+  <script src="app-commands.js"></script>
+<script src="tab-flow.js"></script>
+  <script src="app-sticky-notes.js"></script>
+  <script src="find-bar.js"></script>
+  <script src="canvas.js"></script>
+  <script src="app-snap-layouts.js"></script>
+  <script src="first-run.js"></script>
+</body>
+</html>

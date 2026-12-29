@@ -1,0 +1,138 @@
+name: Source & Local Build Validation
+# Runs on the owner's self-hosted Windows runner (label kinan-pc, docs/project/self-hosted-runner.md): billing blocks GitHub's machines.
+
+# Manual only: GitHub Actions cannot run (billing). The local gate is LOCAL_GATE.cmd on the owner's Windows PC.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: [self-hosted, Windows, X64, kinan-pc]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Verify committed npm dependency lock and exact install
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'package-lock.json')) { throw 'Missing committed dependency lockfile' }
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw 'npm ci failed to reproduce dependencies' }
+      - name: Install the pinned Electron runtime
+        run: node node_modules/electron/install.js
+      - name: Check source, ESLint, UI wiring and icon generation
+        run: npm.cmd run check
+      - name: Verify Chromium service transport and cookie isolation
+        run: npx --no-install electron --no-sandbox scripts/service-fetch-runtime.js
+      - name: Verify blocker, built-in video add-on, media downloads and first-click navigation
+        run: npx --no-install electron --no-sandbox scripts/core-services-runtime.js
+      - name: Verify native report windows, POST forms and generated downloads
+        run: npx --no-install electron --no-sandbox scripts/page-windows-runtime.js
+      - name: Verify English mirrors the Arabic layout
+        run: npx --no-install electron --no-sandbox scripts/locale-mirror-runtime.js
+      - name: Verify one-click downloads, history, focus and video add-on reliability
+        run: |
+          node scripts/verify-reliability.js
+      - name: Verify selected clubs across competitions, live matches and standings
+        run: npx --no-install electron --no-sandbox scripts/my-clubs-runtime.js
+      - name: Verify sidebar semantic icons in the actual Windows renderer
+        run: npx --no-install electron --no-sandbox scripts/sidebar-runtime.js
+      - name: Verify panel lifecycle and one-button VPN control
+        run: npx --no-install electron --no-sandbox scripts/shell-lifecycle-runtime.js
+      - name: Verify league and icons in the actual Windows renderer
+        run: npx --no-install electron --no-sandbox scripts/features-runtime.js
+      - name: Test native Windows executable and shortcut icons
+        run: npx --no-install electron --no-sandbox scripts/windows-app-icons-smoke.js
+      - name: Verify actual Windows UI, native viewport and shortcuts
+        env:
+          KINAN_QA_CAPTURE_DIR: ${{ runner.temp }}/kinan-windows-visual-qa
+        run: npx --no-install electron --no-sandbox scripts/electron-runtime-smoke.js
+      - name: Check Node Defender build verifier syntax
+        run: node --check scripts/verify-windows-build.js
+      - name: Verify the local EXE entry point is present
+        shell: pwsh
+        run: |
+          if (-not (Test-Path -LiteralPath 'BUILD_EXE.cmd')) { throw 'BUILD_EXE.cmd missing' }
+          if (-not (Test-Path -LiteralPath 'PREVIEW.cmd')) { throw 'PREVIEW.cmd missing' }
+          Write-Host 'Ready for on-device EXE packaging; this workflow does NOT create an EXE.'
+
+      - name: Create the complete tracked source package
+        id: source_package
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          $zipPath = Join-Path $env:RUNNER_TEMP "KINAN-Browser-Source-v$version.zip"
+          git archive HEAD --format=zip -o $zipPath
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot archive the reviewed source' }
+          $hash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  KINAN-Browser-Source-v$version.zip" | Set-Content (Join-Path $env:RUNNER_TEMP 'KINAN-SHA256SUMS.txt')
+          git rev-parse HEAD | Set-Content (Join-Path $env:RUNNER_TEMP 'KINAN-SOURCE-COMMIT.txt')
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Keep the failure screenshots and logs
+        if: failure()
+        continue-on-error: true   # the account's artifact storage can be full; never hide the real failure
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: validate-failure-${{ github.run_attempt }}
+          path: |
+            docs/screenshots/fixtures/failure.png
+            docs/runtime-results.json
+            ${{ runner.temp }}/kinan-windows-visual-qa
+          retention-days: 5
+          if-no-files-found: ignore
+
+  defender-source-audit:
+    runs-on: [self-hosted, Windows, X64, kinan-pc]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check candidate source ZIP with Microsoft Defender when available
+        shell: pwsh
+        run: ./scripts/defender-source-scan.ps1
+
+  electron-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Install exact dependencies for runtime testing
+        run: npm ci --no-audit --no-fund
+      - name: Verify Chromium service transport and socket failures
+        run: ./node_modules/.bin/electron --no-sandbox --headless --ozone-platform=headless --disable-gpu scripts/service-fetch-runtime.js
+      - name: Verify core browser services offline
+        run: ./node_modules/.bin/electron --no-sandbox --headless --ozone-platform=headless --ozone-override-screen-size=1440,1000 --disable-gpu scripts/core-services-runtime.js
+      - name: Verify native report windows, POST forms and generated downloads
+        run: ./node_modules/.bin/electron --no-sandbox --headless --ozone-platform=headless --ozone-override-screen-size=1440,1000 --disable-gpu scripts/page-windows-runtime.js
+      - name: Verify English mirrors the Arabic layout
+        run: ./node_modules/.bin/electron --no-sandbox --headless --ozone-platform=headless --ozone-override-screen-size=1440,1000 --disable-gpu scripts/locale-mirror-runtime.js
+      - name: Verify one-click downloads, history, focus and video add-on reliability
+        run: |
+          node scripts/verify-reliability.js --headless
+      - name: Verify selected clubs across competitions, live matches and standings
+        run: ./node_modules/.bin/electron --no-sandbox --headless --ozone-platform=headless --ozone-override-screen-size=1440,1000 --disable-gpu scripts/my-clubs-runtime.js
+      - name: Verify sidebar and panel lifecycle
+        run: |
+          ./node_modules/.bin/electron --no-sandbox --headless --ozone-platform=headless --ozone-override-screen-size=1440,1000 --disable-gpu scripts/sidebar-runtime.js
+          ./node_modules/.bin/electron --no-sandbox --headless --ozone-platform=headless --ozone-override-screen-size=1440,1000 --disable-gpu scripts/shell-lifecycle-runtime.js
+      - name: Verify autofill never fills hidden fields
+        run: ./node_modules/.bin/electron --no-sandbox --headless --ozone-platform=headless --disable-gpu scripts/autofill-hidden-runtime.js
+      - name: Verify league and icon interactions
+        run: ./node_modules/.bin/electron --no-sandbox --headless --ozone-platform=headless --ozone-override-screen-size=1440,1000 --disable-gpu scripts/features-runtime.js
+      - name: Verify Hark side panel
+        run: xvfb-run -a --server-args="-screen 0 1920x1200x24" ./node_modules/.bin/electron --no-sandbox scripts/hark-runtime.js
+      - name: Launch Electron and test real user interactions
+        env:
+          KINAN_QA_CAPTURE_DIR: ${{ runner.temp }}/kinan-visual-qa
+        run: xvfb-run -a --server-args="-screen 0 3440x1440x24" ./node_modules/.bin/electron --no-sandbox scripts/electron-runtime-smoke.js

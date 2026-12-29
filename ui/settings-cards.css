@@ -1,0 +1,305 @@
+
+:is(#settingsView,.kx-customizer){
+  --card-r:calc(18px*var(--r-k,1));--card-head:62px;
+  --card-bg:var(--surface);--card-edge:color-mix(in oklab,var(--text) 9%,transparent);
+  --card-shadow:0 1px 2px rgb(20 24 40 / .05),0 6px 24px rgb(40 46 110 / .07);
+  --card-line:color-mix(in oklab,var(--text) 7%,transparent);
+  --dep-band:color-mix(in oklab,var(--accent) 4%,color-mix(in oklab,var(--text) 2%,transparent));
+}
+body.dark :is(#settingsView,.kx-customizer){--card-shadow:0 1px 2px rgb(0 0 0 / .3),0 8px 26px rgb(0 0 0 / .28);--card-edge:color-mix(in oklab,var(--text) 11%,transparent)}
+
+/* ---------- The card ---------- */
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group:not(.legal-card):not(.legal-header){
+  position:relative;isolation:isolate;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:var(--card-r);overflow:visible;padding:0 0 4px
+}
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group:not(.legal-card):not(.legal-header)::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  background:var(--card-bg);border:1px solid var(--card-edge);border-radius:var(--card-r);box-shadow:var(--card-shadow)
+}
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group.kx-group:not(.legal-card):not(.legal-header):not(:has(>h3))::before{inset:0}
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group.kx-group:not(.legal-card):not(.legal-header):not(:has(>h3)){padding-block:4px}
+section.kx-group:has(>.kx-dependents:last-child),section.kx-group.kx-danger-card{padding-bottom:0}
+
+/* ---------- The heading above it ---------- */
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group>h3{
+  box-sizing:border-box;height:calc(var(--card-head) - 10px);margin:0 0 10px;padding:0 4px;border:0!important;
+  display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text)
+}
+section.kx-group>h3>.kx-group-toggle{min-height:0;height:100%;border-radius:calc(12px*var(--r-k,1));gap:10px;font-weight:700}
+.kx-head-icon{flex:0 0 34px;width:34px;height:34px;border-radius:calc(10px*var(--r-k,1));display:grid;place-items:center;color:var(--tile-ink);background:linear-gradient(135deg,var(--tile-a),var(--tile-b));box-shadow:0 2px 6px color-mix(in oklab,var(--tile-b) 35%,transparent)}
+.kx-head-icon svg{width:18px;height:18px}
+.kx-head-icon{--tile-a:#d9dcff;--tile-b:#b4b8ff;--tile-ink:#3b3fb8}
+.kx-head-icon[data-tile="amber"]{--tile-a:#ffe58a;--tile-b:#ffd04d;--tile-ink:#7a5200}
+.kx-head-icon[data-tile="violet"]{--tile-a:#dcd9ff;--tile-b:#b9b3ff;--tile-ink:#4a3fc0}
+.kx-head-icon[data-tile="blue"]{--tile-a:#cfe3ff;--tile-b:#a7cbff;--tile-ink:#1f5aa8}
+.kx-head-icon[data-tile="green"]{--tile-a:#cdf1d9;--tile-b:#9fe0b6;--tile-ink:#1d6b3c}
+.kx-head-icon[data-tile="teal"]{--tile-a:#c8f0ee;--tile-b:#94dcd8;--tile-ink:#145f5b}
+.kx-head-icon[data-tile="rose"]{--tile-a:#ffd6dc;--tile-b:#ffb0bc;--tile-ink:#a3283c}
+.kx-head-icon[data-tile="slate"]{--tile-a:#e2e5ee;--tile-b:#c6cbda;--tile-ink:#3d4459}
+.kx-head-text{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.kx-head-title{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-head-sub{font-size:12px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+
+/* ---------- Rows ---------- */
+section.kx-group :is(.kx-toggle,.kx-select,.kx-permission,.kx-folder-row,.editrow,.kx-stat,.kx-vpn-row,.kx-cookie-row,.kx-danger-row,.shortcut-row){
+  position:relative;border-top:0!important;border-bottom:0!important;border-radius:0;padding-inline:var(--card-pad);min-height:calc(var(--row-h,48px) + 8px);box-sizing:border-box;background-color:transparent
+}
+section.kx-group :is(.kx-toggle,.kx-select,.kx-permission)>span:first-child{font-size:14px;font-weight:500}
+/* Inset hairline between rows: every row after another element of the card, never at the card's edge. */
+section.kx-group :is(section.kx-group,.kx-dependents-inner,.kx-internal-addon,#kxAdBlockActions,.kx-cookies,.kx-excluded-sites,.kx-system-metrics)>:is(.kx-toggle,.kx-select,.kx-permission,.kx-folder-row,.editrow,.kx-stat,.kx-vpn-row,.kx-cookie-row,.kx-danger-row,.shortcut-row,.kx-note,.kx-choices,.kx-system-metrics,.kx-cookies,.kx-inline-actions,.kx-privacy-actions,.kx-metric,.kx-excluded-sites):not(:first-child)::after,
+section.kx-group>:is(.kx-toggle,.kx-select,.kx-permission,.kx-folder-row,.editrow,.kx-stat,.kx-vpn-row,.kx-cookie-row,.kx-danger-row,.shortcut-row,.kx-note,.kx-choices,.kx-system-metrics,.kx-cookies,.kx-inline-actions,.kx-privacy-actions,.kx-excluded-sites,.kx-dependents+*):not(:first-child)::after{
+  content:"";position:absolute;top:0;inset-inline:var(--card-pad);height:1px;background:var(--card-line);pointer-events:none
+}
+section.kx-group>h3+*::after,section.kx-group>h3+.kx-dependents>.kx-dependents-inner>:first-child::after{display:none}
+/* A hairline is drawn from its row's own top: every element that can carry one is its containing block (a sub-heading
+   after a dependents block once drew its line on the next card's heading). */
+section.kx-group :is(.kx-note,.kx-choices,.kx-system-metrics,.kx-cookies,.kx-inline-actions,.kx-privacy-actions,.kx-metric,.kx-excluded-sites,.kx-sub),section.kx-group>.kx-dependents+*{position:relative}
+/* Figures (history count, memory, version) are rows of the card, not tiles inside it. */
+section.kx-group .kx-system-metrics{display:block;padding:0;margin:0}
+section.kx-group .kx-metric{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:calc(var(--row-h,48px) + 4px);box-sizing:border-box;padding:8px var(--card-pad);border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+section.kx-group .kx-metric>span{font-size:13.5px;color:var(--text)}
+section.kx-group .kx-metric>strong{font-size:13.5px;font-weight:600}
+section.kx-group .kx-note{padding-inline:var(--card-pad);font-size:12.5px}
+section.kx-group .kx-sub{margin-inline:var(--card-pad)}
+:is(#settingsView,.kx-customizer) section.kx-group>.kx-action{margin:12px var(--card-pad)}
+/* A row with a drop-down list is not tinted on hover, as in Chrome: only the open list shows what is under the pointer. */
+section.kx-group :is(.kx-toggle,.kx-permission,.kx-folder-row):not(:has(select)):hover{background-color:var(--hover-bg)}
+/* A label with a caption under it (the window shortcut, danger rows). */
+.kx-row-label{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:14px;font-weight:500}
+.kx-row-label small{font-size:12px;font-weight:400;color:var(--muted);line-height:1.5}
+.kx-link-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.kx-row-button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 14px;border:1px solid color-mix(in oklab,var(--accent) 30%,var(--border));border-radius:calc(10px*var(--r-k,1));background:color-mix(in oklab,var(--accent) 7%,var(--card-bg));color:var(--accent-text);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.kx-row-button:hover{background:color-mix(in oklab,var(--accent) 14%,var(--card-bg))}
+.kx-row-button svg{width:14px;height:14px}
+/* Old inner boxes become rows of the card: the built-in add-on switches and their grid. */
+section.kx-group .kx-internal-addon{gap:0}
+section.kx-group .kx-internal-addon>:is(.kx-toggle,.kx-select,.kx-action){border:0!important;border-radius:0;background:transparent}
+section.kx-group .kx-internal-addon>.kx-action{margin:12px var(--card-pad)}
+section.kx-group .kx-internal-addon>.kx-note{padding:12px var(--card-pad)}
+
+/* Folds (KINAN VPN's options): rows of the card, not boxes inside it. The summary is a row with the chevron at the
+   end, the open body sits under it on the same tinted band and indent as the settings under a switch. */
+section.kx-group>details:is(.kx-fold,.kx-vault-disclosure){position:relative;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible}
+section.kx-group>details:is(.kx-fold,.kx-vault-disclosure):not(:first-child)::before{content:"";position:absolute;top:0;inset-inline:var(--card-pad);height:1px;background:var(--card-line);pointer-events:none;z-index:1}
+section.kx-group>details:is(.kx-fold,.kx-vault-disclosure)>summary{display:flex;align-items:center;gap:10px;min-height:calc(var(--row-h,48px) + 8px);box-sizing:border-box;padding:0 var(--card-pad);font-size:14px;font-weight:500;border:0!important}
+section.kx-group>details:is(.kx-fold,.kx-vault-disclosure)>summary:hover{background-color:var(--hover-bg)}
+section.kx-group>details.kx-fold>.kx-fold-body{background:var(--dep-band);padding-block:12px 14px;padding-inline:var(--dep-indent,52px) var(--card-pad)}
+section.kx-group>details.kx-vault-disclosure[open]{padding-bottom:14px!important}
+section.kx-group>details.kx-vault-disclosure>:not(summary){margin-inline:var(--card-pad)}
+section.kx-group>details:is(.kx-fold,.kx-vault-disclosure):last-child>summary{border-end-start-radius:var(--card-r);border-end-end-radius:var(--card-r)}
+section.kx-group>details:is(.kx-fold,.kx-vault-disclosure)[open]:last-child>summary{border-radius:0}
+section.kx-group>details.kx-fold:last-child[open]>.kx-fold-body{border-end-start-radius:var(--card-r);border-end-end-radius:var(--card-r)}
+section.kx-group:has(>details:is(.kx-fold,.kx-vault-disclosure):last-child){padding-bottom:0}
+
+/* ---------- Settings under a switch ---------- */
+/* One alignment axis: the card's own padding. The band's tint says "these sit under the switch above", so no line
+   is drawn and nothing is indented past the rows it belongs to (the guide line sat in the gutter, 22px away from
+   the labels, and read as a stray border). */
+.kx-dependents{--dep-indent:var(--card-pad,18px)}
+section.kx-group .kx-dependents:not(:has(>.kx-dependents-inner>.kx-group))>.kx-dependents-inner{position:relative;background:var(--dep-band)}
+section.kx-group .kx-dependents-inner>:is(.kx-toggle,.kx-select,.kx-folder-row,.editrow,.kx-stat,.kx-vpn-row){padding-inline-start:var(--dep-indent);min-height:calc(var(--row-h,48px) + 4px)}
+section.kx-group .kx-dependents-inner>:is(.kx-toggle,.kx-select,.kx-folder-row,.editrow,.kx-stat,.kx-vpn-row)>span:first-child{font-size:13.5px;font-weight:400;color:color-mix(in oklab,var(--text) 80%,var(--muted))}
+section.kx-group .kx-dependents-inner>*:not(:first-child)::after{inset-inline-start:var(--dep-indent)}
+section.kx-group .kx-dependents-inner>:is(.kx-note,.kx-tr-chosen){padding-inline-start:var(--dep-indent)}
+/* Buttons, forms and lists under a switch start on the same line as the rows above them (price watch). */
+section.kx-group .kx-dependents-inner>:is(.kx-inline-actions,.kx-price-watch-link,.kx-price-watch-summary,.kx-price-watch-list){margin-inline-start:var(--dep-indent)}
+section.kx-group .kx-dependents-inner>.kx-sub{margin-inline-start:var(--dep-indent)}
+:is(#settingsView,.kx-customizer) section.kx-group .kx-dependents-inner>.kx-action{margin-inline-start:var(--dep-indent)}
+/* The band reaches the card's bottom corners when it closes the card. */
+section.kx-group>.kx-dependents:last-child>.kx-dependents-inner{border-end-start-radius:var(--card-r);border-end-end-radius:var(--card-r)}
+
+/* ---------- Segmented controls ---------- */
+section.kx-group .kx-choices{display:flex;flex-wrap:wrap;gap:8px;padding:12px var(--card-pad)}
+.kx-choices.kx-seg,section.kx-group .kx-select>.kx-choices{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:3px;border-radius:calc(11px*var(--r-k,1));background:color-mix(in oklab,var(--accent) 8%,transparent)}
+section.kx-group .kx-choices.kx-seg::after{display:none}
+:is(.kx-choices.kx-seg,section.kx-group .kx-select>.kx-choices) button{min-height:30px;padding:5px 16px;border:0!important;border-radius:var(--zen-r-in)!important;background:transparent!important;color:var(--muted);font-size:13px;box-shadow:none;outline:0}
+:is(.kx-choices.kx-seg,section.kx-group .kx-select>.kx-choices) button:hover{color:var(--text);background:var(--hover-bg)!important}
+/* selected: the legal-switch look (owner 2026-12-19), the same as the motion system's sliding pill (kinan-motion.css §9) */
+:is(.kx-choices.kx-seg,section.kx-group .kx-select>.kx-choices) button.selected{background:var(--km-on-bg)!important;color:var(--km-on-ink)!important;font-weight:600;box-shadow:var(--km-on-shadow)}
+/* Agreed motion 3a: the one pill that slides to the newly picked option (kinan-experience.js segGlide); it wears that
+   option's own fill, sits under the labels and never takes a press. Gone under reduced motion. */
+.kx-choices.kx-seg{position:relative}
+.kx-choices.kx-seg>button{position:relative;z-index:1}
+
+
+
+.kx-seg-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.kx-choices.kx-seg.kx-seg-wrap{flex-wrap:wrap} /* UX audit 2026-12-11 (item 7): a long list (Customize › Fonts) wraps inside the one track */
+
+/* ---------- Colour swatches ---------- */
+section.kx-group .kn-sw{width:26px;height:26px;border:0;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .12)}
+section.kx-group .kn-sw[aria-pressed="true"]{outline:0;box-shadow:0 0 0 2px var(--card-bg),0 0 0 4px var(--accent)}
+section.kx-group .kn-swatches{gap:10px}
+
+/* ---------- Danger card ---------- */
+section.kx-group.kx-danger-card{margin-top:-4px}
+.kx-danger-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.kx-danger-btn{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:7px 14px;border:1px solid color-mix(in oklab,var(--danger,#c62f3b) 30%,transparent);border-radius:calc(10px*var(--r-k,1));background:color-mix(in oklab,var(--danger,#c62f3b) 7%,var(--card-bg));color:var(--danger,#c62f3b);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.kx-danger-btn:hover{background:var(--km-danger-tint)}
+.kx-danger-btn:disabled{opacity:.55;cursor:default}
+.kx-danger-btn svg{width:15px;height:15px}
+
+/* ---------- High contrast and forced colours ---------- */
+body.kx-high-contrast :is(#settingsView,.kx-customizer){--card-shadow:none;--card-edge:var(--border-strong);--card-line:var(--border-strong);--dep-band:transparent}
+body.kx-high-contrast :is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group::before{background:var(--surface)!important;backdrop-filter:none!important;border:2px solid var(--border-strong)!important}
+body.kx-high-contrast section.kx-group .kx-dependents-inner>*>span:first-child{color:var(--text)!important}
+body.kx-high-contrast .kx-head-icon{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 2px var(--border-strong)}
+body.kx-high-contrast :is(.kx-choices.kx-seg,section.kx-group .kx-select>.kx-choices){background:transparent;box-shadow:inset 0 0 0 1px var(--border-strong)}
+body.kx-high-contrast :is(.kx-choices.kx-seg,section.kx-group .kx-select>.kx-choices) button.selected{outline:2px solid var(--text)!important;outline-offset:-2px}
+body.kx-high-contrast .kx-danger-btn{background:var(--surface);border:2px solid var(--danger,#a00)}
+@media (forced-colors:active){
+  :is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group::before{border:1px solid CanvasText}
+}
+
+/* A sub-heading inside a card (Local statistics, Notifications) starts a run of rows: its own line sits on the rows'
+   inset (it carries the inset as a margin already) and the row right under it draws none. */
+section.kx-group .kx-sub::after{inset-inline:0!important}
+section.kx-group .kx-sub+*::after{display:none}
+/* The fold chevron points down while closed and up while open in both directions (its two borders are logical, so
+   Arabic turns them the other way round before the rotation). */
+section.kx-group>details:is(.kx-fold,.kx-vault-disclosure)>summary::after{margin-inline-start:auto;transform:rotate(45deg)}
+section.kx-group>details:is(.kx-fold,.kx-vault-disclosure)[open]>summary::after{transform:rotate(-135deg)}
+html[dir="rtl"] section.kx-group>details:is(.kx-fold,.kx-vault-disclosure)>summary::after{transform:rotate(-45deg)}
+html[dir="rtl"] section.kx-group>details:is(.kx-fold,.kx-vault-disclosure)[open]>summary::after{transform:rotate(135deg)}
+/* The danger card carries a faint red of its own so it reads apart from the settings above it. */
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll)>section.kx-group.kx-danger-card::before{border-color:color-mix(in oklab,var(--danger,#c62f3b) 20%,var(--card-edge));background:linear-gradient(color-mix(in oklab,var(--danger,#c62f3b) 3%,transparent),color-mix(in oklab,var(--danger,#c62f3b) 3%,transparent)),var(--card-bg)}
+/* 0.9.84 Settings > Performance: the figures are tiles two to a row (label over value) and the slowest sites short rows
+   in two columns, instead of one tall row each. Nothing is left out. */
+section.kx-group .kx-system-metrics.kx-perf-compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px var(--card-pad)}
+section.kx-group .kx-perf-compact>.kx-metric{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:0;padding:8px 12px;border-radius:var(--r-md,8px)!important;background:var(--surface-2)!important}
+section.kx-group .kx-perf-compact>.kx-metric::after{display:none}
+section.kx-group .kx-perf-compact>.kx-metric>span{font-size:12px;color:var(--muted);min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+section.kx-group .kx-perf-compact>.kx-metric>strong{font-size:15px}
+section.kx-group .kx-perf-compact>.kx-metric-wide{grid-column:1/-1}
+section.kx-group .kx-perf-compact>.kx-metric-row{flex-direction:row;align-items:center;justify-content:space-between;padding:5px 12px}
+section.kx-group .kx-perf-compact>.kx-metric-row>strong{font-size:13px;flex:none}
+section.kx-group .kx-perf-compact>.kx-note{grid-column:1/-1;margin:4px 0 0;padding:0}
+section.kx-group .kx-perf-compact>.kx-note::after{display:none}
+
+/* ---------- Settings B+ (feat/settings-bplus): the heading inside the card ----------
+   Every section, here and in the Appearance window, is one card that opens: the heading row (title, subtitle, and on
+   add-on cards the icon tile, status chip and main switch) sits inside the card, a hairline, then the options. A
+   folded card keeps its heading row. Icon tiles only on the add-on cards (Settings › Add-ons); they follow the
+   active theme and mode (surface, hairline and ink tokens), never a colour of their own. */
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group:not(.legal-card):not(.legal-header)::before{inset:0}
+section.kx-group.kx-folded::before{display:block}
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group:not(.legal-card):not(.legal-header)>h3{
+  height:auto;min-height:60px;margin:0;padding:8px 10px;gap:12px;font-size:14px;border-bottom:1px solid var(--card-line)!important
+}
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group.kx-folded>h3,
+#kxSettingsContent>section.kx-group.kx-folded:not(.legal-card):not(.legal-header)>h3{border-bottom:0!important}
+section.kx-group>h3>.kx-group-toggle{flex:1;min-width:0;padding:6px 10px;font-size:14px}
+section.kx-group>h3>.kx-group-chevron{padding:6px}
+section.kx-group>h3 .kx-head-title{font-size:14px;font-weight:650}
+section.kx-group:not([data-kx-addon])>h3 .kx-head-icon{display:none}
+section.kx-group[data-kx-addon]>h3 .kx-head-icon{
+  flex:0 0 38px;width:38px;height:38px;border-radius:calc(11px*var(--r-k,1));color:var(--text);
+  background:color-mix(in oklab,var(--text) 5%,var(--card-bg));border:1px solid var(--card-edge);box-shadow:none
+}
+section.kx-group[data-kx-addon]>h3 .kx-head-icon svg{width:20px;height:20px}
+body.kx-high-contrast section.kx-group[data-kx-addon]>h3 .kx-head-icon{background:var(--surface);border:2px solid var(--border-strong,currentColor)}
+section.kx-group>h3 .kx-group-toggle>.kx-card-chip{flex:none;padding:3px 10px;border:1px solid var(--card-edge);border-radius:999px;background:color-mix(in oklab,var(--text) 5%,var(--card-bg));color:var(--muted);font-size:11.5px;font-weight:600}
+section.kx-group>h3 .kx-group-toggle>.kx-card-chip.on{border-color:color-mix(in oklab,var(--success) 35%,var(--card-edge));background:color-mix(in oklab,var(--success) 12%,var(--card-bg));color:color-mix(in oklab,var(--success) 74%,var(--text))}
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll)>section.kx-group.kx-folded{padding-bottom:0}
+#settingsView .kx-vpn-sub>h4.kx-sub{margin:0;padding:0}
+
+/* One inner margin for the whole card (B+): the heading, every row, the hairlines between rows and the settings under a
+   switch all start on the same line (18px), whether the heading folds (its button carries the margin) or not. */
+:is(#settingsView,.kx-customizer){--card-pad:18px}
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group:not(.legal-card):not(.legal-header)>h3:not(:has(>.kx-group-toggle)){padding-inline:var(--card-pad)}
+:is(#kxSettingsContent,#kxExtensionList,.kx-custom-scroll,.kx-dependents-inner)>section.kx-group:not(.legal-card):not(.legal-header)>h3:has(>.kx-group-toggle){padding-inline-start:0}
+
+/* Settings navigation: the advanced group is folded behind its heading (opened by a click), and the same theme
+   hover/selection colours as the cards keep it from looking like a different window. */
+.kx-settings-nav button[hidden]{display:none}
+.kx-settings-nav .kx-settings-nav-toggle{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:0;margin:0;
+  padding:12px 12px 4px;border:0;border-radius:0;background:none;color:var(--muted);font:inherit;font-size:12px;
+  font-weight:600;text-align:start;cursor:pointer
+}
+.kx-settings-nav .kx-settings-nav-toggle:first-child{padding-top:2px}
+.kx-settings-nav .kx-settings-nav-toggle:hover{background:none;color:var(--text)}
+.kx-settings-nav .kx-settings-nav-toggle:focus-visible{border-radius:calc(7px*var(--r-k,1))}
+.kx-settings-nav .kx-settings-nav-toggle .kx-nav-chevron{display:grid;place-items:center;transition:transform var(--t-quick) var(--ease-settle)}
+.kx-settings-nav .kx-settings-nav-toggle .kx-nav-chevron svg{width:14px;height:14px}
+.kx-settings-nav .kx-settings-nav-toggle[aria-expanded="false"] .kx-nav-chevron{transform:rotate(-90deg)}
+html[dir="rtl"] .kx-settings-nav .kx-settings-nav-toggle[aria-expanded="false"] .kx-nav-chevron{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.kx-settings-nav .kx-settings-nav-toggle .kx-nav-chevron{transition:none}}
+
+/* The theme-wallpaper gallery: one picture at a time, its name at the bottom, dots on top and one «next» arrow at the end
+   edge (the left in Arabic, the right in English; chevron-right mirrors through ki-flip alone). It sits in the settings
+   panel, so the arrow takes the panel's surface and ink. */
+/* Home elements: «Restore default order» at the bottom of the page, centred, its tip on a «?». */
+.kx-home-reset{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 0 18px}
+/* A slider straight in a card (Home elements › card shape and look) is a row like the others: the card's inner margin
+   and the inset hairline, no box of its own. */
+section.kx-group>.kx-range,section.kx-group>#kxSiteTextSizeBody>.kx-range{position:relative;grid-template-columns:1fr minmax(100px,180px) 64px;padding:12px var(--card-pad);border-top:0;font-size:14px;font-weight:500;min-height:calc(var(--row-h,48px) + 8px);box-sizing:border-box}
+section.kx-group>.kx-range output,section.kx-group>#kxSiteTextSizeBody>.kx-range output{font-size:12px;white-space:nowrap}
+section.kx-group>.kx-range:not(:first-child)::after,section.kx-group>#kxSiteTextSizeBody>.kx-range:not(:first-child)::after{content:"";position:absolute;top:0;inset-inline:var(--card-pad);height:1px;background:var(--card-line);pointer-events:none}
+/* Card settings › sticky notes: the five default colours stay on one row. */
+.kx-customizer section.kx-group .kn-swatches{flex-wrap:nowrap}
+/* Polish (home/settings review): card-shape labels centred and allowed two lines; the narrow settings tab row fades at its far edge so a cut label reads as "more this way". */
+.kx-card-modes .kx-card-mode{text-align:center;min-width:0}
+.kx-card-mode strong{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-align:center}
+@media (max-width:700px){
+ .kx-settings-nav{scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+ html[dir="rtl"] .kx-settings-nav{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent)}
+}
+/* Subtitle sources: every field in the form shares one width so the labels and boxes line up. */
+section.kx-group :is([data-kx-vsub-order],[data-kx-vsub-background],[data-kx-vsub-secret],[data-kx-vsub-proxy]){width:240px;min-width:240px;box-sizing:border-box}
+
+/* VPN rows (Windows connections and KINAN VPN profiles): the name on its own line, then the state, type and mode as
+   isolated parts with spaced separators, so a Latin name never runs into Arabic text (10.png). */
+section.kx-group .kx-vpn-row .kx-vpn-info{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+section.kx-group .kx-vpn-row .kx-vpn-info strong{font-size:13.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+section.kx-group .kx-vpn-row .kx-vpn-info small{font-size:12px;color:var(--muted);line-height:1.45}
+section.kx-group .kx-vpn-row .kx-vpn-sep{padding-inline:2px;color:var(--faint,var(--muted))}
+section.kx-group .kx-vpn-row>button{flex:none;min-height:30px;padding:0 14px;border-radius:var(--r-sm,9px);font:inherit;font-size:12.5px;font-weight:600}
+/* Split tunnelling: the add-a-site row in the VPN card. The field follows the
+dialog-field tokens (border, radius, input surface, accent on focus). */
+section.kx-group .kx-vpn-split-add{display:flex;gap:8px;align-items:center}
+section.kx-group .kx-vpn-split-add input{flex:1;min-width:0;border:1px solid var(--field-border);border-radius:var(--r-sm);background:var(--input);color:var(--text);padding:7px 10px;font:inherit}
+section.kx-group .kx-vpn-split-add input:focus{border-color:var(--accent);outline:none}
+/* A filled button that cannot be used now reads as disabled in the design system: a quiet neutral fill and faint
+   text, not a washed-out accent blob. */
+:is(#settingsView,.kx-customizer) :is(.kx-vpn-row button,.kx-row-button,.kx-action,.primary,.kx-danger-btn):disabled{
+  opacity:1;background:color-mix(in oklch,var(--text) 6%,transparent);background-image:none;border-color:transparent;color:color-mix(in oklch,var(--text) 38%,transparent);box-shadow:none;cursor:not-allowed}
+/* Home elements › Day card (0.9.151): what the card holds, as chips in one row; Weather: where its place came from. */
+section.kx-group .kx-chip-row{align-items:center}
+.kx-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.kx-chips button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--field-border);background:transparent;color:var(--text);font:inherit;font-size:12.5px;cursor:pointer}
+.kx-chips button svg{width:14px;height:14px}
+.kx-chips button:hover{background:var(--state-hover,color-mix(in oklch,var(--text) 6%,transparent))}
+.kx-chips button[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--accent-text);font-weight:650}
+.kx-source{display:inline-flex;align-items:center;gap:6px;font-size:13px;min-width:0}
+.kx-source svg{width:15px;height:15px;flex:none;color:var(--accent-text)}
+.kx-source small{color:var(--muted)}
+
+/* The weather card's place: a search field with its icon button, and the cities found (corners follow the setting). */
+.kx-city-row{display:flex;align-items:center;gap:6px}
+.kx-city-results:empty{min-height:0;padding-block:0}
+.kx-city-row input{flex:1;min-width:0}
+.kx-city-results{display:grid;gap:4px;max-height:220px;overflow:auto;padding-block:0 6px}
+.kx-city-result{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:calc(9px*var(--r-k,1));background:transparent;color:var(--text);font:inherit;font-size:12px;text-align:start;cursor:pointer}
+.kx-city-result:hover,.kx-city-result:focus-visible{background:var(--state-hover,color-mix(in oklch,var(--text) 7%,transparent))}
+.kx-city-result .ki{width:15px;height:15px;flex:none}
+.kx-city-result small{color:var(--muted);margin-inline-start:auto}
+.kx-city-note{margin:0;padding:4px 2px;font-size:11.5px;color:var(--muted)}
+#homeWeather .wx-city{cursor:pointer;border-radius:calc(6px*var(--r-k,1))}
+#homeWeather .wx-city:hover,#homeWeather .wx-city:focus-visible{text-decoration:underline;text-underline-offset:3px}
+
+/* Site apps: installed sites in the Add-ons card. Rows and fields follow the other settings cards:
+   theme tokens only, logical sides for RTL/LTR, and corners from the person's radius setting. */
+section.kx-group .kx-site-apps-list{display:flex;flex-direction:column}
+section.kx-group .kx-site-app-row{display:flex;align-items:center;gap:12px;padding:10px var(--card-pad)}
+section.kx-group .kx-site-app-row+.kx-site-app-row{border-top:1px solid var(--card-line,var(--border))}
+section.kx-group .kx-site-app-icon{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:calc(9px*var(--r-k,1));background:var(--accent-soft,var(--hover-bg));color:var(--accent-text);overflow:hidden}
+section.kx-group .kx-site-app-icon img{width:24px;height:24px;object-fit:contain}
+section.kx-group .kx-site-app-icon svg{width:20px;height:20px}
+section.kx-group .kx-site-app-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+section.kx-group .kx-site-app-info strong{font-size:13.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+section.kx-group .kx-site-app-info small{font-size:12px;color:var(--muted);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+section.kx-group .kx-site-app-actions{flex:none}
+/* The add form is ordinary settings rows: two .kx-select fields, then the install .kx-action (owner rule: one style). */
+section.kx-group .kx-site-apps-add[hidden]{display:none}
+

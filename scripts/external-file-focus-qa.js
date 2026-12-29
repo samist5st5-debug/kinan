@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('node:assert/strict'),{EventEmitter}=require('node:events');
+const {watchFileWindow}=require('../electron/external-file-focus.js');
+(async()=>{
+ let child,args,focused=true,destroyed=false,below=[],blurs=0,killed=0;
+ const win={isDestroyed:()=>destroyed,isFocused:()=>focused,getNativeWindowHandle:()=>{const b=Buffer.alloc(8);b.writeBigUInt64LE(123n);return b},
+ moveBelow:id=>below.push(id),blur:()=>{blurs++}};
+ const spawnProcess=(file,argv,opts)=>{args={file,argv,opts};child=new EventEmitter();child.stdout=new EventEmitter();child.kill=()=>{killed++};return child};
+ const arm=()=>watchFileWindow(win,'C:\\Downloads\\report.xlsx',{platform:'win32',spawnProcess,readyTimeout:50});
+ const pending=arm();child.stdout.emit('data','REA');child.stdout.emit('data','DY\n');const watch=await pending;
+ assert.equal(blurs,0,'openPath/observer ready is not window ready');
+ assert.equal(args.opts.windowsHide,true);
+ assert.equal(args.argv.at(-2),'-EncodedCommand');
+ assert.match(Buffer.from(args.argv.at(-1),'base64').toString('utf16le'),/report\.xlsx/,'observer also works from inside app.asar');
+ child.stdout.emit('data','WINDOW:456\n');
+ assert.deepEqual(below,['window:456:0']);assert.equal(blurs,1);
+ assert.equal(killed,1);
+ const next=arm();child.stdout.emit('data','READY\n');await next;focused=false;
+ child.stdout.emit('data','WINDOW:999\n');assert.equal(blurs,1,'never steal focus after the user switches apps');
+ focused=true;const cancelled=arm();child.stdout.emit('data','READY\n');(await cancelled).cancel();
+ child.stdout.emit('data','WINDOW:999\n');assert.equal(blurs,1,'failed open cancels the observer');
+ const timeout=arm();await timeout;assert.equal(blurs,1,'timeout never lowers or blurs KINAN');
+ const failing=arm();child.emit('error',Error('powershell unavailable'));await failing;
+ assert.equal(blurs,1);
+ const controller=new AbortController();
+ const pendingAbort=watchFileWindow(win,'C:\\Downloads\\report.xlsx',{platform:'win32',spawnProcess,signal:controller.signal});
+ controller.abort();await pendingAbort;child.stdout.emit('data','WINDOW:888\n');
+ assert.equal(blurs,1,'a superseded launch can cancel before READY');
+ const offWindows=await watchFileWindow(win,'/tmp/x',{platform:'linux',spawnProcess:()=>{throw Error('must not spawn')}});offWindows.cancel();
+ watch.cancel();destroyed=true;
+ console.log('PASS external file focus: waits for visible document, encoded and escaped paths, cancellation, timeout, unavailable PowerShell, no focus theft.');
+})().catch(error=>{console.error(error);process.exitCode=1});

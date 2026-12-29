@@ -1,0 +1,44 @@
+/* Glassline rows (2026-12-16): a glass capsule per file — type tile | name over status and size | open, show in folder.
+   The newest or in-progress file (.active) is the reference's white pill. Tokens come from floating-surface.css. */
+.item{--ico:var(--ico-other);position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"k n a" "k m a";column-gap:12px;row-gap:1px;align-items:center;min-width:0;padding:6px 8px;padding-inline-start:16px;
+ background:var(--g-glass);border:var(--g-glass-line);border-radius:var(--r-md);box-shadow:var(--g-cap-hi)}
+.item:has(.km-progress){grid-template-areas:"k n a" "k m a" "k p a"}
+/* the type tile: a glass circle with a light glyph, drawn from the row's data-kind */
+.item::before{content:"";grid-area:k;width:34px;height:34px;border-radius:var(--r-sm);background:rgb(255 255 255 / .14);border:1px solid rgb(255 255 255 / .16)}
+.item::after{content:"";grid-area:k;justify-self:center;width:16px;height:16px;background:var(--g-ink);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.name{grid-area:n;align-self:end;display:block;min-width:0;font-size:13.5px;font-weight:600;line-height:1.4;color:var(--g-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.name bdi{unicode-bidi:isolate}
+/* the name block takes the file name's own direction (dir=auto: its ellipsis cuts the end of «canva-security…»), aligned to the list's start */
+html[dir="rtl"] .name{text-align:right}html[dir="ltr"] .name{text-align:left}
+small{grid-area:m;align-self:start;display:block;min-width:0;font-size:12px;line-height:1.35;color:var(--g-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+small bdi{unicode-bidi:isolate}
+/* the browser's one progress bar (KinanMotion.progress, kinan-motion.css §10) in the glass ink; on the white pill row the
+   fill is the pill's dark ink */
+.item{--km-progress-fill:var(--g-ink)}.item.active{--km-progress-fill:var(--g-pill-ink)}
+.item>.km-progress{grid-area:p;margin:4px 0 2px}
+/* the row actions (KinanMotion.action) lie over the row end on the row's own colour: the white pill, or the glass blended
+   onto the sheet while one of them grows over the name (at rest they sit in the row's reserved end) */
+.item{--km-row-bg:transparent;--km-over-gap:8px}
+.item:has(>.km-actions .km-act:is(:hover,:focus-visible)){--km-row-bg:color-mix(in srgb,rgb(var(--g-tint-rgb)),#fff 38%)}
+.item.active{--km-row-bg:var(--g-pill)}
+.name.openable{cursor:pointer}.name.draggable{cursor:grab}.name.draggable:active{cursor:grabbing}.name.openable:hover{text-decoration:underline}
+.name.openable:focus-visible{outline:0;box-shadow:var(--g-focus);border-radius:calc(4px * var(--r-k))}
+/* the active (newest or in-progress) file: the white pill with a solid white tile and near-black glyph */
+.item.active{background:var(--g-pill);border-color:var(--g-pill);box-shadow:none}
+.item.active::before{background:#fff;border-color:rgb(0 0 0 / .08)}
+.item.active::after{background:var(--g-pill-ink)}
+.item.active .name{color:var(--g-pill-ink)}.item.active small{color:var(--g-pill-sec)}
+.item.active{--muted:#454a52;--text:var(--g-pill-ink);--km-hl:rgb(0 0 0 / .07);--km-press:rgb(0 0 0 / .12)}
+/* file-type glyphs (stroke icons as masks) */
+:root{
+ --ico-other:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M7 3.5h7l4.5 4.5v12a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z'/%3E%3Cpath d='M13.5 3.5V8.5h5'/%3E%3C/svg%3E");
+ --ico-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='4' y='4.5' width='16' height='15' rx='2'/%3E%3Cpath d='M4.5 16l4.5-4.5 4 4 2.5-2.5 4 4'/%3E%3Ccircle cx='15' cy='9' r='1.4'/%3E%3C/svg%3E");
+ --ico-doc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M7 3.5h7l4.5 4.5v12a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z'/%3E%3Cpath d='M13.5 3.5V8.5h5M9.5 12.5h5M9.5 16h5'/%3E%3C/svg%3E");
+ --ico-pdf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M7 3.5h7l4.5 4.5v12a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z'/%3E%3Cpath d='M13.5 3.5V8.5h5'/%3E%3Cpath d='M9 17.5c1.5-3 3-6 3-8 0-1-1-1-1 0 0 2 2.5 5 5 6.5-2.5-.5-5 .2-7 1.5z'/%3E%3C/svg%3E");
+ --ico-archive:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='4' y='4.5' width='16' height='15' rx='2'/%3E%3Cpath d='M12 4.5v2M12 8.5v2M12 12.5v2'/%3E%3Crect x='10.5' y='14.5' width='3' height='3' rx='.6'/%3E%3C/svg%3E");
+ --ico-video:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='3.5' y='6' width='12' height='12' rx='2'/%3E%3Cpath d='M15.5 10.5l5-3v9l-5-3z'/%3E%3C/svg%3E");
+ --ico-audio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M9 17.5V6l10-2v11.5'/%3E%3Ccircle cx='6.8' cy='17.5' r='2.3'/%3E%3Ccircle cx='16.8' cy='15.5' r='2.3'/%3E%3C/svg%3E")}
+.item[data-kind="image"]{--ico:var(--ico-image)}.item[data-kind="doc"]{--ico:var(--ico-doc)}.item[data-kind="pdf"]{--ico:var(--ico-pdf)}
+.item[data-kind="archive"]{--ico:var(--ico-archive)}.item[data-kind="video"]{--ico:var(--ico-video)}.item[data-kind="audio"]{--ico:var(--ico-audio)}
+
+.item::before,.item.active::before{background:transparent;border:0}

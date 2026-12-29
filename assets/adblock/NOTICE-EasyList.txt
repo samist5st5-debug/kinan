@@ -1,0 +1,9 @@
+EasyList and EasyPrivacy are unmodified source filter lists from:
+https://easylist.to/easylist/easylist.txt
+https://easylist.to/easylist/easyprivacy.txt
+Retrieved: 2026-10-23. Each list retains its upstream attribution/header.
+License: GPL-3.0-or-later OR CC-BY-SA-3.0-or-later, as documented by EasyList:
+https://easylist.to/pages/licence.html
+The lists remain separate data files. KINAN uses declarative network and CSS rules;
+remote scriptlet code is not fetched or executed.
+Ghostery's filter-engine dependency is MPL-2.0; its license is shipped with npm.

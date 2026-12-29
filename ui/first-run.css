@@ -1,0 +1,147 @@
+/* KINAN first-run setup window (ui/first-run.js, #kinanSetup). Its own fixed layer above the shell, built on the
+   design-v2 dialog tokens (--r-*, --elev-3, --pop-surface) and theme variables only; logical properties only, so the
+   English layout is the mirror of the Arabic one. Panel: 88vw x 84vh at most, sidebar 38% (--surface), content --surface-2. */
+.ks{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;font:inherit;color:var(--text)}
+.ks-dim{position:absolute;inset:0;background:color-mix(in oklch,var(--text) 30%,transparent);backdrop-filter:blur(8px)}
+.ks-win{position:relative;width:min(1040px,88vw);height:min(640px,84vh);min-width:min(760px,96vw);min-height:min(520px,92vh);display:flex;overflow:hidden;
+  border-radius:var(--r-xl);background:var(--surface-2);box-shadow:var(--elev-3,0 30px 80px rgb(0 0 0 / .3))}
+.ks button{cursor:pointer}
+.ks bdi{unicode-bidi:isolate}
+.ks-skip,.ks-lang{position:absolute;top:18px;inset-inline-end:22px;z-index:3}
+
+/* ---------- Welcome (page 0) ---------- */
+.ks-welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:var(--surface)}
+.ks-hello{margin:0 0 18px;font-size:56px;line-height:1.3;font-weight:700}
+.ks-w{display:inline-block}
+/* The full KINAN logo (assets/brand/wordmark.png) in its own colours; the file has wide transparent margins, so the view box is trimmed. */
+.ks-logo{display:block;width:min(560px,70%);aspect-ratio:1650/320;object-fit:cover;object-view-box:inset(26% 8% 27% 10%);user-select:none;-webkit-user-drag:none}
+#kinanSetup .ks-go{margin-top:44px;width:64px;height:64px}
+.ks-go .ki{width:28px;height:28px;color:var(--on-accent)}
+
+/* ---------- Steps ---------- */
+.ks-pages{position:absolute;inset:0;display:flex}
+.ks-pages[hidden]{display:none}
+.ks-side{position:relative;z-index:1;width:38%;min-width:300px;height:100%;padding:28px 44px 36px;display:flex;flex-direction:column;background:var(--surface);
+  box-shadow:-4px 0 24px rgb(0 0 0 / .05)}
+html[dir="ltr"] .ks-side{box-shadow:4px 0 24px rgb(0 0 0 / .05)}
+.ks-back{align-self:flex-start;margin-bottom:26px}
+.ks-back .ki{width:18px;height:18px}
+.ks-prog{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.ks-n{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.ks-seg{display:flex;gap:4px;flex:1}
+.ks-seg i{flex:1;height:4px;border-radius:2px;background:var(--border-strong)}
+.ks-seg i.on{background:var(--accent)}
+.ks-txt{flex:1;position:relative}
+.ks-text{position:absolute;inset:0}
+.ks-text h1{font-size:36px;line-height:1.4;margin:0 0 14px;font-weight:700}
+.ks-text p{margin:0;color:var(--muted);font-size:17.5px;line-height:1.85;max-width:30ch}
+.ks-btns{display:flex;flex-direction:column;gap:10px}
+.ks-main{flex:1;position:relative;overflow:hidden;margin-block-start:64px}
+.ks-page{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:safe center;gap:12px;padding:40px 48px;overflow-y:auto}
+
+/* Keep the horizontal option layout and touch target around shared controls. */
+.ks-opt,.ks-switch{display:flex;align-items:center;gap:14px;min-height:69px;box-sizing:border-box;padding:14px 18px;text-align:start}
+.ks-opt.engine-option{flex-direction:row}
+.ks-opt.engine-option img{width:22px;height:22px}
+.ks-lead{width:34px;height:34px;border-radius:var(--r-sm);display:grid;place-items:center;flex:none;color:var(--accent-text)}
+.ks-opt-text{display:flex;flex-direction:column;flex:1;min-width:0}
+.ks-opt-text small{color:var(--muted);font-weight:400;font-size:14px;margin-top:1px}
+.ks-radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--border-strong);flex:none;transition:border-width var(--t-quick)}
+.ks-opt.selected .ks-radio{border:6px solid var(--accent)}
+.ks-grid{display:grid;gap:14px}
+.ks-two{grid-template-columns:1fr 1fr}
+.ks-page .kx-mode-tiles{padding:0}
+.ks-page .kx-mode-name,.ks-page .ks-switch .ks-opt-text{font-size:14px}
+.ks-page .ks-opt-text,.ks-page .ks-color{font-size:13px}
+#kinanSetup .ks-seg-choice>button{font-size:14px}
+.ks-mini{display:block;height:140px;border-radius:var(--r-sm);margin-bottom:10px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.ks-mini b{position:absolute;background:color-mix(in oklch,var(--hue-a,var(--accent)) 55%,transparent)}
+.ks-mini u{position:absolute;inset-inline:18%;top:64px;height:16px;border-radius:var(--r-sm);background:color-mix(in oklch,var(--muted) 30%,transparent)}
+.ks-mini-top{background:var(--surface-2)}
+.ks-mini-top b{inset:0 0 auto 0;height:28px}
+.ks-mini-side{background:var(--surface-2)}
+.ks-mini-side b{inset-block:0;inset-inline-start:0;width:64px}
+.ks-mini-side u{inset-inline:calc(64px + 12%) 12%}
+.ks-colors{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.ks-label{font-size:14px;font-weight:600;color:var(--muted);margin:6px 2px 0}
+.ks-wall-art{display:block;aspect-ratio:16/10;border-radius:var(--r-sm);background-size:cover!important;background-position:center!important;margin-bottom:8px}
+.ks-tint{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.ks-tint .ks-label{margin:0}
+.ks-switch{cursor:pointer}
+.ks-note,.ks-wait{margin:0 0 4px;color:var(--muted);font-size:15px}
+.ks-done{display:flex;align-items:center;gap:8px;margin:6px 0 0;color:var(--muted);font-size:15px}
+.ks-done .ki{color:var(--accent-text)}
+/* ---------- Step 3 «لونك وخلفيتك»: colour, wallpaper, surface tint, corners and the two gradients on one screen ----------
+   Every choice is the real look key (first-run.js APPLY), so the window and the browser behind it change at once. */
+#kinanSetup .ks-page[data-ks-page=look]{justify-content:safe center;gap:10px;padding-block:8px 16px}
+#kinanSetup .ks-page[data-ks-page=look] .ks-colors{grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;justify-items:center}
+#kinanSetup .ks-color{display:grid;place-items:center;width:100%;aspect-ratio:1;max-width:36px;min-height:0;height:auto;padding:0;border:0;border-radius:var(--zen-r-in);background:none!important;box-shadow:none!important;outline:none}
+#kinanSetup .ks-color .kx-gchip-dot{display:grid;place-items:center;width:100%;height:100%;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .08);transition:transform var(--t-quick),box-shadow var(--t-quick)}
+#kinanSetup .ks-color:hover .kx-gchip-dot,#kinanSetup .ks-color:focus-visible .kx-gchip-dot{transform:translateY(-1px)}
+#kinanSetup .ks-color.selected .kx-gchip-dot{transform:translateY(-1px);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .08),0 1px 2px rgb(0 0 0 / .22)}
+#kinanSetup .ks-color-check{width:20px;height:20px;stroke-width:2.6;color:white;opacity:0;filter:drop-shadow(0 0 1.5px rgb(0 0 0 / .55))}
+#kinanSetup .ks-color.selected .ks-color-check{opacity:1}
+#kinanSetup .ks-color-name{margin:0 2px;font-size:13px;font-weight:600;color:var(--accent-text);min-height:1.5em}
+#kinanSetup .ks-page[data-ks-page=look] .ks-label{margin-block:0}
+#kinanSetup .ks-page[data-ks-page=look] .ks-two{gap:10px}
+#kinanSetup .ks-page[data-ks-page=look] .ks-wall-art{aspect-ratio:auto;height:64px;margin-bottom:4px}
+/* Wallpaper tiles and gradient switches: the same quiet fill as the segmented track; the chosen tile has the legal-switch look. */
+#kinanSetup .ks-page[data-ks-page=look] .ks-wall:not(#_):not(#_):not(#_){padding:6px;border-color:transparent!important;border-radius:var(--zen-r-in);background:color-mix(in oklch,var(--text) 5%,transparent)!important;box-shadow:none!important;outline:none}
+#kinanSetup .ks-page[data-ks-page=look] .ks-wall.selected:not(#_):not(#_):not(#_){background:var(--km-pick-bg)!important;border-color:var(--km-pick-line)!important;box-shadow:none!important}
+#kinanSetup .ks-page[data-ks-page=look] .ks-wall .ks-wall-art{border-radius:calc(6px*var(--r-k,1))}
+#kinanSetup .ks-page[data-ks-page=look] .ks-wall.selected .kx-mode-name{color:var(--km-on-ink);font-weight:600}
+#kinanSetup .ks-page[data-ks-page=look] .ks-tint{margin-top:0}
+#kinanSetup .ks-page[data-ks-page=look] .ks-switch:not(#_):not(#_){min-height:44px;padding:6px 14px;border:0!important;border-radius:var(--zen-r-in);background:color-mix(in oklch,var(--text) 5%,transparent)}
+/* Corner glyphs: a tiny square drawn with the option's own radius. */
+#kinanSetup .ks-corner{display:inline-block;width:11px;height:11px;border:1.6px solid currentColor;margin-inline-end:6px;vertical-align:-1px;opacity:.85}
+#kinanSetup .ks-corner-sharp{border-radius:1px}
+#kinanSetup .ks-corner-soft{border-radius:3.5px}
+#kinanSetup .ks-corner-round{border-radius:6px}
+/* One segmented style (tint and corners): 34px, 8px x --r-k; the chosen option has the legal-switch look (surface fill,
+   accent ink, 600, soft lift), never the gradient fill or a frame, whatever the gradient switch says. */
+#kinanSetup .ks-seg-choice{border-radius:var(--zen-r-in)}
+#kinanSetup .ks-seg-choice>button:not(#_):not(#_):not(#_){height:28px;min-height:28px;border-radius:calc(6px*var(--r-k,1));outline:none}
+#kinanSetup .ks-seg-choice>button.selected:not(#_):not(#_):not(#_){background:var(--km-on-bg)!important;background-image:none!important;color:var(--km-on-ink)!important;font-weight:600;border-color:transparent!important;box-shadow:var(--km-on-shadow)!important}
+/* The setup's own primary and progress follow the corner and gradient choices live (.ks-next is in zen-sheet's gradient list). */
+#kinanSetup .ks-next:not(#_):not(#_){height:38px;min-height:38px;border-radius:var(--zen-r-in)}
+#kinanSetup .ks-seg i{border-radius:calc(2px*var(--r-k,1))}
+body[data-look-loading-gradient="true"]:not(.kx-high-contrast,.private-mode) #kinanSetup .ks-seg i.on{background:linear-gradient(var(--grad-run,90deg),var(--grad-b),var(--grad-a))}
+/* ---------- Step 1 «جيب أغراضك معك»: one quiet track of 34px rows ----------
+   The chosen row has the legal-switch look (surface fill, accent ink and icon, 600, soft 0 1px 2px lift): no frame, no
+   radio, no ring. Keyboard focus is a tonal tint. Logos are the browser's own icon or assets/browsers/<id>.svg. */
+#kinanSetup .ks-page[data-ks-page=import]{gap:10px}
+#kinanSetup .ks-imp-list{display:flex;flex-direction:column;gap:2px;padding:3px;border-radius:calc(11px*var(--r-k,1));background:color-mix(in oklch,var(--text) 5%,transparent)}
+#kinanSetup .ks-imp-list .ks-opt:not(#_):not(#_):not(#_){min-height:34px;height:34px;gap:10px;padding:0 10px;border:0!important;border-radius:var(--zen-r-in);background:transparent!important;background-image:none!important;box-shadow:none!important;outline:none;color:var(--text);font-weight:400}
+/* hover, press and keyboard: the shared gliding highlight (kinan-motion.js AUTO hosts); the chosen one: the legal-switch look */
+#kinanSetup .ks-imp-list .ks-opt.selected:not(#_):not(#_):not(#_){background:var(--km-on-bg)!important;color:var(--km-on-ink)!important;font-weight:600;box-shadow:var(--km-on-shadow)!important}
+#kinanSetup .ks-imp-list .ks-opt:disabled{cursor:default;opacity:.55}
+#kinanSetup .ks-imp-list .ks-opt.selected:disabled{opacity:1}
+#kinanSetup .ks-imp-list .ks-radio{display:none}
+#kinanSetup .ks-imp-list .ks-lead{width:20px;height:20px;border-radius:0;color:var(--muted)}
+#kinanSetup .ks-imp-list .ks-opt.selected .ks-lead{color:var(--km-on-ink)}
+#kinanSetup .ks-imp-list .ks-lead .ki{width:18px;height:18px}
+/* Step «search»: the engines are choice cards (design-settings.css): the chosen one wears the legal-switch look, no radio */
+#kinanSetup .ks-engines .ks-radio{display:none}
+#kinanSetup .ks-logo-mark{display:block;width:20px;height:20px;object-fit:contain}
+/* One line per row: the name at the start, the profile and count quiet at the end. */
+#kinanSetup .ks-imp-list .ks-opt-text{flex-direction:row;align-items:baseline;gap:10px;font-size:14px}
+#kinanSetup .ks-imp-list .ks-opt-text>span{flex:none}
+#kinanSetup .ks-imp-list .ks-opt-text small{flex:1;min-width:0;margin:0;font-size:12.5px;font-weight:400;text-align:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kinanSetup .ks-imp-status{display:flex;align-items:center;gap:8px;margin:2px 4px 0;font-size:14px;color:var(--muted)}
+#kinanSetup .ks-imp-status.ok{color:var(--accent-ink,var(--accent-text));font-weight:600}
+#kinanSetup .ks-imp-status .ki{width:18px;height:18px;flex:none}
+/* Next while an import runs: disabled, a small ring and «جارٍ الاستيراد…». */
+#kinanSetup .ks-next{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#kinanSetup .ks-next[aria-busy=true]{cursor:progress;opacity:.85}
+#kinanSetup .ks-spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-inline-end-color:transparent;animation:ks-spin var(--t-spin) var(--ease-linear) infinite;flex:none}
+@keyframes ks-spin{to{transform:rotate(360deg)}}
+/* Titles: balanced lines, and a size that keeps «جيب أغراضك معك» on one line in the narrower window. */
+.ks-text h1{text-wrap:balance}
+@media (max-width:1100px),(max-height:700px){.ks-side{padding-inline:32px}.ks-text h1{font-size:30px}.ks-text p{font-size:16px;line-height:1.8}}
+@media (max-width:900px){.ks-side{padding:24px 28px 28px}.ks-page{padding:28px}.ks-colors{grid-template-columns:repeat(4,1fr)}.ks-hello{font-size:44px}}
+/* Reduced motion: first-run.js keeps opacity fades only; nothing here moves either. */
+body.kx-reduced-motion .ks *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.ks *{transition:none!important}}
+body.kx-reduced-motion .ks-spin{animation:none}
+@media (prefers-reduced-motion:reduce){.ks-spin{animation:none}}

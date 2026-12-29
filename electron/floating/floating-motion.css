@@ -1,0 +1,36 @@
+/* Floating browser motion (owner 2026-12-23, item 8: «the shared motions and effects on the floating browser, its panels and
+   its tab row: ONLY motion»). The glass cards, the bar and the tab row keep every colour, glass, surface, corner, size and
+   layout of their own sheets (glass, no theme: 2026-11-26); this sheet only says how they move, with the motion system's
+   tokens and keyframes (ui/kinan-motion.css, imported by floating-surface.css). It sets transition, animation, scale,
+   translate and transform-origin only, never a colour or a box (scripts/motion-system-qa.js §20), and it comes last in
+   every floating window, so the hover and press tones stay the floating sheets' own (--g-hover, --g-press, --g-glass-hover,
+   --g-control-hover). Reduced motion: the tokens are 0 (kinan-motion.css §2), so everything jumps to its end. */
+
+/* Open: a card grows from its button like the main window's popups (km-pop-in: a step small, a rise above, on the spring).
+   backwards: nothing of the animation stays once it ends, so the card at rest is exactly its sheets' card. */
+body.floating-surface{transform-origin:50% 0;animation:km-pop-in var(--t-med) var(--ease-spring) backwards}
+/* the tab hover card (passive, under its tab) fades down without the scale: it measures its own height while it opens
+   (floating-tabcard.js, getBoundingClientRect), and a scaled card would ask for a shorter window */
+body.floating-surface.tab-card{animation-name:km-card-in}
+@keyframes km-card-in{from{opacity:0;translate:0 calc(var(--m-rise) * -1)}to{opacity:1;translate:0 0}}
+/* Close: main sends floating:leave and closes the window a beat later (floating-surfaces.js leave()); the card leaves on
+   the exit curve, a step faster than it came. */
+body.floating-surface.km-leave{animation:km-win-out var(--t-fast) var(--ease-exit) forwards}
+@keyframes km-win-out{from{opacity:1;scale:1;translate:0 0}to{opacity:0;scale:var(--m-pop-from);translate:0 calc(var(--m-rise) * -1)}}
+
+/* Hover, press and the chosen one glide: a row, a control, a segment or a switch fades between its own tones (rest, the
+   pointer, the press, chosen) instead of snapping. The row actions keep their own motion (kinan-motion.css §5). */
+.floating-surface :is(button,.row,.tool,.visit,.item,.segment,.pill-button,.permission):not(.km-act){
+  transition:background-color var(--t-fast) var(--ease-settle),border-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle),box-shadow var(--t-fast) var(--ease-settle)}
+.floating-surface .row input[role="switch"]{
+  transition:background-color var(--t-fast) var(--ease-settle),border-color var(--t-fast) var(--ease-settle),box-shadow var(--t-fast) var(--ease-settle)}
+
+/* Press: the icon shrinks a step under the finger and springs back (the shared icon buttons' press, .k-ib and .km-act):
+   a card's buttons, a row's glyph, the bar's buttons and the tab row's buttons. */
+.floating-surface button:not(.km-act)>:is(svg,i),.floating-surface :is(.row,.tool)>.glyph,.floating-surface .visit>.icon,
+:is(#bar,#browserChrome) :is(button,.tab-action)>:is(svg,i){transition:scale var(--t-fast) var(--ease-spring)}
+.floating-surface button:not(.km-act,:disabled):active>:is(svg,i),.floating-surface :is(.row,.tool):not(:disabled):active>.glyph,.floating-surface .visit:active>.icon,
+:is(#bar,#browserChrome) :is(button,.tab-action):not(:disabled):active>:is(svg,i){scale:var(--m-press);transition:scale var(--t-instant) var(--ease-settle)}
+
+/* A status line that appears under a card's list (a copied link, a cleared history) rises in like a new row. */
+.floating-surface #message:not(:empty){animation:km-row-in var(--t-med) var(--ease-settle) backwards}

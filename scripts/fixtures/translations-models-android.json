@@ -1,0 +1,488 @@
+{
+ "source": "https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records",
+ "fetched": "2026-11-13",
+ "note": "Live records of four pairs, trimmed to the fields pickPairs reads.",
+ "data": [
+  {
+   "fromLang": "ko",
+   "toLang": "en",
+   "fileType": "model",
+   "version": "2.1",
+   "name": "model.koen.intgemm.alphas.bin",
+   "filter_expression": "env.appinfo.OS == 'Android' ",
+   "attachment": {
+    "hash": "7cb30cbc0a86e242084756445268a2346136771c92b884d9b4ebb077f67d5507",
+    "size": 43977787,
+    "location": "main-workspace/translations-models/bf6d1f85-351f-4934-934d-8a7b0d118270.bin"
+   }
+  },
+  {
+   "fromLang": "ko",
+   "toLang": "en",
+   "fileType": "lex",
+   "version": "2.1",
+   "name": "lex.50.50.koen.s2t.bin",
+   "filter_expression": "env.appinfo.OS == 'Android' ",
+   "attachment": {
+    "hash": "b26291f063ce216a74239275f0485534a38111203e59d42a2a56ba62d6eeb196",
+    "size": 8617516,
+    "location": "main-workspace/translations-models/66a51334-41dd-4f08-bd22-6016035d6904.bin"
+   }
+  },
+  {
+   "fromLang": "ja",
+   "toLang": "en",
+   "fileType": "lex",
+   "version": "2.1",
+   "name": "lex.50.50.jaen.s2t.bin",
+   "filter_expression": "env.appinfo.OS == 'Android' ",
+   "attachment": {
+    "hash": "525f412f0d210536c2933c78ae395fa0bf2b5ee6cc5dda61ebc2e79410ebaee4",
+    "size": 9348172,
+    "location": "main-workspace/translations-models/4e6b3270-8a2f-491d-b717-f99749328622.bin"
+   }
+  },
+  {
+   "fromLang": "ko",
+   "toLang": "en",
+   "fileType": "vocab",
+   "version": "2.1",
+   "name": "vocab.koen.spm",
+   "filter_expression": "env.appinfo.OS == 'Android' ",
+   "attachment": {
+    "hash": "1c72b740ab793cdc3a8f16913dd6b4e806c77421077dd2d85edeb7be38418598",
+    "size": 1410063,
+    "location": "main-workspace/translations-models/409950da-3a7f-4a0a-bd3e-9f655d7150eb.spm"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "ko",
+   "fileType": "trgvocab",
+   "version": "2.1",
+   "name": "trgvocab.enko.spm",
+   "filter_expression": "env.appinfo.OS == 'Android' ",
+   "attachment": {
+    "hash": "2ece21b28dd7022d36127d17423a74dabf544787dfc1cf614f7b565f93a4a1d3",
+    "size": 815353,
+    "location": "main-workspace/translations-models/bef3bc40-bc91-4739-981d-c82a9d22fd31.spm"
+   }
+  },
+  {
+   "fromLang": "ja",
+   "toLang": "en",
+   "fileType": "model",
+   "version": "2.1",
+   "name": "model.jaen.intgemm.alphas.bin",
+   "filter_expression": "env.appinfo.OS == 'Android' ",
+   "attachment": {
+    "hash": "3a603e20bfe1be86071913f9e23ab5129075bc0a8490151020ac4821e4f17302",
+    "size": 43977787,
+    "location": "main-workspace/translations-models/2b066368-11b5-4cee-92e8-e6156b334f80.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "ko",
+   "fileType": "lex",
+   "version": "2.1",
+   "name": "lex.50.50.enko.s2t.bin",
+   "filter_expression": "env.appinfo.OS == 'Android' ",
+   "attachment": {
+    "hash": "96efba97d4bb93ab362e5569bea0f115184d2f68d63b67305ee663c18e32fbeb",
+    "size": 6449612,
+    "location": "main-workspace/translations-models/85738400-bea4-4284-ba4c-e47e465f5331.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "ko",
+   "fileType": "srcvocab",
+   "version": "2.1",
+   "name": "srcvocab.enko.spm",
+   "filter_expression": "env.appinfo.OS == 'Android' ",
+   "attachment": {
+    "hash": "8d4e3141868efd410eb86c2b60d41aa6bc6b46e4c4b2c0b85e3792493c69d802",
+    "size": 791280,
+    "location": "main-workspace/translations-models/3d9dfbda-cd4f-445e-a69b-19e21e071385.spm"
+   }
+  },
+  {
+   "fromLang": "ja",
+   "toLang": "en",
+   "fileType": "vocab",
+   "version": "2.1",
+   "name": "vocab.jaen.spm",
+   "filter_expression": "env.appinfo.OS == 'Android' ",
+   "attachment": {
+    "hash": "5cb217758bae05877bb3f0c2f612e4e7c1e4cb03c10db11f4a47098d7ae62919",
+    "size": 1443222,
+    "location": "main-workspace/translations-models/6f4898e3-ebaa-4a79-a1af-93a4f65b96fa.spm"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "sk",
+   "fileType": "model",
+   "version": "2.1",
+   "name": "model.ensk.intgemm.alphas.bin",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "e33af359fd58c8958104b1b74b3ea302800ccba2f125c1629e09d7f9dd9a3804",
+    "size": 31561787,
+    "location": "main-workspace/translations-models/12877c48-8898-4f14-bae8-ef4cf35a54c8.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "sk",
+   "fileType": "lex",
+   "version": "2.1",
+   "name": "lex.50.50.ensk.s2t.bin",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "f3d1aec4ee5246d6a6ee5dc7ed4c6b18f6071c7baca69bf1344aef675b95515d",
+    "size": 3356348,
+    "location": "main-workspace/translations-models/f6894c37-5ceb-4f57-82f3-9fa8ece22eaa.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "sk",
+   "fileType": "vocab",
+   "version": "2.1",
+   "name": "vocab.ensk.spm",
+   "filter_expression": "",
+   "attachment": {
+    "hash": "cfa6a9e601d74686b117f041eb1ad9de94c34219110b67367d570a9e27026a46",
+    "size": 808888,
+    "location": "main-workspace/translations-models/eabd7f47-1ca3-45a4-b04d-45b9a3e05ec0.spm"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "ko",
+   "fileType": "model",
+   "version": "2.1",
+   "name": "model.enko.intgemm.alphas.bin",
+   "filter_expression": "env.appinfo.OS == 'Android' ",
+   "attachment": {
+    "hash": "ffe5ef2ce3f2e944055e35310bab186f6a70d533a0ee4394adf716a0e383afbb",
+    "size": 43849787,
+    "location": "main-workspace/translations-models/29e88605-8576-4a8e-be94-a5ebb4a738f7.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "sk",
+   "fileType": "lex",
+   "version": "2.0",
+   "name": "lex.50.50.ensk.s2t.bin",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "f3d1aec4ee5246d6a6ee5dc7ed4c6b18f6071c7baca69bf1344aef675b95515d",
+    "size": 3356348,
+    "location": "main-workspace/translations-models/18d8487d-14d6-4c4b-bec7-6fe82cb810a0.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "sk",
+   "fileType": "model",
+   "version": "2.0",
+   "name": "model.ensk.intgemm.alphas.bin",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "e33af359fd58c8958104b1b74b3ea302800ccba2f125c1629e09d7f9dd9a3804",
+    "size": 31561787,
+    "location": "main-workspace/translations-models/c6b266c8-9f8a-49a8-8bb4-e8ec2a892b11.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "sk",
+   "fileType": "vocab",
+   "version": "2.0",
+   "name": "vocab.ensk.spm",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "cfa6a9e601d74686b117f041eb1ad9de94c34219110b67367d570a9e27026a46",
+    "size": 808888,
+    "location": "main-workspace/translations-models/21e26e01-e0cd-46b4-95a7-1045805b28d4.spm"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "ko",
+   "fileType": "lex",
+   "version": "2.0",
+   "name": "lex.50.50.enko.s2t.bin",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "7734265822ce315c72334ad538e698ab3900ab8e8f04bd43768d0aecad6b6df7",
+    "size": 6676356,
+    "location": "main-workspace/translations-models/f8a94a6b-264c-4c06-8016-2b57364fbd90.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "ko",
+   "fileType": "vocab",
+   "version": "2.0",
+   "name": "vocab.enko.spm",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "709bf0e425345e0e92ce41ed84348a1296a2107c92bdb6624404450ffecbd1f9",
+    "size": 1406926,
+    "location": "main-workspace/translations-models/2143a895-2f68-4f00-8ebc-40c9563f304d.spm"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "ko",
+   "fileType": "model",
+   "version": "2.0",
+   "name": "model.enko.intgemm.alphas.bin",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "1c310a79b61b8824b2eb26b045db043d92722f3e66ea06998f7c89f48da9f6bc",
+    "size": 59504955,
+    "location": "main-workspace/translations-models/4041be52-9e75-41f1-9d4f-04801f112553.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "ko",
+   "fileType": "model",
+   "version": "2.0a1",
+   "name": "model.enko.intgemm.alphas.bin",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly'",
+   "attachment": {
+    "hash": "1c310a79b61b8824b2eb26b045db043d92722f3e66ea06998f7c89f48da9f6bc",
+    "size": 59504955,
+    "location": "main-workspace/translations-models/26c0c14b-619a-4e5a-8554-484f99ecdf80.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "ko",
+   "fileType": "vocab",
+   "version": "2.0a1",
+   "name": "vocab.enko.spm",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly'",
+   "attachment": {
+    "hash": "709bf0e425345e0e92ce41ed84348a1296a2107c92bdb6624404450ffecbd1f9",
+    "size": 1406926,
+    "location": "main-workspace/translations-models/9a7e0199-e319-4e8e-894a-037d6b8d81a2.spm"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "ko",
+   "fileType": "lex",
+   "version": "2.0a1",
+   "name": "lex.50.50.enko.s2t.bin",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly'",
+   "attachment": {
+    "hash": "7734265822ce315c72334ad538e698ab3900ab8e8f04bd43768d0aecad6b6df7",
+    "size": 6676356,
+    "location": "main-workspace/translations-models/8866f5ea-790f-4146-b60b-2412db1d67d4.bin"
+   }
+  },
+  {
+   "fromLang": "ko",
+   "toLang": "en",
+   "fileType": "vocab",
+   "version": "2.0",
+   "name": "vocab.koen.spm",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "1c72b740ab793cdc3a8f16913dd6b4e806c77421077dd2d85edeb7be38418598",
+    "size": 1410063,
+    "location": "main-workspace/translations-models/b82773e2-0043-4160-86de-310155d111fb.spm"
+   }
+  },
+  {
+   "fromLang": "ja",
+   "toLang": "en",
+   "fileType": "lex",
+   "version": "2.0",
+   "name": "lex.50.50.jaen.s2t.bin",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "8f858a72fcbaa476c582577b04d6f5f89d645d2335b0b4a794c2706d4b1f75ff",
+    "size": 9346816,
+    "location": "main-workspace/translations-models/3531750e-147d-444f-b75f-dd077904aaa8.bin"
+   }
+  },
+  {
+   "fromLang": "ko",
+   "toLang": "en",
+   "fileType": "model",
+   "version": "2.0",
+   "name": "model.koen.intgemm.alphas.bin",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "1c902d6f7a8d7e3efe6ff4f7d4960a369957bca4ce2ce4a6e8572c231d525090",
+    "size": 59504955,
+    "location": "main-workspace/translations-models/df186f1f-866e-4a67-af59-6470c3677938.bin"
+   }
+  },
+  {
+   "fromLang": "ja",
+   "toLang": "en",
+   "fileType": "model",
+   "version": "2.0",
+   "name": "model.jaen.intgemm.alphas.bin",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "a9bf800679bba570520e1161d7b4fbfcb957add32ca35812134add85689752ad",
+    "size": 59504955,
+    "location": "main-workspace/translations-models/48d2ba29-c156-44b6-be26-d7ae1192a01b.bin"
+   }
+  },
+  {
+   "fromLang": "ko",
+   "toLang": "en",
+   "fileType": "lex",
+   "version": "2.0",
+   "name": "lex.50.50.koen.s2t.bin",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "471cd980c4ba08c240246f9361f64eb5d627848a135b5731d665f9efaa1e26ae",
+    "size": 8617080,
+    "location": "main-workspace/translations-models/9256bedc-fb5d-4a9c-8a20-476fc246a7cb.bin"
+   }
+  },
+  {
+   "fromLang": "ja",
+   "toLang": "en",
+   "fileType": "vocab",
+   "version": "2.0",
+   "name": "vocab.jaen.spm",
+   "filter_expression": "env.appinfo.OS != 'Android' || env.channel != 'release'",
+   "attachment": {
+    "hash": "5cb217758bae05877bb3f0c2f612e4e7c1e4cb03c10db11f4a47098d7ae62919",
+    "size": 1443222,
+    "location": "main-workspace/translations-models/ca178452-791a-489e-ba83-b90b9bfe6665.spm"
+   }
+  },
+  {
+   "fromLang": "ko",
+   "toLang": "en",
+   "fileType": "vocab",
+   "version": "2.0a1",
+   "name": "vocab.koen.spm",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly' || env.channel == 'beta'",
+   "attachment": {
+    "hash": "1c72b740ab793cdc3a8f16913dd6b4e806c77421077dd2d85edeb7be38418598",
+    "size": 1410063,
+    "location": "main-workspace/translations-models/0b22840b-f3be-4bbc-ac47-ddf02d8029d0.spm"
+   }
+  },
+  {
+   "fromLang": "ko",
+   "toLang": "en",
+   "fileType": "lex",
+   "version": "2.0a1",
+   "name": "lex.50.50.koen.s2t.bin",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly' || env.channel == 'beta'",
+   "attachment": {
+    "hash": "471cd980c4ba08c240246f9361f64eb5d627848a135b5731d665f9efaa1e26ae",
+    "size": 8617080,
+    "location": "main-workspace/translations-models/b02d145a-7f55-4ab1-abc8-581653df31d7.bin"
+   }
+  },
+  {
+   "fromLang": "ja",
+   "toLang": "en",
+   "fileType": "vocab",
+   "version": "2.0a1",
+   "name": "vocab.jaen.spm",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly' || env.channel == 'beta'",
+   "attachment": {
+    "hash": "5cb217758bae05877bb3f0c2f612e4e7c1e4cb03c10db11f4a47098d7ae62919",
+    "size": 1443222,
+    "location": "main-workspace/translations-models/d3bdd059-6b08-4d9d-82bb-e90d3413925f.spm"
+   }
+  },
+  {
+   "fromLang": "ja",
+   "toLang": "en",
+   "fileType": "lex",
+   "version": "2.0a1",
+   "name": "lex.50.50.jaen.s2t.bin",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly' || env.channel == 'beta'",
+   "attachment": {
+    "hash": "8f858a72fcbaa476c582577b04d6f5f89d645d2335b0b4a794c2706d4b1f75ff",
+    "size": 9346816,
+    "location": "main-workspace/translations-models/26ffe7a2-0c48-4a56-8157-6a14bce0556b.bin"
+   }
+  },
+  {
+   "fromLang": "ko",
+   "toLang": "en",
+   "fileType": "model",
+   "version": "2.0a1",
+   "name": "model.koen.intgemm.alphas.bin",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly' || env.channel == 'beta'",
+   "attachment": {
+    "hash": "1c902d6f7a8d7e3efe6ff4f7d4960a369957bca4ce2ce4a6e8572c231d525090",
+    "size": 59504955,
+    "location": "main-workspace/translations-models/d9a92d5a-3e74-49db-abef-0fce0fe55e54.bin"
+   }
+  },
+  {
+   "fromLang": "ja",
+   "toLang": "en",
+   "fileType": "model",
+   "version": "2.0a1",
+   "name": "model.jaen.intgemm.alphas.bin",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly' || env.channel == 'beta'",
+   "attachment": {
+    "hash": "a9bf800679bba570520e1161d7b4fbfcb957add32ca35812134add85689752ad",
+    "size": 59504955,
+    "location": "main-workspace/translations-models/879d6529-0fcc-4268-8b22-0a3f67e1ae12.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "sk",
+   "fileType": "vocab",
+   "version": "1.0a1",
+   "name": "vocab.ensk.spm",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly'",
+   "attachment": {
+    "hash": "cfa6a9e601d74686b117f041eb1ad9de94c34219110b67367d570a9e27026a46",
+    "size": 808888,
+    "location": "main-workspace/translations-models/16664cd5-a375-4570-abfe-a7e18e1a343a.spm"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "sk",
+   "fileType": "lex",
+   "version": "1.0a1",
+   "name": "lex.50.50.ensk.s2t.bin",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly'",
+   "attachment": {
+    "hash": "5cae8b042d1a7eb19cfcebd3bb45fafd2faf2a963a7693775079afdbf0393c9c",
+    "size": 3284256,
+    "location": "main-workspace/translations-models/4f01b825-b35a-4ec3-ac44-f7c4a6e2978a.bin"
+   }
+  },
+  {
+   "fromLang": "en",
+   "toLang": "sk",
+   "fileType": "model",
+   "version": "1.0a1",
+   "name": "model.ensk.intgemm.alphas.bin",
+   "filter_expression": "env.channel == 'default' || env.channel == 'nightly'",
+   "attachment": {
+    "hash": "6806173ad92e25de54bd3eed91248cddeff622dd9e8133dc956d39204c296395",
+    "size": 17141051,
+    "location": "main-workspace/translations-models/14d1bc01-c5fc-4479-a8a6-1c36199059d5.bin"
+   }
+  }
+ ]
+}

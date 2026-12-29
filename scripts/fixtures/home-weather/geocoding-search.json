@@ -1,0 +1,50 @@
+{
+  "results": [
+    {
+      "id": 108410,
+      "name": "الرياض",
+      "latitude": 24.68773,
+      "longitude": 46.72185,
+      "elevation": 612.0,
+      "feature_code": "PPLA",
+      "country_code": "SA",
+      "admin1_id": 108411,
+      "timezone": "Asia/Riyadh",
+      "population": 4205961,
+      "country_id": 102358,
+      "country": "المملكة العربية السعودية",
+      "admin1": "منطقة الرياض"
+    },
+    {
+      "id": 105343,
+      "name": "Jeddah",
+      "latitude": 21.54238,
+      "longitude": 39.19797,
+      "elevation": 12.0,
+      "feature_code": "PPLA",
+      "country_code": "SA",
+      "admin1_id": 104050,
+      "timezone": "Asia/Riyadh",
+      "population": 2867446,
+      "country_id": 102358,
+      "country": "Saudi Arabia",
+      "admin1": "Makkah Region"
+    },
+    {
+      "id": 292223,
+      "name": "دبي",
+      "latitude": 25.07725,
+      "longitude": 55.30927,
+      "elevation": 11.0,
+      "feature_code": "PPLA",
+      "country_code": "AE",
+      "admin1_id": 292224,
+      "timezone": "Asia/Dubai",
+      "population": 2956533,
+      "country_id": 290557,
+      "country": "الإمارات العربية المتحدة",
+      "admin1": "إمارة دبي"
+    }
+  ],
+  "generationtime_ms": 1.2
+}

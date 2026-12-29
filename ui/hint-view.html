@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <!-- The tip view (electron/hint-view.js): one small opaque view per window that draws a KINAN tip lying over a website. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- The motion system's tokens and reduced-motion net, like every KINAN window (the glide's length and curve come from the shell, kinan-hint.js). -->
+  <link rel="stylesheet" href="kinan-motion.css">
+  <link rel="stylesheet" href="hint-view.css">
+  <script src="hint-view.js"></script>
+</head>
+<body><div id="tip" role="tooltip"></div></body>
+</html>

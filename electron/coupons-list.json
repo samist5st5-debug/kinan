@@ -1,0 +1,29 @@
+{
+ "version": 2,
+ "updatedAt": "2026-12-12",
+ "note": "Fallback only. The codes tried at checkout come first from the coupon sites' open catalogues (electron/coupon-sources.js); this list holds codes a store published itself (none yet) and, last, generic candidates tried only for a store no source knows. A code is kept only if the order total drops. Updates are published next to the browser update feed as coupons.json with a detached Ed25519 signature (coupons.json.sig) and are verified with the same public key before they replace this list. 2026-12-12: the per-store entries were guesses (owner) and were removed.",
+ "generic": ["WELCOME10", "WELCOME15", "SAVE10", "SAVE15", "FIRST10", "NEW10", "HELLO10", "FREESHIP", "FREEDELIVERY"],
+ "stores": {
+  "amazon.sa": [],
+  "amazon.com": [],
+  "noon.com": [],
+  "extra.com": [],
+  "jarir.com": [],
+  "carrefourksa.com": [],
+  "panda.sa": [],
+  "luluhypermarket.com": [],
+  "nahdionline.com": [],
+  "al-dawaa.com": [],
+  "sivvi.com": [],
+  "namshi.com": [],
+  "ounass.com": [],
+  "shein.com": [],
+  "aliexpress.com": [],
+  "ebay.com": [],
+  "iherb.com": [],
+  "asos.com": [],
+  "hm.com": [],
+  "zara.com": [],
+  "ikea.com": []
+ }
+}

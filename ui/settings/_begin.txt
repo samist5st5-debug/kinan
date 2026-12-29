@@ -1,0 +1,3 @@
+'use strict';
+/* Original KINAN browser interface; Brave-inspired organization, no Brave assets. */
+window.KINAN_EXPERIENCE=function(h){

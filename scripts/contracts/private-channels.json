@@ -1,0 +1,1414 @@
+{
+ "account-add-to-tab": {
+  "module": "account-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "account-clear": {
+  "module": "accounts-ipc.js",
+  "writesProfile": false
+ },
+ "account-create": {
+  "module": "accounts-ipc.js",
+  "writesProfile": true
+ },
+ "account-delete": {
+  "module": "accounts-ipc.js",
+  "writesProfile": false
+ },
+ "account-detach": {
+  "module": "account-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "account-menu": {
+  "module": "account-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "account-recolor": {
+  "module": "accounts-ipc.js",
+  "writesProfile": false
+ },
+ "account-rename": {
+  "module": "accounts-ipc.js",
+  "writesProfile": false
+ },
+ "accounts-list": {
+  "module": "accounts-ipc.js",
+  "writesProfile": false
+ },
+ "activate": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "adblock-allowed-remove": {
+  "module": "adblock/adblock-ipc.js",
+  "writesProfile": false
+ },
+ "adblock-allowed-sites": {
+  "module": "adblock/adblock-ipc.js",
+  "writesProfile": false
+ },
+ "adblock-refresh": {
+  "module": "adblock/adblock-ipc.js",
+  "writesProfile": false
+ },
+ "adblock-report": {
+  "module": "adblock/adblock-ipc.js",
+  "writesProfile": false
+ },
+ "adblock-set-cookies": {
+  "module": "adblock/adblock-ipc.js",
+  "writesProfile": true
+ },
+ "adblock-set-enabled": {
+  "module": "adblock/adblock-ipc.js",
+  "writesProfile": false
+ },
+ "adblock-site-off": {
+  "module": "adblock/adblock-ipc.js",
+  "writesProfile": false
+ },
+ "adblock-status": {
+  "module": "adblock/adblock-ipc.js",
+  "writesProfile": false
+ },
+ "add-app": {
+  "module": "apps-ipc.js",
+  "writesProfile": false
+ },
+ "app-icon-refresh": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": true
+ },
+ "app-version": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "autofill-never-list": {
+  "module": "vault/autofill-ipc.js",
+  "writesProfile": false
+ },
+ "autofill-never-remove": {
+  "module": "vault/autofill-ipc.js",
+  "writesProfile": true
+ },
+ "autofill-save-response": {
+  "module": "vault/autofill-ipc.js",
+  "writesProfile": false
+ },
+ "autofill-settings": {
+  "module": "settings-ipc.js",
+  "writesProfile": false
+ },
+ "back": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "backup-export": {
+  "module": "backup-ipc.js",
+  "writesProfile": false
+ },
+ "backup-import": {
+  "module": "backup-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-bulk": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-copy-links": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-export": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-folder-create": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": true
+ },
+ "bookmark-folder-delete": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-folder-delete-tree": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-folder-rename": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-folder-reorder": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-import": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-move": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-remove": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": true
+ },
+ "bookmark-reorder-selected": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-save": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": true
+ },
+ "bookmark-undo": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bookmark-update": {
+  "module": "bookmark-ipc.js",
+  "writesProfile": false
+ },
+ "bounds": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "browser-import-run": {
+  "module": "chrome-import-ipc.js",
+  "writesProfile": false
+ },
+ "browser-import-sources": {
+  "module": "chrome-import-ipc.js",
+  "writesProfile": false
+ },
+ "browser-preference": {
+  "module": "app-preferences-ipc.js",
+  "writesProfile": true
+ },
+ "browser-settings-reset": {
+  "module": "app-preferences-ipc.js",
+  "writesProfile": false
+ },
+ "browser-vpn-reset": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "browser-vpn-state": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "canvas-close-tabs": {
+  "module": "canvas-ipc.js",
+  "writesProfile": false
+ },
+ "canvas-export": {
+  "module": "canvas-ipc.js",
+  "writesProfile": false
+ },
+ "canvas-group": {
+  "module": "canvas-ipc.js",
+  "writesProfile": false
+ },
+ "canvas-open-group": {
+  "module": "canvas-ipc.js",
+  "writesProfile": false
+ },
+ "canvas-open-tabs": {
+  "module": "canvas-ipc.js",
+  "writesProfile": false
+ },
+ "canvas-save": {
+  "module": "canvas-ipc.js",
+  "writesProfile": false
+ },
+ "canvas-save-session": {
+  "module": "canvas-ipc.js",
+  "writesProfile": false
+ },
+ "canvas-snapshot": {
+  "module": "canvas-ipc.js",
+  "writesProfile": false
+ },
+ "canvas-state": {
+  "module": "canvas-ipc.js",
+  "writesProfile": false
+ },
+ "capture-edit-export": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-edit-load": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-edit-save": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-folder-open": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-history": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-ocr": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-pin": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-prefs": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-prefs-set": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-record-cancel": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-record-save": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-record-start": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-screenshot": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "capture-select-region": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "chrome-import-bookmarks": {
+  "module": "chrome-import-ipc.js",
+  "writesProfile": false
+ },
+ "clear-all-site-data": {
+  "module": "cookies-ipc.js",
+  "writesProfile": false
+ },
+ "clear-browsing-data": {
+  "module": "browsing-data-ipc.js",
+  "writesProfile": false
+ },
+ "clear-on-exit-get": {
+  "module": "browsing-data-ipc.js",
+  "writesProfile": false
+ },
+ "clear-on-exit-set": {
+  "module": "browsing-data-ipc.js",
+  "writesProfile": true
+ },
+ "clear-site-data": {
+  "module": "cookies-ipc.js",
+  "writesProfile": false
+ },
+ "clipboard-clear": {
+  "module": "clipboard-ipc.js",
+  "writesProfile": false
+ },
+ "clipboard-get": {
+  "module": "clipboard-ipc.js",
+  "writesProfile": false
+ },
+ "clipboard-paste": {
+  "module": "clipboard-ipc.js",
+  "writesProfile": false
+ },
+ "clipboard-pin": {
+  "module": "clipboard-ipc.js",
+  "writesProfile": false
+ },
+ "clipboard-remove": {
+  "module": "clipboard-ipc.js",
+  "writesProfile": false
+ },
+ "clipboard-settings-set": {
+  "module": "clipboard-ipc.js",
+  "writesProfile": true
+ },
+ "close-site-group": {
+  "module": "account-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "close-tab": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "close-tabs": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "command-alias-set": {
+  "module": "command-bar-ipc.js",
+  "writesProfile": false
+ },
+ "command-aliases": {
+  "module": "command-bar-ipc.js",
+  "writesProfile": false
+ },
+ "command-close-window": {
+  "module": "command-bar-ipc.js",
+  "writesProfile": false
+ },
+ "command-gather": {
+  "module": "command-bar-ipc.js",
+  "writesProfile": false
+ },
+ "command-move-tabs": {
+  "module": "command-bar-ipc.js",
+  "writesProfile": false
+ },
+ "command-windows": {
+  "module": "command-bar-ipc.js",
+  "writesProfile": false
+ },
+ "cookie-remove": {
+  "module": "cookies-ipc.js",
+  "writesProfile": false
+ },
+ "cookies-for-site": {
+  "module": "cookies-ipc.js",
+  "writesProfile": false
+ },
+ "cookies-remove-site": {
+  "module": "cookies-ipc.js",
+  "writesProfile": false
+ },
+ "cookies-sites": {
+  "module": "cookies-ipc.js",
+  "writesProfile": false
+ },
+ "coupons-probe": {
+  "module": "coupons.js",
+  "writesProfile": false
+ },
+ "coupons-settings": {
+  "module": "coupons.js",
+  "writesProfile": true
+ },
+ "coupons-state": {
+  "module": "coupons.js",
+  "writesProfile": false
+ },
+ "coupons-try": {
+  "module": "coupons.js",
+  "writesProfile": false
+ },
+ "coupons-update": {
+  "module": "coupons.js",
+  "writesProfile": true
+ },
+ "default-browser-state": {
+  "module": "app-preferences-ipc.js",
+  "writesProfile": false
+ },
+ "diagnostics-export": {
+  "module": "diagnostics-ipc.js",
+  "writesProfile": false
+ },
+ "dns-set": {
+  "module": "dns-ipc.js",
+  "writesProfile": false
+ },
+ "dns-state": {
+  "module": "dns-ipc.js",
+  "writesProfile": false
+ },
+ "dns-test": {
+  "module": "dns-ipc.js",
+  "writesProfile": false
+ },
+ "download-control": {
+  "module": "download-ipc.js",
+  "writesProfile": false
+ },
+ "download-drag": {
+  "module": "download-ipc.js",
+  "writesProfile": false
+ },
+ "download-edit-image": {
+  "module": "download-ipc.js",
+  "writesProfile": false
+ },
+ "download-folder-choose": {
+  "module": "download-ipc.js",
+  "writesProfile": false
+ },
+ "download-icon": {
+  "module": "download-ipc.js",
+  "writesProfile": false
+ },
+ "download-open": {
+  "module": "download-ipc.js",
+  "writesProfile": false
+ },
+ "download-open-file": {
+  "module": "download-ipc.js",
+  "writesProfile": false
+ },
+ "download-preference": {
+  "module": "download-ipc.js",
+  "writesProfile": true
+ },
+ "download-remove": {
+  "module": "download-ipc.js",
+  "writesProfile": true
+ },
+ "download-retry": {
+  "module": "download-ipc.js",
+  "writesProfile": false
+ },
+ "download-source": {
+  "module": "download-ipc.js",
+  "writesProfile": false
+ },
+ "downloads-clear": {
+  "module": "download-ipc.js",
+  "writesProfile": true
+ },
+ "downloads-folder": {
+  "module": "download-ipc.js",
+  "writesProfile": false
+ },
+ "duplicate-tab": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "encrypted-select": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "encrypted-status": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "encrypted-toggle": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "feedback-email": {
+  "module": "diagnostics-ipc.js",
+  "writesProfile": false
+ },
+ "floating-action": {
+  "module": "floating/floating-browser-ipc.js",
+  "writesProfile": false
+ },
+ "floating-collapse": {
+  "module": "floating/floating-browser-ipc.js",
+  "writesProfile": false
+ },
+ "floating-navigate": {
+  "module": "floating/floating-browser-ipc.js",
+  "writesProfile": false
+ },
+ "floating-open": {
+  "module": "floating/floating-browser-ipc.js",
+  "writesProfile": false
+ },
+ "floating-toggle": {
+  "module": "floating/floating-browser-ipc.js",
+  "writesProfile": true
+ },
+ "forward": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "group-tab": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "group-tabs": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "hark-state": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "hark-toggle": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "history-forget": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "history-query": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "history-remove": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "history-remove-selected": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "history-retention-get": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "history-retention-set": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "home": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "kinan-vpn-action": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "kinan-vpn-free-config": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "kinan-vpn-import": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "kinan-vpn-remove": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "kinan-vpn-state": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "launch-app": {
+  "module": "apps-ipc.js",
+  "writesProfile": false
+ },
+ "league-crest": {
+  "module": "home-data-ipc.js",
+  "writesProfile": false
+ },
+ "league-data": {
+  "module": "home-data-ipc.js",
+  "writesProfile": false
+ },
+ "league-search": {
+  "module": "home-data-ipc.js",
+  "writesProfile": false
+ },
+ "league-standings": {
+  "module": "home-data-ipc.js",
+  "writesProfile": false
+ },
+ "league-teams": {
+  "module": "home-data-ipc.js",
+  "writesProfile": false
+ },
+ "login-session-preference": {
+  "module": "settings-ipc.js",
+  "writesProfile": true
+ },
+ "media-panel-clip": {
+  "module": "media-panel-ipc.js",
+  "writesProfile": false
+ },
+ "media-panel-clip-cancel": {
+  "module": "media-panel-ipc.js",
+  "writesProfile": false
+ },
+ "media-panel-clip-recover": {
+  "module": "media-panel-ipc.js",
+  "writesProfile": false
+ },
+ "media-panel-clip-reveal": {
+  "module": "media-panel-ipc.js",
+  "writesProfile": false
+ },
+ "media-panel-image-data": {
+  "module": "media-panel-ipc.js",
+  "writesProfile": false
+ },
+ "media-panel-list": {
+  "module": "media-panel-ipc.js",
+  "writesProfile": false
+ },
+ "media-panel-save": {
+  "module": "media-panel-ipc.js",
+  "writesProfile": false
+ },
+ "media-panel-save-zip": {
+  "module": "media-panel-ipc.js",
+  "writesProfile": false
+ },
+ "media-panel-screenshot-data": {
+  "module": "media-panel-ipc.js",
+  "writesProfile": false
+ },
+ "media-panel-video-control": {
+  "module": "media-panel-ipc.js",
+  "writesProfile": false
+ },
+ "move-tab-window": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "multi-download-remove": {
+  "module": "download-ipc.js",
+  "writesProfile": true
+ },
+ "mute-tab": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "navigate": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "network-diagnostics": {
+  "module": "diagnostics-ipc.js",
+  "writesProfile": false
+ },
+ "new-tab": {
+  "module": "app-preferences-ipc.js",
+  "writesProfile": false
+ },
+ "new-window": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "next-tab": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "note-delete": {
+  "module": "sessions-notes-ipc.js",
+  "writesProfile": false
+ },
+ "note-get": {
+  "module": "sessions-notes-ipc.js",
+  "writesProfile": false
+ },
+ "note-set": {
+  "module": "sessions-notes-ipc.js",
+  "writesProfile": false
+ },
+ "notes-export": {
+  "module": "sessions-notes-ipc.js",
+  "writesProfile": false
+ },
+ "notes-list": {
+  "module": "sessions-notes-ipc.js",
+  "writesProfile": false
+ },
+ "page-behavior-set": {
+  "module": "main.js",
+  "writesProfile": true
+ },
+ "page-find": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "page-print": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "page-zoom": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "page-zoom-step": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "pass-click": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-close": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-convert-image": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-copy-text": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-doc": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-download-thumb": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-editor-open": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-fetch-image": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-file-exists": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-folder-files": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-folder-read": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-font-bytes": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-fonts": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-image-editor": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-latest-screenshot": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-ocr": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-open-bytes": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-open-dialog": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-open-download": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-open-link": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-open-path": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-open-settings": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-open-url": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-paste-image": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-pick-files": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-pick-folder": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-print": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-recent-downloads": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-save": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-save-image": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-save-target": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-save-text": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-save-to": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-scan": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-scanners": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-signature-delete": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-signature-save": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-signatures": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-state": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-theme": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-translate": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "pdf-translate-google": {
+  "module": "pdf/pdf-editor-ipc.js",
+  "writesProfile": false
+ },
+ "performance-preference": {
+  "module": "app-preferences-ipc.js",
+  "writesProfile": true
+ },
+ "pin-tab": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "popup-allow-once": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "prayer-timings": {
+  "module": "home-data-ipc.js",
+  "writesProfile": false
+ },
+ "previous-tab": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "privacy-summary": {
+  "module": "browsing-data-ipc.js",
+  "writesProfile": false
+ },
+ "private": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "private-site-cookies": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "private-suggest": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "profile-update": {
+  "module": "app-preferences-ipc.js",
+  "writesProfile": true
+ },
+ "reader-prefs": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "reader-prefs-set": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": true
+ },
+ "reader-summarize": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "reader-summary-cancel": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "reader-toggle": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "reload": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "reload-tab": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "remove-app": {
+  "module": "apps-ipc.js",
+  "writesProfile": true
+ },
+ "reorder-tab": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "restore-tab": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "save-page": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "session-delete": {
+  "module": "sessions-notes-ipc.js",
+  "writesProfile": false
+ },
+ "session-open": {
+  "module": "sessions-notes-ipc.js",
+  "writesProfile": false
+ },
+ "session-rename": {
+  "module": "sessions-notes-ipc.js",
+  "writesProfile": false
+ },
+ "session-save": {
+  "module": "sessions-notes-ipc.js",
+  "writesProfile": false
+ },
+ "session-update": {
+  "module": "sessions-notes-ipc.js",
+  "writesProfile": false
+ },
+ "sessions-list": {
+  "module": "sessions-notes-ipc.js",
+  "writesProfile": false
+ },
+ "set-language": {
+  "module": "app-preferences-ipc.js",
+  "writesProfile": false
+ },
+ "shortcut-run": {
+  "module": "settings-ipc.js",
+  "writesProfile": false
+ },
+ "shortcuts-set": {
+  "module": "settings-ipc.js",
+  "writesProfile": false
+ },
+ "sidebar-layout": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "site-apps-install-current": {
+  "module": "site-apps-ipc.js",
+  "writesProfile": false
+ },
+ "site-apps-install-url": {
+  "module": "site-apps-ipc.js",
+  "writesProfile": false
+ },
+ "site-apps-list": {
+  "module": "site-apps-ipc.js",
+  "writesProfile": false
+ },
+ "site-apps-open": {
+  "module": "site-apps-ipc.js",
+  "writesProfile": false
+ },
+ "site-apps-uninstall": {
+  "module": "site-apps-ipc.js",
+  "writesProfile": false
+ },
+ "site-dark-mode": {
+  "module": "site-dark-ipc.js",
+  "writesProfile": false
+ },
+ "site-dark-set": {
+  "module": "site-dark-ipc.js",
+  "writesProfile": false
+ },
+ "site-dark-sites": {
+  "module": "site-dark-ipc.js",
+  "writesProfile": false
+ },
+ "site-icon": {
+  "module": "apps-ipc.js",
+  "writesProfile": false
+ },
+ "site-icon-cached": {
+  "module": "apps-ipc.js",
+  "writesProfile": false
+ },
+ "site-permission-get": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "site-permission-set": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "site-permissions-list": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "site-permissions-reset": {
+  "module": "history-permissions-ipc.js",
+  "writesProfile": false
+ },
+ "site-style-delete": {
+  "module": "site-style-ipc.js",
+  "writesProfile": false
+ },
+ "site-style-delete-all": {
+  "module": "site-style-ipc.js",
+  "writesProfile": true
+ },
+ "site-style-enable": {
+  "module": "site-style-ipc.js",
+  "writesProfile": false
+ },
+ "site-style-export": {
+  "module": "site-style-ipc.js",
+  "writesProfile": false
+ },
+ "site-style-get": {
+  "module": "site-style-ipc.js",
+  "writesProfile": false
+ },
+ "site-style-import": {
+  "module": "site-style-ipc.js",
+  "writesProfile": false
+ },
+ "site-style-list": {
+  "module": "site-style-ipc.js",
+  "writesProfile": false
+ },
+ "site-style-pick": {
+  "module": "site-style-ipc.js",
+  "writesProfile": false
+ },
+ "site-style-pick-cancel": {
+  "module": "site-style-ipc.js",
+  "writesProfile": false
+ },
+ "site-style-save": {
+  "module": "site-style-ipc.js",
+  "writesProfile": false
+ },
+ "site-style-state": {
+  "module": "site-style-ipc.js",
+  "writesProfile": false
+ },
+ "site-text-scale-set": {
+  "module": "site-style-ipc.js",
+  "writesProfile": true
+ },
+ "split-view": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "sticky-notes-get": {
+  "module": "sticky-notes-ipc.js",
+  "writesProfile": false
+ },
+ "sticky-notes-set": {
+  "module": "sticky-notes-ipc.js",
+  "writesProfile": false
+ },
+ "stop-loading": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "system-default-apps": {
+  "module": "app-preferences-ipc.js",
+  "writesProfile": false
+ },
+ "system-info": {
+  "module": "app-preferences-ipc.js",
+  "writesProfile": false
+ },
+ "tab-preview": {
+  "module": "capture/capture-ipc.js",
+  "writesProfile": false
+ },
+ "theme-export": {
+  "module": "theme-ipc.js",
+  "writesProfile": false
+ },
+ "theme-import": {
+  "module": "theme-ipc.js",
+  "writesProfile": false
+ },
+ "translate-hint": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-hint-cancel": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-hint-download": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-hint-never": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-never-site-remove": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-packs-catalog": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-packs-install": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-packs-list": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-packs-open-folder": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-packs-remove": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-page": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-settings": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": false
+ },
+ "translate-settings-set": {
+  "module": "page-tools-ipc.js",
+  "writesProfile": true
+ },
+ "ui-overlay": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "ui-preferences": {
+  "module": "settings-ipc.js",
+  "writesProfile": false
+ },
+ "ui-preferences-set": {
+  "module": "settings-ipc.js",
+  "writesProfile": true
+ },
+ "ui-storage-recovery": {
+  "module": "settings-ipc.js",
+  "writesProfile": false
+ },
+ "update-feed-cancel": {
+  "module": "update-feed-ipc.js",
+  "writesProfile": false
+ },
+ "update-feed-check": {
+  "module": "update-feed-ipc.js",
+  "writesProfile": false
+ },
+ "update-feed-download": {
+  "module": "update-feed-ipc.js",
+  "writesProfile": false
+ },
+ "update-feed-install": {
+  "module": "update-feed-ipc.js",
+  "writesProfile": false
+ },
+ "update-feed-state": {
+  "module": "update-feed-ipc.js",
+  "writesProfile": false
+ },
+ "update-group": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "vault-duplicates": {
+  "module": "vault/vault-ipc.js",
+  "writesProfile": false
+ },
+ "vault-import-passwords": {
+  "module": "vault/vault-ipc.js",
+  "writesProfile": false
+ },
+ "vault-list": {
+  "module": "vault/vault-ipc.js",
+  "writesProfile": false
+ },
+ "vault-password-action": {
+  "module": "vault/vault-ipc.js",
+  "writesProfile": false
+ },
+ "vault-remove": {
+  "module": "vault/vault-ipc.js",
+  "writesProfile": false
+ },
+ "vault-remove-duplicates": {
+  "module": "vault/vault-ipc.js",
+  "writesProfile": false
+ },
+ "vault-save": {
+  "module": "vault/vault-ipc.js",
+  "writesProfile": false
+ },
+ "video-skip-current": {
+  "module": "video-skip-ipc.js",
+  "writesProfile": false
+ },
+ "video-skip-jump": {
+  "module": "video-skip-ipc.js",
+  "writesProfile": false
+ },
+ "video-skip-set": {
+  "module": "video-skip-ipc.js",
+  "writesProfile": false
+ },
+ "video-skip-settings": {
+  "module": "video-skip-ipc.js",
+  "writesProfile": false
+ },
+ "video-subtitles-clear-cache": {
+  "module": "subtitles/video-subtitles-ipc.js",
+  "writesProfile": false
+ },
+ "video-subtitles-set": {
+  "module": "subtitles/video-subtitles-ipc.js",
+  "writesProfile": false
+ },
+ "video-subtitles-settings": {
+  "module": "subtitles/video-subtitles-ipc.js",
+  "writesProfile": false
+ },
+ "vpn-action": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "vpn-open-settings": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "vpn-profiles": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "vpn-split-set": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "vpn-split-state": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "wallpaper-folder-choose": {
+  "module": "wallpaper-folder-ipc.js",
+  "writesProfile": false
+ },
+ "wallpaper-folder-clear": {
+  "module": "wallpaper-folder-ipc.js",
+  "writesProfile": true
+ },
+ "wallpaper-folder-image": {
+  "module": "wallpaper-folder-ipc.js",
+  "writesProfile": false
+ },
+ "wallpaper-folder-state": {
+  "module": "wallpaper-folder-ipc.js",
+  "writesProfile": false
+ },
+ "wallpaper-online-photo": {
+  "module": "wallpaper-online-ipc.js",
+  "writesProfile": false
+ },
+ "warp-action": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "warp-open-client": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "warp-open-download": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "warp-status": {
+  "module": "vpn/vpn-ipc.js",
+  "writesProfile": false
+ },
+ "weather-city-search": {
+  "module": "home-data-ipc.js",
+  "writesProfile": false
+ },
+ "weather-city-set": {
+  "module": "home-data-ipc.js",
+  "writesProfile": false
+ },
+ "weather-data": {
+  "module": "home-data-ipc.js",
+  "writesProfile": false
+ },
+ "weather-locate": {
+  "module": "home-data-ipc.js",
+  "writesProfile": false
+ },
+ "window-close": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "window-exit-fullscreen": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "window-fullscreen": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "window-minimize": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ },
+ "window-snap": {
+  "module": "snap-layouts-ipc.js",
+  "writesProfile": false
+ },
+ "window-snap-layouts": {
+  "module": "snap-layouts-ipc.js",
+  "writesProfile": false
+ },
+ "window-toggle-maximize": {
+  "module": "window-tabs-ipc.js",
+  "writesProfile": false
+ }
+}

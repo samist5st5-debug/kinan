@@ -1,0 +1,2 @@
+*.txt -text
+hosts-provenance.json text eol=lf

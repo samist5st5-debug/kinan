@@ -1,0 +1,9 @@
+/* Glassline (2026-12-16): the search field and each visit are glass capsules like the downloads rows; same 16px inset. */
+#query{flex:none;margin:0 16px 10px}#list{display:grid;align-content:start;gap:8px;padding-inline:16px}#list .visit{place-items:center start}
+.visit{width:100%!important;height:auto!important;display:grid!important;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;text-align:start;padding-block:6px!important;padding-inline:6px 16px!important;border-radius:var(--r-md)!important;background:var(--g-glass)!important;border:var(--g-glass-line)!important;box-shadow:var(--g-cap-hi)}
+.visit:hover{background:var(--g-glass-hover)!important}
+.visit .icon{display:grid;place-items:center;width:34px;height:34px;border-radius:var(--r-sm);background:rgb(255 255 255 / .14);border:1px solid rgb(255 255 255 / .16);font-size:15px;font-weight:600}
+.visit img{width:20px;height:20px;object-fit:contain;border-radius:calc(5px * var(--r-k))}
+.visit .name{min-width:0;max-width:100%;justify-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--g-ink);unicode-bidi:plaintext}
+.visit time{font-size:12px;color:var(--g-sec);align-self:center;white-space:nowrap}
+#clear.armed{background:color-mix(in srgb,var(--danger) 40%,transparent)!important}

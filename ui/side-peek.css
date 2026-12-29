@@ -1,0 +1,7 @@
+/* The sidebar's peek view (electron/side-peek-view.js, ui/side-peek.js): transparent everywhere the bar's picture is not. */
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:transparent;user-select:none;-webkit-user-drag:none;cursor:default}
+#bar{position:absolute;top:0;left:0;will-change:transform}
+#bar.parked{visibility:hidden}
+#rest{position:absolute;top:0;left:0;display:block;pointer-events:none}
+.hot{position:absolute;background-repeat:no-repeat;opacity:0;pointer-events:none}
+.hot.on{opacity:1}

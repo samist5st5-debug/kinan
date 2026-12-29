@@ -1,0 +1,16 @@
+{
+  "latitude": 24.6877,
+  "longitude": 46.7219,
+  "generationtime_ms": 0.22,
+  "utc_offset_seconds": 10800,
+  "timezone": "Asia/Riyadh",
+  "timezone_abbreviation": "+03",
+  "elevation": 612.0,
+  "current": {
+    "time": "2026-11-12T12:00",
+    "interval": 3600,
+    "dust": 18.5,
+    "pm10": 34.2,
+    "us_aqi": 52
+  }
+}

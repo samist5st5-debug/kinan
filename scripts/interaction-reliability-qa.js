@@ -1,0 +1,53 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'..'),main=fs.readFileSync(path.join(root,'electron/main.js'),'utf8')+require('./ipc-modules-source.js');
+const H=require('../electron/browsing-history.js'),V=require('../electron/video-skip.js');
+for(const title of ['',null,'Loading','جارٍ التحميل…','تبويب جديد'])assert.equal(H.titleFor('https://site.test/path',title),'site.test');
+const first={url:'https://site.test/a',title:'site.test'},second={url:'https://site.test/a',title:'Second visit'},history=[second,first];
+assert(H.updateVisit(history,first,first.url,'Actual first title'));
+assert.equal(second.title,'Second visit','a late title updates only its own visit');
+assert(!H.updateVisit(history,first,'https://site.test/b','Wrong page'));
+history.pop();assert(!H.updateVisit(history,first,first.url,'Deleted visit must stay deleted'));
+const sourceURL='https://sample-user:fixture-pass@example.test/path?view=list#top';
+const noCredentials='https://example.test/path?view=list#top';
+const saved=H.makeVisit(sourceURL,sourceURL,123);
+assert.deepEqual(saved,{url:noCredentials,title:noCredentials,at:123});
+assert(H.updateVisit([saved],saved,sourceURL,'Example'));
+assert.equal(saved.title,'Example');
+assert.equal(H.makeVisit(noCredentials,'Unchanged').url,noCredentials);
+const legacyVisit={url:sourceURL,title:'Read '+sourceURL,at:42,custom:'keep'};
+const keepVisit={url:'file:///document.txt',title:'  Preserve current label  '};
+const stableTitle={...legacyVisit,title:'  Preserve unrelated title  '};
+const importedFixture=[legacyVisit,keepVisit,stableTitle];
+const recoveredHistory=H.sanitizeLoadedHistory(importedFixture);
+assert.deepEqual(recoveredHistory[0],{...legacyVisit,url:noCredentials,title:'Read '+noCredentials});
+assert.equal(recoveredHistory[1],keepVisit);
+assert.equal(recoveredHistory[2].title,stableTitle.title);
+assert.equal(importedFixture[0].url,sourceURL,'keep an input recovery snapshot untouched');
+assert.equal(H.sanitizeLoadedHistory(recoveredHistory),recoveredHistory,'unchanged history keeps its identity');
+assert.equal(V.sanitizeSegment({segment:[12,12],category:'poi_highlight',actionType:'poi'}).segment[0],12);
+assert.equal(V.sanitizeSegment({segment:[12,12],category:'sponsor',actionType:'skip'}),null);
+assert.equal(V.sanitizeSegment({segment:[1,4],category:'unknown'}),null);
+const state=main.slice(main.indexOf('function state(p)'),main.indexOf('function saveSessionWindows()'));
+assert(state.includes('vaultEntryCount()'),'notifications do not decrypt the vault every time');
+// Exercise the original notification function: a burst produces one latest snapshot.
+let sends=[],queue=[],versions=0;
+const profile={tabs:[],groups:[],win:{isDestroyed:()=>false,webContents:{isDestroyed:()=>false,send:(_name,value)=>sends.push(value)}}};
+const ctx={SITES:{arrange:x=>x},arrangeGroups(){},scheduleSessionSave(){},state:()=>++versions,setImmediate:fn=>queue.push(fn)};
+vm.createContext(ctx);
+vm.runInContext(main.slice(main.indexOf('function notify(p)'),main.indexOf('const {resizeView,')),ctx);
+for(let i=0;i<100;i++)ctx.notify(profile);
+assert.equal(queue.length,1);queue.shift()();assert.deepEqual(sends,[1]);
+ctx.notify(profile);profile.win.isDestroyed=()=>true;queue.shift()();assert.equal(sends.length,1,'a queued update does not access a closed window');
+const preload=fs.readFileSync(path.join(root,'electron/page-preload.js'),'utf8');
+assert(preload.includes("ipcRenderer.sendSync('kinan:page-control-click',{kind,top:window===window.top})"));
+assert(preload.includes('if(!event.isTrusted)return;'),'synthetic page events do not authorize windows');
+// Electron sends the first assigned synchronous reply, so a preliminary false is incorrect.
+let controlHandler;const controlOwner={tab:{}},trusted={};
+const controlSource=main.slice(main.indexOf("onPage('kinan:page-control-click'"),main.indexOf("onPage('kinan:page-link-intent'"));
+vm.runInNewContext(controlSource,{URL,store:{},onPage:(_name,handler)=>{controlHandler=handler},findBrowserPageOwner:sender=>sender===trusted?controlOwner:null});
+for(const [sender,expected] of [[trusted,true],[{},false]]){let writes=0,first;const event={sender};Object.defineProperty(event,'returnValue',{set:value=>{if(writes++===0)first=value}});controlHandler(event,{kind:'control',top:true});assert.equal(writes,1);assert.equal(!!first,expected);if(expected)assert.equal(first.noPing,true,'tracking pings are dropped by default')}
+assert.equal(JSON.stringify(controlOwner.tab.controlClick),JSON.stringify({frame:'',top:true,kind:'control'}),'a click on the page itself, a real control');
+assert(controlOwner.tab.controlClickAt>0);
+
+console.log('PASS interaction reliability: visit-bound titles, deleted-visit protection, temporary title repair, valid highlight points, notification burst coalescing/closed-window safety and synchronous trusted-control acknowledgement.');

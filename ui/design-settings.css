@@ -1,0 +1,291 @@
+/* KINAN Design v2 — Settings and the Customize window (docs/design-v2-spec.md §4–§6). Loaded LAST, after design-v2.css
+   and design-tabs.css. The navigation column sits on its own background (--surface-2) and
+   the content panel on --surface; the selected item is one shared indicator (.kx-flow, placeFlow in kinan-experience.js)
+   with the panel's fill that joins the panel with two concave corners on the content side, like the active tab. Tokens
+   come from design-v2.css; every one has a fallback so this file stands alone. Logical properties only (Arabic is the
+   reference, English its mirror). */
+:is(#settingsView,.kx-customizer,#bookmarkExplorerView,#kinanSetup){
+  --ds-nav:var(--surface-2);--ds-fill:var(--surface);--ds-line:var(--border);
+  /* Corners: the shared family (kinan-motion.css): rows and the flow's concave joints --zen-r-in, the sheet --zen-r-card. */
+  --ds-flow-r:var(--zen-r-in);--ds-item-r:var(--zen-r-in);--ds-sheet-r:var(--zen-r-card);
+  --ds-hover:color-mix(in oklch,var(--text) 7%,transparent);
+  --ds-enter-x:-6px;
+  --hover-bg:var(--ds-hover);
+  /* Cards inside the panel: the panel's own fill, a hairline and the first elevation, never a coloured shadow. */
+  --card-r:var(--r-lg,16px);--card-bg:var(--ds-fill);--card-edge:var(--ds-line);--card-shadow:var(--elev-1,0 1px 2px rgb(0 0 0 / .05));
+}
+html[dir="rtl"] :is(#settingsView,.kx-customizer){--ds-enter-x:6px}
+body.kx-high-contrast :is(#settingsView,.kx-customizer,#bookmarkExplorerView){--ds-nav:var(--surface);--ds-fill:var(--surface);--ds-line:var(--border-strong)}
+
+/* ---------- The shared indicator ---------- */
+.kx-flow{position:absolute;top:0;inset-inline:10px 0;z-index:0;pointer-events:none;background:var(--ds-fill);
+  border-start-start-radius:var(--ds-item-r);border-end-start-radius:var(--ds-item-r);
+  transition:translate var(--t-med) var(--ease-spring),height var(--t-med) var(--ease-settle)}
+.kx-flow[hidden]{display:none}
+.kx-flow::before,.kx-flow::after{content:"";position:absolute;inset-inline-end:0;width:var(--ds-flow-r);height:var(--ds-flow-r)}
+.kx-flow::before{bottom:100%}
+.kx-flow::after{top:100%}
+/* The fill hugs the corner next to the panel; the quarter circle is cut from the nav side. */
+html[dir="ltr"] .kx-flow::before{background:radial-gradient(circle at 0 0,transparent calc(var(--ds-flow-r) - .5px),var(--ds-fill) var(--ds-flow-r))}
+html[dir="ltr"] .kx-flow::after{background:radial-gradient(circle at 0 100%,transparent calc(var(--ds-flow-r) - .5px),var(--ds-fill) var(--ds-flow-r))}
+html[dir="rtl"] .kx-flow::before{background:radial-gradient(circle at 100% 0,transparent calc(var(--ds-flow-r) - .5px),var(--ds-fill) var(--ds-flow-r))}
+html[dir="rtl"] .kx-flow::after{background:radial-gradient(circle at 100% 100%,transparent calc(var(--ds-flow-r) - .5px),var(--ds-fill) var(--ds-flow-r))}
+.kx-flow.kx-flow-still{transition:none}
+.kx-flow.kx-flow-move{animation:kx-flow-stretch var(--t-med) var(--ease-settle)}
+@keyframes kx-flow-stretch{40%{scale:1 1.06}}
+/* A newly opened section slides in 6px from the navigation side. */
+.kx-flow-enter{animation:kx-flow-enter var(--t-med) var(--ease-settle) both}
+@keyframes kx-flow-enter{from{opacity:0;translate:var(--ds-enter-x) 0}}
+
+/* ---------- Navigation items (Settings and Customize share one recipe) ---------- */
+:is(#settingsView #kxSettingsNav,#customizeModal .kx-studio .kx-studio-nav) :is(button[role="tab"],button[data-kx-custom]){
+  position:relative;z-index:1;display:flex;align-items:center;gap:10px;box-sizing:border-box;height:36px;min-height:36px;
+  margin:0 10px;padding:0 12px;border:0;border-radius:var(--ds-item-r);background:transparent;color:var(--text);
+  font:inherit;font-size:13px;font-weight:500;text-align:start;box-shadow:none;transition:background-color var(--t-fast) var(--ease-settle),color var(--t-fast) var(--ease-settle)
+}
+/* Hover and press: the shared gliding highlight (kinan-motion.js AUTO hosts); the chosen item: the flow indicator's fill
+   with the legal-switch ink and weight (owner 2026-12-19/21). */
+:is(#settingsView #kxSettingsNav,#customizeModal .kx-studio .kx-studio-nav) :is(button[role="tab"],button[data-kx-custom]).selected{background:transparent;color:var(--km-on-ink);font-weight:600}
+:is(#settingsView #kxSettingsNav,#customizeModal .kx-studio .kx-studio-nav) :is(button[role="tab"],button[data-kx-custom]).selected :is(.kx-settings-nav-icon,.kx-custom-nav-icon){color:var(--accent-text)}
+:is(.kx-settings-nav-icon,.kx-custom-nav-icon){flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;color:var(--icon-ink,var(--muted))}
+:is(.kx-settings-nav-icon,.kx-custom-nav-icon) svg{width:16px;height:16px}
+
+/* ---------- Bookmarks: the same sheet and navigation recipe (sami, 2026-11-26) ---------- */
+#bookmarkExplorerView .bm-toolbar{border-bottom:0;min-height:60px;padding:10px 26px}
+#bookmarkExplorerView .bm-workspace{margin:0 18px 16px;background:var(--ds-nav);border:1px solid var(--ds-line);border-radius:var(--ds-sheet-r);box-shadow:var(--elev-1,0 1px 2px rgb(0 0 0 / .05))}
+#bookmarkExplorerView .bm-sidebar{position:relative;padding:14px 0;background:none;border:0;scrollbar-width:none}
+#bookmarkExplorerView .bm-sidebar>*+*{margin-block-start:2px}
+#bookmarkExplorerView .bm-sidebar>.bm-folder{width:calc(100% - 20px);margin-inline:10px}
+#bookmarkExplorerView .bm-folder-wrap{margin-inline:10px 6px}
+#bookmarkExplorerView .bm-sidebar :is(.bm-folder,.bm-tree-toggle,.bm-folder-edit-btn){position:relative;z-index:1}
+#bookmarkExplorerView .bm-sidebar .bm-folder{gap:10px;height:36px;min-height:36px;padding:0 12px;border-radius:var(--ds-item-r);font-weight:500;transition:background-color var(--t-fast) var(--ease-settle)}
+#bookmarkExplorerView .bm-sidebar .bm-folder.selected{background:transparent;color:var(--km-on-ink);font-weight:600}
+#bookmarkExplorerView .bm-sidebar .bm-folder.selected>span:first-child{color:var(--accent-text)}
+#bookmarkExplorerView .bm-sidebar .bm-folder.selected small{color:inherit}
+#bookmarkExplorerView .bm-sidebar .bm-folder-name{font-size:13px}
+#bookmarkExplorerView .bm-pane{padding:18px 22px 6px;background:var(--ds-fill);border-start-end-radius:var(--ds-sheet-r);border-end-end-radius:var(--ds-sheet-r)}
+#bookmarkExplorerView .bm-search{max-width:none}
+#bookmarkExplorerView .bm-location{padding-block:14px 10px;font-size:15px;font-weight:700}
+/* Icons: even tiles, the site's mark on its own chip; a tile's menu shows with the pointer or the keyboard. */
+#bookmarkExplorerView .bm-grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;padding:2px}
+#bookmarkExplorerView .bm-grid .bm-item{min-height:114px;padding:16px 10px 12px;border:1px solid var(--ds-line);border-radius:var(--r-lg,16px);background:color-mix(in oklch,var(--ds-nav) 55%,var(--ds-fill))}
+#bookmarkExplorerView .bm-grid .bm-item:hover{background:linear-gradient(var(--km-hl),var(--km-hl)),color-mix(in oklch,var(--ds-nav) 55%,var(--ds-fill));border-color:var(--border-strong)}
+#bookmarkExplorerView .bm-grid .bm-item:active{background:linear-gradient(var(--km-press),var(--km-press)),color-mix(in oklch,var(--ds-nav) 55%,var(--ds-fill))}
+#bookmarkExplorerView .bm-grid .bm-name{gap:10px}
+#bookmarkExplorerView .bm-grid .bm-icon{width:44px;height:44px;flex-basis:44px;border-radius:calc(12px*var(--r-k,1));background:var(--ds-fill);box-shadow:inset 0 0 0 1px var(--ds-line);font-size:17px}
+#bookmarkExplorerView .bm-grid .bm-item-actions{opacity:0}
+#bookmarkExplorerView .bm-grid .bm-item:is(:hover,:focus-within,.selected) .bm-item-actions{opacity:1}
+@media(max-width:700px){#bookmarkExplorerView .bm-workspace{margin:0 8px 8px}#bookmarkExplorerView .bm-toolbar{padding:8px 14px}#bookmarkExplorerView .bm-pane{padding:12px 12px 4px}}
+
+/* ---------- Settings: one sheet, the column then the panel ---------- */
+#settingsView .kx-settings-layout{gap:0;align-items:stretch;background:var(--ds-nav);border:1px solid var(--ds-line);border-radius:var(--ds-sheet-r);box-shadow:var(--elev-1,0 1px 2px rgb(0 0 0 / .05))}
+#settingsView #kxSettingsNav.kx-settings-nav{position:sticky;top:0;align-self:start;gap:2px;margin:0;padding:14px 0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;
+  scrollbar-width:none;box-sizing:border-box;max-height:calc(100vh - 262px)}
+#settingsView #kxSettingsNav :is(.kx-settings-nav-heading,.kx-settings-nav-toggle){margin-inline:10px;padding:12px 12px 4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+#settingsView #kxSettingsNav .kx-settings-nav-toggle{width:auto;height:auto;min-height:0;border-radius:var(--ds-item-r)}
+#settingsView #kxSettingsNav .kx-settings-nav-toggle:hover{background:var(--ds-hover);color:var(--text)}
+#settingsView #kxSettingsNav .kx-settings-nav-sep{margin:8px 22px 2px;background:var(--ds-line)}
+/* The whole list fits the sheet (owner 2026-12-10): the column takes the sheet's height and the rows share it, 36px each down to 28px,
+   so Default browser and Advanced settings show without scrolling. Opening Advanced adds rows; past 28px it scrolls as before. */
+@media (min-width:701px){
+  #settingsView #kxSettingsNav.kx-settings-nav{height:calc(100vh - 262px);padding-block:8px}
+  #settingsView #kxSettingsNav button[role="tab"]{flex:1 1 36px;height:auto;min-height:28px;max-height:36px}
+  #settingsView #kxSettingsNav :is(.kx-settings-nav-heading,.kx-settings-nav-toggle){flex:none;padding-top:9px}
+  #settingsView #kxSettingsNav .kx-settings-nav-heading:first-child{padding-top:2px}
+  #settingsView #kxSettingsNav .kx-settings-nav-sep{flex:none;margin-block:6px 0}
+}
+/* Short windows (owner 2026-12-10: a 1366x768 laptop, or 1920x1080 at 150%): the page spends less on its own margins and the rows
+   go down to 24px with no gap. Under 720px the group titles step aside (the separators still split the groups), so the whole list,
+   Advanced settings included, still shows without scrolling. */
+@media (min-width:701px) and (max-height:820px){
+  #settingsView{padding-top:12px;padding-bottom:16px}
+  #settingsView .kx-settings-header{margin-block-end:8px}
+  #settingsView #kxSettingsNav.kx-settings-nav{height:calc(100vh - 212px);max-height:calc(100vh - 212px);gap:0;padding-block:4px}
+  #settingsView #kxSettingsNav button[role="tab"]{min-height:24px}
+  #settingsView #kxSettingsNav :is(.kx-settings-nav-heading,.kx-settings-nav-toggle){padding-top:5px}
+  #settingsView #kxSettingsNav .kx-settings-nav-sep{margin-block:4px}
+}
+@media (min-width:701px) and (max-height:720px){
+  #settingsView #kxSettingsNav .kx-settings-nav-heading:not(.kx-settings-nav-toggle){display:none}
+}
+#settingsView #kxSettingsNav #kxSettingsNoResults{margin:8px 22px}
+#settingsView .kx-settings-main{justify-self:stretch;width:auto;min-width:0;min-height:100%;box-sizing:border-box;background:var(--ds-fill);
+  padding:22px max(32px,calc((100% - 760px) / 2)) 56px;border-start-end-radius:var(--ds-sheet-r);border-end-end-radius:var(--ds-sheet-r)}
+#settingsView .kx-settings-main>h2{margin:4px 0 18px;font-size:18px;font-weight:700}
+/* align-content:start: drawSettings holds the old min-height for 900ms while a page is redrawn; on a grid with the default
+   `normal` alignment that spare height stretched the rows (the legal tab switch became a full-height column). */
+#settingsView #kxSettingsContent{gap:14px;align-content:start}
+
+/* ---------- Customize window (§5: L dialog 760px, capped at 92vw × 88vh) ---------- */
+#customizeModal .modal{width:min(760px,92vw);height:min(720px,88vh);max-height:none;border-radius:var(--r-xl)}
+#customizeModal .kx-studio .kx-studio-nav{position:relative;padding:12px 0;gap:2px;background:var(--ds-nav);border:0;box-shadow:none;backdrop-filter:none;scrollbar-width:none}
+#customizeModal .kx-studio .kx-studio-nav .kx-custom-title{padding:4px 22px 10px;font-size:15px;font-weight:600}
+#customizeModal .kx-studio .kx-studio-nav .kx-custom-heading{padding:8px 22px 4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+#customizeModal .kx-studio .kx-studio-main{background:var(--ds-fill);padding:0 16px}
+#customizeModal .kx-studio .kx-studio-head{height:52px;flex:0 0 52px;padding:0 4px}
+#customizeModal .kx-studio .kx-studio-head h2{font-size:15px;font-weight:600}
+#customizeModal .kx-studio .kx-custom-close{width:32px;height:32px;border-radius:var(--ds-item-r)}
+#customizeModal .kx-studio .kx-custom-close:hover{background:var(--ds-hover)}
+#customizeModal .kx-studio .kx-studio-reset{min-height:32px;border-radius:var(--ds-item-r);border-color:var(--ds-line)}
+
+/* ---------- Choices drawn by pick() (chips) and segmented() ---------- */
+:is(:is(#settingsView,.kx-customizer) section.kx-group,#kinanSetup) .kx-choices>button:is([class=""],[class="selected"]){
+  min-height:32px;padding:0 14px;border:1px solid var(--ds-line);border-radius:var(--ds-item-r);background:transparent;color:var(--text);font:inherit;font-size:13px;box-shadow:none
+}
+:is(:is(#settingsView,.kx-customizer) section.kx-group,#kinanSetup) .kx-choices>button[class=""]:hover{background:var(--ds-hover)}
+:is(:is(#settingsView,.kx-customizer) section.kx-group,#kinanSetup) .kx-choices>button[class="selected"]{background:var(--km-on-bg);color:var(--km-on-ink);border-color:transparent;box-shadow:var(--km-on-shadow);font-weight:600}
+
+/* ---------- Modes: Light / Dark / System tiles, each a small drawing of KINAN in that mode ---------- */
+.kx-mode-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px var(--card-pad,18px)}
+/* Choice cards (the Light / Dark / Device tiles, Home's search engines, Home's card styles, setup's search engines): hover and press are the shared
+   gliding highlight (kinan-motion.js AUTO hosts); the cards sit on the quiet track fill with no frame and the chosen card wears
+   the legal-switch look, kept under the pointer (kinan-motion.css §15). */
+.kx-mode-tile{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;padding:6px 6px 8px;color:var(--text);font:inherit;cursor:pointer}
+:is(.kx-mode-tile,:is(.search-engine-grid,.ks-engines)>.engine-option,.kx-card-modes>.kx-card-mode){border:1px solid transparent;border-radius:var(--zen-r-in);background:var(--km-choice-rest);
+  transition:background-color var(--t-fast) var(--ease-settle),border-color var(--t-fast) var(--ease-settle)}
+:is(.kx-mode-tile,:is(.search-engine-grid,.ks-engines)>.engine-option,.kx-card-modes>.kx-card-mode).selected{background:var(--km-pick-bg);border-color:var(--km-pick-line);box-shadow:none}
+:is(:is(.search-engine-grid,.ks-engines)>.engine-option,.kx-card-modes>.kx-card-mode).selected{color:var(--km-on-ink);font-weight:600}
+.kx-mode-art{display:grid;grid-template-rows:10px 10px minmax(0,1fr);aspect-ratio:16/10;border-radius:var(--r-xs,6px);overflow:hidden;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .08)}
+.kx-mode-art i{display:block;min-width:0}
+.kx-mode-art .ma-tabs{background:var(--ma-tabs);display:flex;align-items:flex-end;padding-inline-start:8px}
+.kx-mode-art .ma-tabs b{display:block;width:38%;height:7px;border-radius:3px 3px 0 0;background:var(--ma-bar)}
+.kx-mode-art .ma-bar{position:relative;background:var(--ma-bar)}
+.kx-mode-art .ma-bar::after{content:"";position:absolute;top:2.5px;inset-inline-end:7px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.kx-mode-art .ma-page{background:var(--ma-page);display:flex;flex-direction:column;gap:5px;padding:9px 10px}
+.kx-mode-art .ma-page b{display:block;height:4px;width:62%;border-radius:2px;background:var(--ma-ink)}
+.kx-mode-art .ma-page b+b{width:40%}
+.kx-mode-art[data-mode-art="soft"]{--ma-tabs:#e4e7ed;--ma-bar:#f6f7f9;--ma-page:#fff;--ma-ink:#d9dce3}
+.kx-mode-art[data-mode-art="midnight"]{--ma-tabs:#16181c;--ma-bar:#24272d;--ma-page:#1c1f23;--ma-ink:#383c44}
+.kx-mode-art[data-mode-art="system"]{--ma-tabs:linear-gradient(90deg,#e4e7ed 50%,#16181c 50%);--ma-bar:linear-gradient(90deg,#f6f7f9 50%,#24272d 50%);
+  --ma-page:linear-gradient(90deg,#fff 50%,#1c1f23 50%);--ma-ink:linear-gradient(90deg,#d9dce3 50%,#383c44 50%)}
+.kx-mode-name{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;line-height:1.3}
+.kx-mode-tile.selected .kx-mode-name{color:var(--km-on-ink)}
+.kx-mode-check{display:grid;place-items:center;width:14px;height:14px}
+.kx-mode-check svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Narrow windows: the column becomes a row; the indicator gives way to the plain selected fill ----------
+   design-settings.css draws the nav as a sticky column with a higher specificity than experience-v2's media query, so
+   the row layout has to be restated here (the last stylesheet): before that, a 380px window kept a 265px column and
+   the page title, the nav labels and the legal tabs were cut on the start edge with a horizontal scrollbar. */
+@media (max-width:700px){
+  #settingsView .kx-settings-layout{display:block;background:none;border:0;box-shadow:none;max-width:none;margin:0}
+  #settingsView #kxSettingsNav.kx-settings-nav{position:static;display:flex;flex-direction:row;align-items:center;gap:2px;
+    width:auto;max-height:none;margin:0 0 10px;padding:6px;overflow-x:auto;overflow-y:hidden;border:1px solid var(--ds-line);
+    border-radius:var(--ds-item-r);background:var(--ds-nav);scrollbar-width:none}
+  #settingsView #kxSettingsNav :is(.kx-settings-nav-heading,.kx-settings-nav-toggle){flex:0 0 auto;margin:0;padding:0 8px;font-size:11px}
+  #settingsView #kxSettingsNav .kx-settings-nav-sep{display:none}
+  #settingsView #kxSettingsNav button[role="tab"]{flex:0 0 auto;white-space:nowrap;min-height:32px;padding:0 10px}
+  #settingsView .kx-settings-main{width:100%;min-height:0;padding:16px 14px 36px;border-radius:var(--ds-sheet-r)}
+  #settingsView .kx-settings-main>h2{margin:0 0 12px;font-size:16px}
+  #settingsView .kx-settings-brand{font-size:22px}
+  #settingsView .kx-settings-main{border-radius:var(--ds-sheet-r);padding:16px}
+  #settingsView #kxSettingsNav .kx-flow{display:none}
+  #settingsView #kxSettingsNav button[role="tab"].selected{background:var(--accent-soft);color:var(--accent-text)}
+}
+@media (max-width:900px){
+  #customizeModal .kx-studio .kx-studio-nav .kx-flow{display:none}
+  #customizeModal .kx-studio .kx-studio-nav button[data-kx-custom].selected{background:var(--accent-soft);color:var(--accent-text)}
+}
+
+/* ---------- Reduced motion and forced colours ---------- */
+body.kx-reduced-motion :is(.kx-flow,.kx-flow-enter,.kx-mode-tile){transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){:is(.kx-flow,.kx-flow-enter,.kx-mode-tile){transition:none!important;animation:none!important}}
+body.kx-high-contrast .kx-flow{box-shadow:inset 0 0 0 2px var(--text)}
+@media (forced-colors:active){
+  .kx-flow{background:Canvas;border:1px solid CanvasText}
+  .kx-flow::before,.kx-flow::after{display:none}
+  .kx-mode-tile.selected{outline:2px solid Highlight}
+}
+
+/* ---------- Steady layout: the scrollbar's space is kept whether it shows or not ---------- */
+#settingsView{scrollbar-gutter:stable}
+
+/* ---------- Custom color: shown as picked ----------
+   theme-system.css clamps every accent's lightness (right for the eight palette colors, but every custom color ended up
+   alike). KINAN_THEME.apply writes the custom color moved only as far as WCAG needs, keeping its hue and saturation:
+   --accent-custom(-dark) for fills (3:1 on the surface) and --accent-text-custom(-dark) for text and icons (4.5:1).
+   High contrast keeps its own accent. */
+body[data-look-accent="custom"]:not(.kx-high-contrast){
+  --accent:var(--accent-custom,var(--accent-base));--accent-ink:var(--accent-text-custom,var(--accent-base));--accent-text:var(--accent-text-custom,var(--accent-base))}
+body[data-look-accent="custom"]:not(.kx-high-contrast):is(.dark,.theme-midnight,.private-mode){
+  --accent:var(--accent-custom-dark,var(--accent-base));--accent-ink:var(--accent-text-custom-dark,var(--accent-base));--accent-text:var(--accent-text-custom-dark,var(--accent-base))}
+
+/* ---------- Colors page: suggested colors, custom picker, recent colors ---------- */
+/* Neutral card, one circle per color with its name; selected = a ring in the accent ink around the circle and a check. */
+/* The custom color: its own color inside a thin hue ring (no dashed outline). */
+/* The picker: a calm square, a slim hue bar, the code field and the preview in one row. */
+/* The wallpaper's solid color: a round swatch, not the browser's black-framed box (3.png). */
+:is(#settingsView,.kx-customizer) input[type="color"]{-webkit-appearance:none;appearance:none;flex:none;width:34px;height:34px;padding:0;border:0;border-radius:50%;
+  background:none;box-shadow:inset 0 0 0 1px var(--ds-line);cursor:pointer;outline:0}
+:is(#settingsView,.kx-customizer) input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+:is(#settingsView,.kx-customizer) input[type="color"]::-webkit-color-swatch{border:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .12)}
+
+/* ---------- Gradients (look.accentGradient / loadingGradient, Customize → Colors) ----------
+   One hue only: the accent itself and a deeper, slightly richer step of the same hue. --grad-angle runs from the
+   reading start (top-left in English, top-right in Arabic). High contrast and private windows keep flat fills. */
+body{--grad-angle:135deg;--grad-a:oklch(from var(--accent) calc(l + .07) calc(c * 1.04) h);--grad-b:oklch(from var(--accent) calc(l - .13) calc(c * 1.18) h)}
+html[dir="rtl"] body{--grad-angle:225deg}
+/* Button and switch gradients are defined together in zen-sheet.css. */
+/* The download line under its button (progress bars: --km-progress-fill, ui/kinan-motion.css). */
+body[data-look-loading-gradient="true"]:not(.kx-high-contrast,.private-mode){--grad-run:90deg}
+html[dir="rtl"] body[data-look-loading-gradient="true"]:not(.kx-high-contrast,.private-mode){--grad-run:270deg}
+body[data-look-loading-gradient="true"]:not(.kx-high-contrast,.private-mode) .download-line-bar{
+  background:linear-gradient(var(--grad-run),var(--grad-b),var(--grad-a))}
+
+/* ---------- Group popover colours: the swatches drew nothing ----------
+   design-v2.css paints every button inside a .tab-context-menu with `background:transparent` (the menu-row shell), and
+   its checked rule paints `--state-selected`; both tied or beat tab-management.css's `.gp-color.tab-group-*` swatch
+   fills, so the colour row was nine empty pills (the reported "no colours in the tab group"). The hues also lived only
+   under `.tabstrip`, which the popover is not inside, so --group-hue was empty. Defined here, in the last stylesheet,
+   with enough specificity to win in both directions. */
+[class*="tab-group-"]{--group-hue:#8a8f98}
+.tab-group-grey{--group-hue:#8a8f98}.tab-group-blue{--group-hue:#5aaae2}.tab-group-red{--group-hue:#e5645c}
+.tab-group-yellow{--group-hue:#f2c94c}.tab-group-green{--group-hue:#4cb36e}.tab-group-pink{--group-hue:#ec6fb0}
+.tab-group-purple{--group-hue:#a68bf6}.tab-group-cyan{--group-hue:#3fc3d6}.tab-group-orange{--group-hue:#f29a45}
+/* UI audit S3: this is the one place the group colours are defined (older KINAN names teal/violet/amber included);
+   every other rule paints var(--group-hue). */
+.tab-group-teal{--group-hue:#16b5b4}.tab-group-violet{--group-hue:#a68bf6}.tab-group-amber{--group-hue:#e0ae5e}
+.group-popover .gp-colors{display:flex;justify-content:space-between;gap:2px;padding:8px 2px}
+.group-popover .gp-color{flex:0 0 22px;width:22px;height:22px;min-height:0;padding:0;border:2px solid transparent;
+  border-radius:50%;cursor:pointer;background:var(--group-hue,#8a8f98);box-shadow:none;transition:transform var(--t-fast) var(--ease-settle)}
+.group-popover .gp-color.tab-group-grey,.group-popover .gp-color.tab-group-blue,.group-popover .gp-color.tab-group-red,
+.group-popover .gp-color.tab-group-yellow,.group-popover .gp-color.tab-group-green,.group-popover .gp-color.tab-group-pink,
+.group-popover .gp-color.tab-group-purple,.group-popover .gp-color.tab-group-cyan,.group-popover .gp-color.tab-group-orange{
+  background:var(--group-hue,#8a8f98)}
+.group-popover .gp-color.tab-group-grey:hover,.group-popover .gp-color.tab-group-blue:hover,.group-popover .gp-color.tab-group-red:hover,
+.group-popover .gp-color.tab-group-yellow:hover,.group-popover .gp-color.tab-group-green:hover,.group-popover .gp-color.tab-group-pink:hover,
+.group-popover .gp-color.tab-group-purple:hover,.group-popover .gp-color.tab-group-cyan:hover,.group-popover .gp-color.tab-group-orange:hover{
+  background:var(--group-hue,#8a8f98);box-shadow:0 0 0 2px var(--pop-surface,var(--surface))}
+.group-popover .gp-color:hover{transform:scale(1.1)}
+.group-popover .gp-color[aria-checked="true"]{background:var(--group-hue,#8a8f98);box-shadow:0 0 0 2px var(--pop-surface,var(--surface)),0 0 0 4px var(--text)}
+body.kx-reduced-motion .group-popover .gp-color:hover{transform:none}
+.group-popover .gp-name{height:34px;min-height:34px}
+
+
+/* ---------- Legal tabs in a narrow window ---------- */
+@media (max-width:700px){
+  :is(.legal-switch,.legal-document){max-width:100%}
+  .legal-switch{flex-wrap:wrap}
+  .legal-switch-item{flex:1 1 0;min-width:0;padding-inline:6px;gap:5px;white-space:normal;line-height:1.3;text-align:center}
+  .legal-switch-item svg{flex:0 0 16px}
+}
+@media (max-width:460px){
+  .legal-switch-item{font-size:11.5px;padding-inline:3px;gap:4px}
+  .legal-switch-item svg{flex:0 0 14px;width:14px;height:14px}
+}
+
+/* The settings title and filter stack in a narrow window: the header kept experience-v2's 1fr/265px columns (that rule
+   is declared after its own media query), so the title was squeezed to 50px and wrapped mid-word. */
+@media (max-width:700px){
+  #settingsView .kx-settings-header{grid-template-columns:minmax(0,1fr);gap:10px;margin-block-end:12px}
+  #settingsView :is(.kx-settings-brand,.kx-settings-search){grid-column:1!important;grid-row:auto;justify-self:stretch!important;width:100%}
+  #settingsView .kx-settings-brand{justify-content:flex-start}
+  #settingsView .kx-settings-brand h1{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* ---------- The loading line sat in the gap under the shared tab fill ----------
+   #tabs.has-flow paints the current tab with .tab-flow-fill, a sibling appended after the tabs. The progress line was
+   pinned to the tab's bottom edge, below the pill's visible bottom (the fill's last 10px are its concave corners) and behind
+   the fill, so it was clipped away: the reported "loading does not work". It now rides the pill's bottom edge with the loading tab and the line above the
+   fill, and it stays as a still 46% bar when motion is reduced (the sweep used to freeze as a 17% stub at 40%). */
+/* (The progress line this section styled is gone: a loading tile is outlined by .tab-loading-ring, zen-sheet.css.) */

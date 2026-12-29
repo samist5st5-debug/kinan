@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; style-src file:; script-src file:">
+  <title>هارك</title>
+  <link rel="stylesheet" href="kinan-motion.css">
+  <link rel="stylesheet" href="hark-card.css">
+</head>
+<body class="is-loading">
+  <div id="bar" class="bar">
+    <span class="title"><img class="logo on-light" src="../assets/hark/hark-dark.png" alt=""><img class="logo on-dark" src="../assets/hark/hark-light.png" alt=""><span id="title"></span></span>
+    <span class="actions">
+      <button id="min" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="pop" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+      <button id="close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </span>
+  </div>
+  <div id="loading" class="loading" role="status"><span id="loadingIcon" class="loading-icon" aria-hidden="true"></span><span id="loadingText"></span></div>
+  <div id="bubble" class="bubble"><img class="logo on-light" src="../assets/hark/hark-dark.png" alt=""><img class="logo on-dark" src="../assets/hark/hark-light.png" alt=""></div>
+  <div class="edge r" data-edge="r"></div>
+  <div class="edge b" data-edge="b"></div>
+  <div class="edge bl" data-edge="bl"></div>
+  <div class="edge br" data-edge="br"></div>
+  <script src="kinan-icons.js"></script>
+  <script src="hark-card.js"></script>
+</body>
+</html>

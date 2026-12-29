@@ -1,0 +1,11 @@
+/* The floating tab hover card's window: the card fills it (main draws it fixed under the tab; here the window is placed
+   under the tab by floating-surfaces.js), the glass sheet behind it from floating-surface.css. */
+/* The card's sheet is the main window's hover card corner (.tab-preview: --r-md), scaled by the corner setting. */
+body.tab-card{--g-r:var(--r-md);font-size:13px;color:var(--text);pointer-events:none}
+body.tab-card #tabPreview.tab-preview{position:static;width:100%;background:transparent;border:0;box-shadow:none}
+.tab-preview-split{display:grid;gap:4px;padding:0 4px}
+.tab-preview-split div{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;line-height:1.4;color:var(--muted)}
+.tab-preview-split div b{flex:none;font-weight:600;color:var(--text)}
+.tab-preview-split div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0}
+.tab-preview-context .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px;vertical-align:middle;background:currentColor}
+.tab-preview-context .dot[class*="tab-group-"]{background:var(--group-hue)}.tab-preview-context .dot[data-acc-color]{background:var(--acc)}

@@ -1,0 +1,342 @@
+
+#homeView{--hb-bg:rgba(9,12,16,.52);--hb-rim:inset 0 0 0 1px var(--border);--hb-shadow:var(--elev-2,0 10px 30px rgba(0,0,0,.18));
+ --hb-ink:#fff;--hb-shade:rgb(0 0 0/.28);--hb-wall-fill:#222;--hb-muted:rgba(255,255,255,.86);--hb-line:rgba(255,255,255,.14);--hb-chip:rgba(255,255,255,.09);
+ --hb-chip-on:rgba(255,255,255,.18);--hb-gap:22px;--hb-side:250px;
+ --hb-accent:color-mix(in oklch,var(--accent-base) 70%,var(--hb-ink))}
+#homeView .home-shade{background:linear-gradient(180deg,transparent 55%,var(--hb-shade))}
+#homeView .home-shade::after{display:none}
+#homeView .dashboard-main.hb-main{display:block;position:absolute;inset:0;padding:0;margin:0;max-width:none;width:auto;height:auto;text-shadow:none;color:var(--hb-ink)}
+#homeView .dashboard-main.hb-main{direction:rtl}
+html[dir="ltr"] #homeView .dashboard-main.hb-main{direction:ltr}
+#homeView .hb-main>*,#homeView .hb-main .hb-card>*{direction:inherit}
+/* Search and shortcuts: centered, 15% from the top (sami, 2026-11-14), which leaves the day card more room above; the search is up to 720px wide (sami, 2026-11-18) and shrinks to clear the side cards, the shortcut tiles stay at 600px, centered under it; a wide day card above it pushes it down by --hb-top-yield. */
+#homeView .hb-top{position:absolute;top:calc(15% + var(--hb-top-yield,0px));left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 2 * var(--hb-side) - 4 * var(--hb-gap)));min-width:320px;
+ display:flex;flex-direction:column;align-items:center;gap:22px;z-index:3;transition:transform var(--t-slow) var(--ease-settle)}
+#homeView .hb-search{position:relative;inset:auto;transform:none;grid-column:auto;grid-row:auto;width:100%;max-width:none;margin:0;height:50px;padding:0 10px;
+ border-radius:var(--zen-r-page);border:0;background:rgba(255,255,255,.92);color:#17161a;box-shadow:0 6px 24px rgba(0,0,0,.18);
+ transition:box-shadow var(--t-slow) var(--ease-settle),transform var(--t-slow) var(--ease-settle),background var(--t-slow) var(--ease-settle)}
+#homeView .hb-search input{color:#17161a;font-size:14px}
+#homeView .hb-search input::placeholder{color:rgba(23,22,26,.66)}
+#homeView .hb-search .home-search-symbol{color:rgba(23,22,26,.6)}
+/* the engine and symbol buttons answer with the shared tones in light and dark (sweep 2026-12-23): pointed = --km-hl,
+   pressed = --km-press. The suggestion rows are the shared highlight's (data-km-hl, kinan-motion.css §4): its one pill, no row tone. */
+#homeView .hb-search :is(.home-search-engine,.home-search-symbol):hover{background:var(--km-hl)}
+#homeView .hb-search :is(.home-search-engine,.home-search-symbol):active{background:var(--km-press)}
+/* Focus never moves or scales the field: the suggestion list is placed from the field's box, so any motion would split the two (sami, 2026-11-14). */
+body.hb-search-focus #homeView .hb-search{background:#fff;box-shadow:0 18px 48px rgba(0,0,0,.32)}
+body.hb-search-focus #homeView .hb-shortcuts{opacity:.3;filter:blur(1.5px)}
+body.hb-search-focus #homeView .hb-slot{opacity:.2;filter:blur(3px)}
+/* The Home suggestions are the same white 14px card as the field, not the address bar's 22px surface card. */
+/* Field and list are one white 14px surface: no focus ring while the list is open (experience-v2.css drops the 4px white frame), the field keeps its
+   top corners and the list its bottom ones, and the list's top line is the only divider between them. */
+#homeView .home-search.suggest-open{border:0!important;background:#fff!important;color:#17161a;border-start-start-radius:var(--zen-r-page)!important;border-start-end-radius:var(--zen-r-page)!important}
+#homeSuggest.home-suggest{--suggest-r:calc(14px*var(--r-k,1));border:0;box-shadow:0 18px 44px rgba(0,0,0,.28)}
+#homeSuggest.home-suggest .address-suggest-list{padding:6px;border:0;border-top:1px solid rgba(23,22,26,.08);border-radius:0 0 var(--zen-r-page) var(--zen-r-page);background:#fff;color:#17161a}
+/* Home's search belongs to Home, not to the browser theme: dark never recolors the field or its list. */
+#homeView .home-search,#homeView .home-search.suggest-open,#homeSuggest.home-suggest .address-suggest-list{background:#fff!important;color:#17161a!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#homeView .home-search:focus-within,#homeView .home-search.suggest-open{border:0!important;box-shadow:0 18px 48px rgba(0,0,0,.32)!important}
+#homeView .home-search.suggest-open{border-end-start-radius:0!important;border-end-end-radius:0!important;box-shadow:none!important}
+#homeSuggest.home-suggest{border-radius:var(--zen-r-page)!important;box-shadow:0 18px 44px rgba(0,0,0,.28)!important;overflow:hidden}
+#homeSuggest .address-suggest-text b{color:#17161a}
+#homeSuggest .address-suggest-text small,#homeSuggest .address-suggest-icon,#homeSuggest .address-suggest-kind{color:rgba(23,22,26,.6)}
+#homeSuggest .address-suggest-remove{color:rgba(23,22,26,.6)}
+/* UI audit C6 (owner decision 2026-12-05): in dark the field and its suggestions follow the theme, the only white surface
+   in a dark window was this one; light keeps the white field above. Theme variables only. */
+body:is(.dark,.theme-midnight,.private-mode) #homeView .hb-search{background:var(--pop-surface,var(--surface));color:var(--text)}
+body:is(.dark,.theme-midnight,.private-mode) #homeView .hb-search input{color:var(--text)}
+body:is(.dark,.theme-midnight,.private-mode) #homeView .hb-search input::placeholder{color:var(--muted)}
+body:is(.dark,.theme-midnight,.private-mode) #homeView .hb-search .home-search-symbol{color:var(--muted)}
+body:is(.dark,.theme-midnight,.private-mode).hb-search-focus #homeView .hb-search{background:var(--pop-surface,var(--surface))}
+body:is(.dark,.theme-midnight,.private-mode) #homeView .home-search,body:is(.dark,.theme-midnight,.private-mode) #homeView .home-search.suggest-open,body:is(.dark,.theme-midnight,.private-mode) #homeSuggest.home-suggest .address-suggest-list{background:var(--pop-surface,var(--surface))!important;color:var(--text)!important}
+body:is(.dark,.theme-midnight,.private-mode) #homeView .home-search{box-shadow:inset 0 0 0 1px var(--border),var(--hb-shadow)}
+body:is(.dark,.theme-midnight,.private-mode) #homeSuggest.home-suggest .address-suggest-list{border-top-color:var(--border)}
+body:is(.dark,.theme-midnight,.private-mode) #homeSuggest .address-suggest-text b{color:var(--text)}
+body:is(.dark,.theme-midnight,.private-mode) #homeSuggest .address-suggest-text small,body:is(.dark,.theme-midnight,.private-mode) #homeSuggest .address-suggest-icon,body:is(.dark,.theme-midnight,.private-mode) #homeSuggest .address-suggest-kind,body:is(.dark,.theme-midnight,.private-mode) #homeSuggest .address-suggest-remove{color:var(--muted)}
+/* Windows feedback bug 16 (owner, 0.9.166): the dim behind the focused search is a layer inside the Home card that only fades
+   (the theme's --dim). The card itself used to take filter:blur(5px) brightness(.78) and scale(1.03) (the zoom hid the
+   blur's soft edges): on close it shrank back over half a second and a band slid in at its top edge. The card now never
+   moves or changes size and is not blurred (Home keeps no backdrop blur, home-compact-qa); the list fades where it
+   stands (.suggest-leaving, app-panels.js). */
+#homeView .background::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background-color:transparent;
+ transition:background-color var(--t-med) var(--ease-settle)}
+body.hb-search-focus #homeView .background::after{background-color:var(--dim)}
+#homeSuggest.suggest-leaving{pointer-events:none;animation:kx-suggest-leave var(--t-quick) var(--ease-settle) forwards}
+@keyframes kx-suggest-leave{to{opacity:0}}
+#homeView .hb-shortcuts,#homeView .hb-slot{transition:opacity var(--t-slow) var(--ease-settle),filter var(--t-slow) var(--ease-settle)}
+@media (prefers-reduced-motion:reduce){#homeView .hb-top,#homeView .hb-search,#homeView .background::after{transition:none}body.hb-search-focus #homeView .hb-search{transform:none}}
+/* My shortcuts: one wrapping row as wide as the search, icons only, "+" last. */
+#homeView .hb-shortcuts{width:100%;max-width:600px;min-width:0;padding:0;background:none;border:0}
+#homeView .hb-shortcut-row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:100%;max-height:none;overflow:visible;padding:0;margin:0}
+#homeView .hb-tile{position:relative;width:56px;height:56px;flex:0 0 56px;min-width:0;display:grid;place-items:center;margin:0;padding:0;border-radius:calc(16px*var(--r-k,1));border:0;
+ background:var(--hb-bg);box-shadow:var(--hb-rim);color:var(--hb-ink);text-decoration:none;
+ transform:none;transition:transform var(--t-quick) var(--ease-settle),background var(--t-quick) var(--ease-settle);cursor:pointer}
+#homeView .hb-tile:hover,#homeView .hb-tile:focus-visible{transform:translateY(-3px) scale(1.06)}
+#homeView .hb-tile .site-icon-frame,#homeView .hb-tile .windows-app-icon-frame{width:28px;height:28px;display:grid;place-items:center;background:none;border:0;box-shadow:none}
+#homeView .hb-tile img{width:26px;height:26px;object-fit:contain}
+#homeView .hb-tile svg{width:22px;height:22px;color:var(--hb-ink)}
+#homeView .hb-tile .site-initial{font-size:0}
+#homeView .hb-tile .site-name,#homeView .hb-tile .ts-name{display:none}
+/* «+» opens this choice under the tile: a site with its add form, or a Windows program from this PC. */
+#homeAddMenu{position:fixed;z-index:var(--layer-menu);width:min(260px,calc(100vw - 16px));padding:6px;border:1px solid var(--border-strong);border-radius:calc(14px*var(--r-k,1));background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+#homeAddMenu[hidden]{display:none}
+#homeAddMenu .home-add-title{margin:5px 9px 6px;color:var(--muted);font-size:11px;font-weight:600}
+#homeAddMenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:7px 8px;border-radius:calc(10px*var(--r-k,1));text-align:start}
+#homeAddMenu button:is(:hover,:focus-visible){background:var(--hover-bg)}
+#homeAddMenu .home-add-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:calc(9px*var(--r-k,1));background:var(--accent-soft);color:var(--accent-ink)}
+#homeAddMenu .home-add-icon svg{width:19px;height:19px}
+#homeAddMenu .home-add-text{display:grid;gap:1px;min-width:0}
+#homeAddMenu strong{font-size:12px;font-weight:650;line-height:1.35}
+#homeAddMenu small{overflow:hidden;color:var(--muted);font-size:11px;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
+/* Card places. Free mode (any saved card centre) keeps the cards in their slots in the markup but lets them sit
+   anywhere over the home area, clear of the search and shortcuts block. */
+#homeView .hb-slot{position:absolute;z-index:2;display:flex;flex-direction:column;gap:12px;min-width:0}
+/* A top place is as wide as its widest card and grows toward the middle, so an expanded card never leaves the window. */
+#homeView .hb-slot[data-slot="topStart"]{top:24px;inset-inline-start:var(--hb-gap);min-width:var(--hb-side);max-width:calc(100% - 2 * var(--hb-gap));align-items:flex-start}
+#homeView .hb-slot[data-slot="topEnd"]{top:24px;inset-inline-end:var(--hb-gap);min-width:var(--hb-side);max-width:calc(100% - 2 * var(--hb-gap));align-items:flex-end}
+#homeView .hb-slot[data-slot="bottomStart"]{bottom:var(--hb-gap);inset-inline-start:var(--hb-gap);align-items:flex-start;justify-content:flex-end;max-width:calc(50% - var(--hb-gap) - 6px)}
+#homeView .hb-slot[data-slot="bottomEnd"]{bottom:var(--hb-gap);inset-inline-end:var(--hb-gap);align-items:flex-end;justify-content:flex-end;max-width:calc(50% - var(--hb-gap) - 6px)}
+#homeView .hb-slot:empty{min-height:0}
+body.hb-editing #homeView .hb-slot{min-height:110px;min-width:var(--hb-side);outline:2px dashed color-mix(in oklch,var(--hb-ink) 45%,transparent);outline-offset:6px;border-radius:var(--r-lg)}
+#homeView .hb-main.hb-free .hb-slot{position:static;display:block;width:auto;max-width:none;min-height:0;min-width:0;pointer-events:none;
+ outline:0!important;background:none!important;opacity:1!important;filter:none!important}
+#homeView .hb-main.hb-free .hb-slot>.hb-card{position:absolute;z-index:2;pointer-events:auto;max-width:calc(100% - 28px);transition:opacity var(--t-slow) var(--ease-settle),filter var(--t-slow) var(--ease-settle)}
+#homeView .hb-main.hb-free .hb-daily[data-size="full"],#homeView .hb-main.hb-free .hb-weather[data-size="full"]{width:max-content}
+body.hb-search-focus #homeView .hb-main.hb-free .hb-slot>.hb-card{opacity:.2;filter:blur(3px)}
+/* Cards. */
+#homeView .hb-card{position:relative;box-sizing:border-box;margin:0;background:var(--hb-bg);border:0;cursor:grab;
+ border-radius:var(--r-lg);color:var(--hb-ink);box-shadow:var(--hb-rim),var(--hb-shadow);text-shadow:none;min-width:0}
+#homeView .hb-card[hidden]{display:none}
+body.hb-editing #homeView .hb-card{outline:2px dashed color-mix(in oklch,var(--hb-ink) 70%,transparent);outline-offset:3px}
+#homeView .hb-card.hb-dragging{cursor:grabbing;opacity:.97;box-shadow:0 0 0 1px color-mix(in oklch,var(--hb-ink) 16%,transparent),var(--elev-3);will-change:transform}
+/* While a card is in the hand the window keeps the grabbing cursor and selects no text, so the pointer never flips
+   back to «grab» over the next card and the drag leaves no blue selection behind. */
+body.hb-dragging,body.hb-dragging *{user-select:none}
+body.hb-dragging,body.hb-dragging *{cursor:grabbing!important}
+#homeView .hb-card *{color:inherit}
+/* Day card (0.9.151): one design. Compact is a column in a side place; expanded is a row: clock | calendar | prayer. */
+#homeView .hb-daily{width:var(--hb-side);display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:18px 20px}
+#homeView .hb-daily .hb-clock .clock-wrap{display:block}
+/* The time reads left to right in both languages: HH:MM big, then :SS small in the accent; the whole time is one isolated
+   LTR run so an Arabic page never reorders its parts. The day half is a sun or a moon (app-widgets.js): before the time
+   in Arabic, after it in English. */
+#homeView .hb-daily .digital-time{direction:ltr;unicode-bidi:isolate;display:flex;flex-direction:row;align-items:baseline;gap:5px;font:250 48px/1 var(--font-ui,system-ui);letter-spacing:-.045em;color:var(--hb-ink);font-variant-numeric:tabular-nums}
+#homeView .hb-daily .digital-time>span{direction:ltr;unicode-bidi:isolate}
+#homeView .hb-daily :is(#digitalHM,.home-mirror-digitalHM){order:0}
+#homeView .hb-daily .digital-seconds{order:1;font-size:20px;font-weight:400;letter-spacing:0;color:var(--hb-muted)} /* UI audit C10: readable on its card */
+#homeView .hb-daily .digital-period{order:-1;align-self:center;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:var(--zen-r-in);background:var(--hb-chip)}
+html[dir="ltr"] #homeView .hb-daily .digital-period{order:2}
+#homeView .digital-period svg,#homeView .half-mark svg{width:16px;height:16px;display:block}
+#homeView .half-mark{display:inline-grid;place-items:center;vertical-align:-2px;margin-inline-start:3px}
+#homeView .hb-dates{min-width:0}
+#homeView .hb-dates .kinan-date-column{padding:0;background:none;border:0;min-width:0;color:inherit}
+#homeView .hb-dates .date-compact{display:flex;flex-direction:column;gap:4px}
+#homeView .hb-dates .date-line{font-size:12px;color:var(--hb-muted);white-space:normal;overflow-wrap:anywhere;min-width:0}
+#homeView .hb-dates .date-line-lead{font-size:14.5px;font-weight:650;color:var(--hb-ink)}
+#homeView .hb-dates .date-line-hijri{display:inline-flex;align-items:center;gap:6px}
+#homeView .hb-dates .date-line-hijri::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--hb-accent)}
+/* Calendar tile (expanded): the month in the accent over the day number. */
+#homeView .cal{display:flex;align-items:center;gap:12px}
+#homeView .cal-tile{display:flex;flex-direction:column;align-items:center;width:52px;flex:none;border-radius:calc(12px*var(--r-k,1));overflow:hidden;background:var(--hb-chip)}
+#homeView .cal-tile small{align-self:stretch;text-align:center;font-size:11px;font-weight:700;padding:3px 0;background:color-mix(in oklab,var(--hb-accent) 70%,transparent);color:var(--hb-ink)}
+#homeView .cal-tile strong{font:300 26px/1.25 var(--font-ui,system-ui);padding:2px 0 4px;font-variant-numeric:tabular-nums}
+#homeView .cal-text{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--hb-muted);white-space:nowrap}
+#homeView .cal-text b{font-size:14px;color:var(--hb-ink)}
+/* Prayer: a pill, never a bordered section. */
+#homeView .hb-prayer{display:flex;align-items:center;gap:10px;align-self:stretch;padding:8px 12px;border:0;border-radius:calc(12px*var(--r-k,1));background:var(--hb-chip)}
+#homeView .hb-prayer[hidden]{display:none}
+#homeView .hb-prayer-icon{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:var(--zen-r-in);background:color-mix(in oklab,var(--hb-accent) 22%,transparent)}
+#homeView .hb-prayer-icon svg{width:17px;height:17px}
+#homeView .hb-prayer .prayer-live{flex:1;min-width:0}
+#homeView .hb-prayer .prayer-current-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#homeView .hb-prayer .prayer-current-name strong{font-size:12px;font-weight:600;color:var(--hb-muted)}
+#homeView .hb-prayer .prayer-time-main{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+#homeView .hb-prayer .prayer-loading{font-size:12px;color:var(--hb-muted)}
+#homeView .hb-prayer .prayer-refresh{border:0;background:var(--hb-chip-on);border-radius:var(--zen-r-in);padding:3px 8px;font-size:11px;cursor:pointer}
+#homeView .hb-daily[data-size="full"]{width:auto;min-width:560px;max-width:calc(100% - 28px);flex-direction:row;align-items:center;gap:20px;padding:18px 22px}
+#homeView .hb-daily[data-size="full"] .digital-time{font-size:46px}
+#homeView .hb-daily[data-size="full"] .hb-dates{padding-inline-start:20px;border-inline-start:1px solid var(--hb-line);align-self:stretch;display:flex;align-items:center}
+#homeView .hb-daily[data-size="full"] .hb-prayer{flex-direction:row;align-items:center;gap:10px;padding:10px 14px;align-self:center;min-width:140px;max-width:230px}
+#homeView .hb-daily[data-size="full"] .hb-prayer .prayer-current-row{flex-direction:column;align-items:flex-start;gap:2px}
+/* A prayer error stays two lines at most in the expanded card, so the card never grows over the search. */
+#homeView .hb-daily[data-size="full"] .hb-prayer .prayer-loading{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px}
+/* Weather card (0.9.151): an illustrated scene, the temperature, and a soft light of the condition's colour behind
+   the card, mixed into the card's own surface so every card mode keeps its look. */
+#homeView .hb-weather{width:var(--hb-side);padding:16px 18px;display:block;position:relative;overflow:hidden;isolation:isolate;
+ --wx-sun:#ffc94a;--wx-rain-ink:#4aa3f5}
+#homeView .hb-weather::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:radial-gradient(120% 90% at 15% -10%,var(--sky,transparent),transparent 62%)}
+html[dir="ltr"] #homeView .hb-weather::before{background:radial-gradient(120% 90% at 85% -10%,var(--sky,transparent),transparent 62%)}
+#homeView .hb-weather:has([data-sky="day"]){--sky:color-mix(in oklab,#ffb84a 30%,transparent)}
+#homeView .hb-weather:has([data-sky="night"]){--sky:color-mix(in oklab,#5b5bd6 40%,transparent)}
+#homeView .hb-weather:has([data-sky="cloud"]){--sky:color-mix(in oklab,#a9b6c9 28%,transparent)}
+#homeView .hb-weather:has([data-sky="rain"]){--sky:color-mix(in oklab,#3f8fe0 34%,transparent)}
+#homeView .hb-weather:has([data-sky="storm"]){--sky:color-mix(in oklab,#4b4f8a 46%,transparent)}
+#homeView .hb-weather:has([data-sky="dust"]){--sky:color-mix(in oklab,#d39a4e 34%,transparent)}
+#homeView .hb-weather .wx-card{display:flex;flex-direction:column;gap:8px;background:none;border:0;padding:0;box-shadow:none;color:var(--hb-ink)}
+#homeView .hb-weather .wx-scene{flex:none;overflow:visible}
+#homeView .hb-weather .wx-temp{font:250 52px/1 var(--font-ui,system-ui);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+#homeView .hb-weather .wx-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--hb-muted)}
+#homeView .hb-weather .wx-city{display:inline-flex;align-items:center;gap:4px;flex:1;min-width:0;color:var(--hb-ink);font-weight:600}
+#homeView .hb-weather .wx-city svg{width:14px;height:14px;flex:none;opacity:.8}
+#homeView .hb-weather .wx-city>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#homeView .hb-weather .wx-hl{display:flex;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#homeView .hb-weather .wx-hl>span{display:inline-flex;align-items:center;gap:1px}
+#homeView .hb-weather .wx-arrow{width:11px;height:11px;stroke-width:2.2;opacity:.8}
+#homeView .hb-weather .wx-main{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:-2px}
+#homeView .hb-weather .wx-cond{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--hb-muted)}
+#homeView .hb-weather .wx-cond>b{font-size:14px;font-weight:650;color:var(--hb-ink)}
+#homeView .hb-weather .wx-cond b{font-weight:650}
+#homeView .hb-weather .wx-rain{display:inline-flex;align-items:center;gap:2px;vertical-align:-2px}
+#homeView .hb-weather .wx-rain svg{width:13px;height:13px}
+#homeView .hb-weather :is(.wx-mini,.wx-hours,.wx-days){list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#homeView .hb-weather :is(.wx-mini,.wx-hours){padding:7px 4px;border-radius:calc(12px*var(--r-k,1));background:var(--hb-chip)}
+#homeView .hb-weather .wx-mini{grid-template-columns:repeat(4,1fr);margin-top:4px}
+#homeView .hb-weather .wx-hours{grid-template-columns:repeat(6,1fr);padding:8px 4px}
+#homeView .hb-weather .wx-days{grid-template-columns:repeat(5,1fr);padding-top:2px}
+#homeView .hb-weather :is(.wx-mini,.wx-hours,.wx-days) li{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;min-width:0}
+#homeView .hb-weather :is(.wx-mini,.wx-hours,.wx-days) li>small{display:inline-flex;align-items:center;gap:2px;color:var(--hb-muted);font-size:11px;white-space:nowrap}
+#homeView .hb-weather :is(.wx-hours,.wx-days) li:first-child>small{color:var(--hb-ink);font-weight:650}
+#homeView .hb-weather :is(.wx-mini,.wx-hours) .half-mark svg{width:11px;height:11px}
+#homeView .hb-weather :is(.wx-mini,.wx-hours) b,#homeView .hb-weather .wx-days b{font-weight:650;font-variant-numeric:tabular-nums}
+#homeView .hb-weather .wx-days span small{color:var(--hb-muted)}
+#homeView .hb-weather .wx-pc{font-size:11px;font-weight:650;color:var(--wx-rain-ink);min-height:14px}
+#homeView .hb-weather .wx-note{font-size:11px;color:var(--hb-muted)}
+#homeView .hb-weather .wx-empty{flex-direction:row;align-items:center;gap:12px}
+#homeView .hb-weather .wx-empty-text{font-size:12.5px}
+/* Expanded weather: the now and the sun's path, five facts, six hours, five days. */
+#homeView .hb-weather .wx-full{gap:14px}
+#homeView .hb-weather .wx-top-full{display:flex;align-items:stretch;gap:16px}
+#homeView .hb-weather .wx-lead{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+#homeView .hb-weather .wx-head{display:flex;align-items:center;gap:12px}
+#homeView .hb-weather .wx-now{display:flex;flex-direction:column;min-width:0}
+#homeView .hb-weather .wx-full .wx-temp{font-size:46px}
+#homeView .hb-weather .wx-cond-line{font-size:13px;font-weight:600;margin-top:5px;white-space:nowrap}
+#homeView .hb-weather .wx-meta{display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--hb-line);font-size:12px;color:var(--hb-muted)}
+#homeView .hb-weather .wx-arc{flex:0 0 190px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+#homeView .hb-weather .wx-arc-path{width:100%;height:auto;overflow:visible}
+html[dir="rtl"] #homeView .hb-weather .wx-arc-path{transform:scaleX(-1)}
+#homeView .hb-weather .wx-arc-track{fill:none;stroke:var(--hb-line);stroke-width:1.6;stroke-dasharray:3 4}
+#homeView .hb-weather .wx-arc-done{fill:none;stroke:var(--wx-sun);stroke-width:2;stroke-linecap:round}
+#homeView .hb-weather .wx-arc[data-day="false"] .wx-arc-done{stroke:color-mix(in oklab,var(--wx-sun) 45%,var(--hb-line))}
+#homeView .hb-weather .wx-arc-horizon{stroke:var(--hb-line);stroke-width:1}
+#homeView .hb-weather .wx-arc-set{fill:var(--hb-muted)}
+#homeView .hb-weather .wx-arc-times{display:flex;justify-content:space-between;font-size:11px}
+#homeView .hb-weather .wx-arc-times>span{display:grid;grid-template-columns:auto auto;align-items:center;justify-items:center;column-gap:2px}
+#homeView .hb-weather .wx-arc-times small{grid-column:1/-1}
+#homeView .hb-weather .wx-arc-times .half-mark svg{width:11px;height:11px}
+#homeView .hb-weather .wx-arc-times small{color:var(--hb-muted);font-size:11px}
+#homeView .hb-weather .wx-arc-times b{font-weight:650;font-variant-numeric:tabular-nums}
+#homeView .hb-weather .wx-facts{display:flex;gap:6px}
+#homeView .hb-weather .wx-facts span{flex:1;display:flex;flex-direction:column;gap:1px;padding:6px 9px;border-radius:calc(10px*var(--r-k,1));background:var(--hb-chip);min-width:0}
+#homeView .hb-weather .wx-facts small{font-size:11px;color:var(--hb-muted);white-space:nowrap}
+#homeView .hb-weather .wx-facts b{font-size:12.5px;font-weight:650;white-space:nowrap}
+#homeView .hb-weather[data-size="full"]{width:500px;max-width:calc(100% - 28px);container-type:inline-size}
+/* In a top place the expanded weather stays beside the search (--hb-beside, measured by home-board.js) and stacks its
+   sun path under the temperature when that room is narrow. */
+#homeView .hb-slot:is([data-slot="topStart"],[data-slot="topEnd"]) .hb-weather[data-size="full"]{width:max(var(--hb-side),min(500px,var(--hb-beside,500px)));max-width:none}
+/* No cap from the place's own width up there (sami, 2026-11-25): a compact day card above it narrowed the place, the weather card fell under 440px,
+   stacked its sun path, grew ~200px taller and was then drawn compact for covering the card under it. */
+@container (max-width:440px){
+ #homeView .hb-weather .wx-top-full{flex-direction:column;gap:10px}
+ #homeView .hb-weather .wx-arc{flex-basis:auto;max-width:260px;align-self:center;width:100%}
+ #homeView .hb-weather .wx-facts{flex-wrap:wrap}
+ #homeView .hb-weather .wx-facts span{flex:1 1 30%}
+}
+/* Sports card with its icon rail at the start edge. */
+#homeView .hb-sports{display:flex;width:470px;max-width:100%;height:220px;overflow:hidden}
+#homeView .hb-rail{display:flex;flex-direction:column;justify-content:space-around;padding:8px 6px;border-inline-end:1px solid var(--hb-line)}
+#homeView .hb-rail-button{position:static;inset:auto;width:36px;height:36px;border-radius:calc(10px*var(--r-k,1));border:0;background:transparent;color:var(--hb-ink);display:grid;place-items:center;
+ opacity:.68;cursor:pointer;box-shadow:none;padding:0}
+#homeView .hb-rail-button:hover,#homeView .hb-rail-button:focus-visible{opacity:1;background:var(--hb-chip)}
+#homeView .hb-rail-button.is-on{opacity:1;background:var(--hb-chip-on)}
+#homeView .hb-rail-button[hidden]{display:none}
+#homeView .hb-rail-button.kn-active{opacity:1;background:var(--hb-chip-on)}
+#homeView .hb-rail-button svg{width:19px;height:19px}
+#homeView .hb-rail-button img{width:20px;height:20px}
+#homeView .hb-sports-body{flex:1;min-width:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:none;border:0;box-shadow:none}
+
+#homeView .hb-sports .home-league{flex:1;align-self:stretch;height:auto;min-height:0;background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;
+ text-shadow:none;color:var(--hb-ink);--home-ink:var(--hb-ink);--home-muted:var(--hb-muted);--home-border:var(--hb-line);--home-surface:transparent}
+#homeView .hb-sports .home-league::after{display:none}
+/* Every compact list spreads over the card's height the same way, whatever its tab and however many rows it holds:
+   one result sits in the middle, two spread like the four-row upcoming list, instead of stacking at the top and
+   leaving a gap above the footer. (Sami, review 6: «القادمة» was right and «النتائج» was not.) */
+#homeView .hb-sports .kc-page:has(.kc-row){align-content:space-evenly;gap:0}
+#homeView .hb-slot:not([data-wide="1"]) .hb-sports{width:var(--hb-side);height:auto;min-height:220px}
+/* Wallpaper preview: the picture only; the hover shows one hint. */
+#homeView .hb-wall{width:var(--hb-side);height:150px;padding:0;overflow:hidden}
+#homeView .hb-wall-image{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:var(--hb-wall-fill) center/cover no-repeat;cursor:pointer;transition:transform var(--t-slower) var(--ease-settle)}
+#homeView .hb-wall:hover .hb-wall-image{transform:scale(1.06)}
+
+#homeView .hb-wall.hb-wall-empty .hb-wall-image{background:var(--hb-bg)}
+#homeView .hb-wall-tip{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;background:var(--hb-bg);color:var(--hb-ink);font-size:12px;
+ padding:6px 10px;border-radius:var(--zen-r-in);opacity:0;pointer-events:none;transition:none}
+#homeView .hb-wall:hover .hb-wall-tip{opacity:1}
+body.hb-editing #homeView .hb-wall-tip{display:none}
+#homeView .hb-wall-empty-msg{display:none;position:absolute;z-index:2;inset:0;place-items:center;padding:12px;text-align:center;font-size:13px;color:var(--hb-ink);text-shadow:0 1px 2px rgb(0 0 0/.5);pointer-events:none} /* the empty card is always the dark #222 tile, whatever the card look */
+#homeView .hb-wall.hb-wall-empty .hb-wall-empty-msg{display:grid}
+#homeView .hb-wall.hb-wall-empty .hb-wall-tip,#homeView .hb-wall.hb-wall-empty .hb-wall-nav{display:none}
+/* One «next» arrow on the picture, at the end edge (the left in Arabic, the right in English), pointing that way
+   (chevron-right mirrors in Arabic through ki-flip alone). It wears the Home card look (--hb-*: dark, light or solid,
+   with the card opacity and blur), never the browser theme accent: everything on Home follows the Home card theme. */
+#homeView .hb-wall-nav{position:absolute;z-index:3;top:50%;inset-inline-end:9px;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;padding:0;
+ border:1px solid var(--hb-line);border-radius:999px;color:var(--hb-ink);background:var(--hb-bg);
+ box-shadow:0 3px 12px rgba(0,0,0,.3);cursor:pointer;opacity:.92;transition:opacity var(--t-quick) var(--ease-settle),transform var(--t-quick) var(--ease-settle)}
+#homeView .hb-wall-nav:hover,#homeView .hb-wall-nav:focus-visible{opacity:1;transform:translateY(-50%) scale(1.08)}
+#homeView .hb-wall-nav svg{width:16px;height:16px;--ki-accent:var(--hb-ink)}
+body.hb-editing #homeView .hb-wall-nav{display:none}
+/* Edit bar while cards are being arranged. */
+#homeView .hb-editbar{position:absolute;z-index:5;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;
+ max-width:calc(100% - 32px);padding:8px 10px;padding-inline-start:16px;border-radius:calc(12px*var(--r-k,1));background:var(--pop-surface,var(--surface));color:var(--text);font-size:13px;
+ border:1px solid var(--border);box-shadow:var(--elev-3,0 2px 6px rgba(0,0,0,.08))}
+#homeView .hb-editbar[hidden]{display:none}
+#homeView .hb-editbar .hb-edit-hint{font-size:11.5px;font-weight:400;color:var(--muted);max-width:420px;line-height:1.35}
+#homeView .hb-editbar button{border:1px solid var(--border);border-radius:var(--r-sm,9px);padding:6px 14px;font-size:12.5px;background:var(--state-hover);color:var(--text);cursor:pointer}
+#homeView .hb-editbar button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+/* Narrow windows: the side places shrink before anything overlaps the search. */
+@media (max-width:1100px){#homeView{--hb-side:220px;--hb-gap:14px}#homeView .hb-sports{width:400px}#homeView .hb-daily[data-size="full"]{min-width:0}#homeView .hb-daily:not([data-size="full"]) .digital-time{font-size:42px}}
+/* Sports off (customize, sports card): the card stays in its place as a tall narrow rail. Customize, Hark and the sticky
+   note never hide; only the matches and the football button go (app-toolbar.js render() sets hb-sports-off). */
+#homeView .hb-sports.hb-sports-off,#homeView .hb-slot:not([data-wide="1"]) .hb-sports.hb-sports-off{width:50px;min-width:0;max-width:50px;height:220px}
+#homeView .hb-sports.hb-sports-off :is(#homeLeague,#homeSportsSettings,.home-mirror-homeLeague,.home-mirror-homeSportsSettings){display:none}
+#homeView .hb-sports.hb-sports-off .hb-rail{flex:1;align-items:center;border-inline-end:0;padding-inline:6px}
+
+/* ---------- One column while the window is narrow (home-board.js measures the room and sets hb-narrow + data-hb-fit).
+   The search block was absolutely placed, so under 820 it hung over the day card (74px of overlap at 640, 14px at
+   760). Here every place becomes a row of one scrolling column, the search takes the column's width, and no card can
+   land on another. The cards keep their drag: a drag in this layout reorders the column instead of placing by centre. */
+#homeView .hb-main.hb-narrow{display:flex;flex-direction:column;align-items:stretch;gap:var(--hb-gap);padding:16px 12px 18px;overflow-x:hidden;overflow-y:auto;
+ overscroll-behavior:contain;scrollbar-width:thin}
+#homeView .hb-main.hb-narrow .hb-top{position:static;top:auto;left:auto;transform:none;width:100%;min-width:0;max-width:none;gap:16px;transition:opacity var(--t-slow) var(--ease-settle)}
+#homeView .hb-main.hb-narrow .hb-search{width:100%;max-width:none}
+#homeView .hb-main.hb-narrow .hb-shortcuts{max-width:none}
+/* Nothing shrinks to fit the window: the column is taller than the window and scrolls, so a place never
+   compresses its cards into each other. */
+#homeView .hb-main.hb-narrow>*{flex:0 0 auto}
+#homeView .hb-main.hb-narrow .hb-slot{position:static;inset:auto;display:flex;flex-direction:column;gap:12px;width:auto;max-width:none;min-width:0;min-height:0;
+ align-items:stretch;justify-content:flex-start}
+#homeView .hb-main.hb-narrow .hb-slot>.hb-card{flex:0 0 auto}
+#homeView .hb-main.hb-narrow .hb-slot:empty{display:none}
+#homeView .hb-main.hb-narrow .hb-card{width:100%;max-width:none;min-width:0}
+/* A card saved as «wide» still reads as one card in a column: the day card stacks its prayer row under the clock. */
+#homeView .hb-main.hb-narrow .hb-daily[data-size="full"]{width:100%;min-width:0;flex-direction:column;align-items:stretch;gap:12px}
+#homeView .hb-main.hb-narrow .hb-daily[data-size="full"] .hb-prayer{flex-direction:row;align-self:stretch}
+#homeView .hb-main.hb-narrow .hb-daily[data-size="full"] .hb-dates{padding-inline-start:0;border-inline-start:0}
+#homeView .hb-main.hb-narrow .hb-weather[data-size="full"]{width:100%;min-width:0}
+#homeView .hb-main.hb-narrow .hb-sports{width:100%;height:auto;min-height:200px}
+/* Sports off keeps its place as the narrow rail of tools (customize, Hark, the sticky note, the football button). */
+#homeView .hb-main.hb-narrow .hb-sports.hb-sports-off{width:50px;max-width:50px;min-height:180px;height:180px;flex:none;align-self:flex-start}
+#homeView .hb-main.hb-narrow .hb-wall{width:100%;height:190px}
+/* 560-920: the square cards. Under 560: the tall ones, with a larger clock. */
+#homeView .hb-main.hb-narrow[data-hb-fit="square"] .hb-daily[data-size="compact"]{aspect-ratio:1.45/1;justify-content:center;max-height:420px}
+#homeView .hb-main.hb-narrow[data-hb-fit="square"] .hb-weather{min-height:132px;justify-content:center}
+#homeView .hb-main.hb-narrow[data-hb-fit="square"] .hb-sports:not(.hb-sports-off){min-height:230px}
+#homeView .hb-main.hb-narrow[data-hb-fit="tall"] .hb-daily[data-size="compact"]{gap:14px;padding:22px 20px}
+#homeView .hb-main.hb-narrow[data-hb-fit="tall"] .hb-daily:not([data-size="full"]) .digital-time{font-size:54px}
+#homeView .hb-main.hb-narrow[data-hb-fit="tall"] .hb-wall{height:210px}
+@media (prefers-reduced-motion:reduce){#homeView .hb-main.hb-narrow{scroll-behavior:auto}}
+
+body.kx-high-contrast #homeView{--hb-ink:var(--text);--hb-muted:var(--text);--hb-line:var(--border-strong);--hb-chip:var(--state-hover);--hb-chip-on:var(--state-press)}
+body.kx-high-contrast #homeView :is(.hb-card,.hb-tile){background:var(--surface);box-shadow:none;border:2px solid var(--border-strong)}
+body.kx-high-contrast #homeView .hb-rail{border-inline-end:1px solid var(--border-strong)}

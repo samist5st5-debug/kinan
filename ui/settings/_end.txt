@@ -1,0 +1,3 @@
+ // sections(): the settings pages by id and label key, so the command bar can open any of them (app-commands.js).
+ return{modeTiles,flushGradient:gradFlush,placeFlow,defaultBar,organizeBar,openImport,askDefaultBrowser,openMenu,openSettings,openCustomize,sync,refresh,appearance,applyThemePack,wallColors,useWallColors,openFind:()=>action('find'),sections:()=>nav.map(([id,label])=>({id,label}))};
+};

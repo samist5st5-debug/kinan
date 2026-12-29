@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const HISTORY=require('../electron/browsing-history.js');
+const source=fs.readFileSync(path.join(__dirname,'..','electron','floating','floating-browser-feature.js'),'utf8');
+const start=source.indexOf('onVisit:(wc,url,titleOnly)=>{'),end=source.indexOf('onFavicon:',start);
+assert(start>=0&&end>start);
+const store={},visits=new WeakMap();let saved=0;
+const {onVisit}=new Function('getStore','visits','HISTORY','HISTORY_LIMIT','webAddress','persistSoon','return ({'+source.slice(start,end)+'});')(()=>store,visits,HISTORY,5,s=>typeof s==='string',()=>saved++);
+let title='First';const wc={getTitle:()=>title};
+const url='https://fixture-user:fixture-value@example.test/page?q=1#section';
+onVisit(wc,url,false);assert.equal(store.floatingHistory[0].url,'https://example.test/page?q=1#section');
+title='Updated';onVisit(wc,url,true);assert.equal(store.floatingHistory[0].title,title);
+onVisit(wc,'https://example.test/ordinary',false);
+assert.equal(store.floatingHistory[0].url,'https://example.test/ordinary');assert.equal(saved,3);
+console.log('PASS floating history: strip URL credentials on new visits, preserve title updates and ordinary URLs.');

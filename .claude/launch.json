@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kinan-web-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "const h=require('http'),f=require('fs'),p=require('path'),r=p.resolve('web-preview/dist');h.createServer((q,s)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const x=p.join(r,u);if(!x.startsWith(r)||!f.existsSync(x)){s.statusCode=404;return s.end()}const m={'.html':'text/html;charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png'}[p.extname(x)]||'application/octet-stream';s.setHeader('content-type',m);f.createReadStream(x).pipe(s)}).listen(4173)"],
+      "port": 4173
+    }
+  ]
+}

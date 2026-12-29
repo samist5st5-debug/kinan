@@ -1,0 +1,71 @@
+{
+"meta": {
+"publisher": "kobonatak.com",
+"license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) — credit: kobonatak.com with a link",
+"generated": "2026-11-30",
+"notes": "Only codes published on kobonatak.com with their terms. last_verified is the last date we confirmed the code was still active. No invented values; null means unknown.",
+"_note": "Faithful copy of this source's live catalogue as fetched on 2026-12-12 (CC BY 4.0, see licence/publisher fields), trimmed to amazon, noon, namshi, carrefour, jumia and jeeny, plus three records marked \"_test\" that the parser must drop (ended, rejected, cashback)."
+},
+"codes": [
+{
+"code": "CZ620",
+"status": "active",
+"title_ar": "كود CZ620 لمتجر نون مصر",
+"terms_ar": "خصم 5٪ بحد أقصى 25 جنيهًا مصريًا للمستخدمين الحاليين، وخصم 10٪ بحد أقصى 50 جنيهًا مصريًا للمستخدمين الجدد.",
+"store_page": "https://kobonatak.com/stores/noon-egypt/",
+"page": "https://kobonatak.com/stores/noon-egypt/",
+"valid_from": "2026-08-01",
+"valid_through": null,
+"last_verified": "2026-10-26",
+"source_page": "https://kobonatak.com/stores/noon-egypt/"
+},
+{
+"code": "ENBD20",
+"status": "active",
+"title_ar": "كود ENBD20 على أمازون مصر لبطاقات ماستركارد الائتمانية من بنك الإمارات دبي الوطني (بلاتينيوم، بلاتينيوم TMG، وورلد، وورلد TMG، وورلد إيليت)",
+"terms_ar": "خصم 20٪ عند حد أدنى 1,600 جنيه، بحد أقصى 1,400 جنيه، مرة واحدة لكل حامل بطاقة، لا يشمل فيزا",
+"store_page": "https://kobonatak.com/stores/amazon-egypt/",
+"page": "https://kobonatak.com/stores/amazon-egypt/",
+"valid_from": "2026-10-01",
+"valid_through": "2026-10-31",
+"last_verified": "2026-10-27",
+"source_page": "https://www.emiratesnbd.com.eg/ar/promotions/amazon-off-october"
+},
+{
+"code": "ENBD700",
+"status": "active",
+"title_ar": "كود ENBD700 على أمازون مصر لبطاقات ماستركارد الائتمانية من بنك الإمارات دبي الوطني (الكلاسيكية، التيتانيوم، التيتانيوم TMG)",
+"terms_ar": "خصم 20٪ عند حد أدنى 1,200 جنيه، بحد أقصى 700 جنيه، مرة واحدة لكل حامل بطاقة، لا يشمل فيزا",
+"store_page": "https://kobonatak.com/stores/amazon-egypt/",
+"page": "https://kobonatak.com/stores/amazon-egypt/",
+"valid_from": "2026-10-01",
+"valid_through": "2026-10-31",
+"last_verified": "2026-10-27",
+"source_page": "https://www.emiratesnbd.com.eg/ar/promotions/amazon-off-october"
+},
+{
+"code": "NDY367",
+"status": "active",
+"title_ar": "كود NDY367 لمتجر نون السعودية والإمارات",
+"terms_ar": "صالح على جميع المنتجات. المستخدمون الجدد: استرداد نقدي 10٪ بحد أقصى 75 درهمًا/ريالًا. المستخدمون الحاليون: استرداد نقدي 5٪ بحد أقصى 5 دراهم/ريالات، ومرتين كحد أقصى في الشهر. الحد الأدنى للطلب 40 درهمًا/ريالًا. يُضاف الاسترداد إلى محفظة نون، وصلاحيته 60 يومًا. للطلبات أونلاين فقط.",
+"store_page": "https://kobonatak.com/stores/noon-saudi-uae/",
+"page": "https://kobonatak.com/coupons/noon-ndy367/",
+"valid_from": null,
+"valid_through": null,
+"last_verified": "2026-10-26",
+"source_page": "https://kobonatak.com/coupons/noon-ndy367/"
+},
+{
+"code": "KAS7",
+"status": "active",
+"title_ar": "كود KAS7 لمتجر نمشي",
+"terms_ar": "كاش باك بنسبة 5٪ بحد أقصى 10 دراهم أو 10 ريالات. صف الكوبون لا يذكر دولة محددة.",
+"store_page": "https://kobonatak.com/stores/namshi/",
+"page": "https://kobonatak.com/coupons/namshi-kas7/",
+"valid_from": "2026-11-18",
+"valid_through": null,
+"last_verified": "2026-11-18",
+"source_page": "https://kobonatak.com/coupons/namshi-kas7/"
+}
+]
+}

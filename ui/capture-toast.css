@@ -1,0 +1,40 @@
+
+#captureToast{position:fixed;z-index:var(--layer-popover,60);inset-block-end:18px;left:50%;translate:-50% 0;
+ display:flex;align-items:center;gap:8px;width:max-content;max-width:min(420px,calc(100vw - 36px));box-sizing:border-box;padding:5px 6px;
+ padding-inline-end:12px;border:1px solid var(--border);border-radius:var(--zen-r-in);color:var(--text);background:var(--pop-surface,var(--surface));
+ box-shadow:var(--elev-2);
+ opacity:0;transform:translateY(8px);transition:opacity var(--t-quick) var(--ease-settle),transform var(--t-med) var(--ease-settle)}
+#captureToast[data-shape="saved"]{padding-inline-end:6px}#captureToast.is-in{opacity:1;transform:none}
+#captureToast[hidden]{display:none}
+.capture-toast-mark{flex:none;display:grid;place-items:center;width:28px;height:28px;color:var(--accent-text)}
+.capture-toast-mark svg{width:var(--icon-m);height:var(--icon-m)}
+.capture-toast-thumb{flex:none;display:block;width:52px;height:34px;padding:0;overflow:hidden;border:1px solid var(--border);
+ border-radius:calc(6px*var(--r-k,1));background:var(--surface-2,var(--surface))}
+button.capture-toast-thumb{cursor:pointer}
+button.capture-toast-thumb:is(:hover,:focus-visible){border-color:var(--accent)}
+.capture-toast-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.capture-toast-status{margin:0;min-width:0;font-size:12.5px;font-weight:600;line-height:1.45}
+#captureToast .capture-toast-actions{flex:none}
+@media (prefers-reduced-motion:reduce){#captureToast{transition:none;transform:none}}
+body.kx-high-contrast #captureToast{box-shadow:none;border-color:var(--border-strong)}
+/* The screenshot popover's options: one row each, an icon column and a segmented strip of equal parts, so the three
+   strips start, end and measure the same. */
+.capture-row{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:8px}
+.capture-row-icon{display:grid;place-items:center;width:28px;height:28px;color:var(--muted)}
+.capture-row-icon svg{width:var(--icon-m);height:var(--icon-m)}
+#screenshotPopover .capture-row .kx-choices.kx-seg.reader-seg{width:100%;margin:0;box-sizing:border-box}
+#screenshotPopover .capture-row .kx-seg button{display:flex;align-items:center;justify-content:center;height:30px;padding:0 2px;overflow:visible}
+.capture-face{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:11px;white-space:nowrap}
+#screenshotPopover .capture-face svg{width:14px;height:14px;flex:none}
+.capture-row.is-off{opacity:.45}
+/* Capture: a little wider than an icon button, at the start; history and the folder balance it at the other end. */
+.capture-go-row{flex-wrap:nowrap;margin-block-start:2px}
+body #screenshotPopover .capture-go-button.capture-go-button{flex:0 0 96px;width:96px;height:calc(var(--btn-h) + 2px)}
+body #screenshotPopover .k-ib.capture-go-end.capture-go-end{margin-inline-start:auto}
+/* Recent screenshots and the text read from one: views of the screenshot popover. */
+.capture-history{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:min(360px,calc(100vh - 220px));overflow:auto}
+.capture-history li{display:flex;align-items:center;gap:8px;font-size:12px}
+.capture-history img{flex:none;width:80px;height:55px;object-fit:contain;border:1px solid var(--border);border-radius:var(--zen-r-in)}
+.capture-history-text{display:grid;gap:2px;flex:1;min-width:0}
+.capture-history bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.capture-ocr-text{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--field-border,var(--border));border-radius:var(--zen-r-in);background:var(--input,var(--surface));color:var(--text);font-family:inherit;font-size:13px;line-height:1.7;resize:vertical}

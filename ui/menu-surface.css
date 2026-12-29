@@ -1,0 +1,4 @@
+/* An isolated, bounded mirror of the main browser's existing menu styling. */
+html,body{margin:0!important;padding:0!important;background:transparent!important;overflow:hidden!important;min-width:0!important;min-height:0!important}
+body::before,body::after{display:none!important}
+body>.kinan-menu-mirror{position:fixed!important;box-sizing:border-box!important;right:auto!important;bottom:auto!important;max-width:none!important;max-height:none!important}

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- Strict policy (audit 2026-12-06): the bar's code is its isolated preload, so the page itself runs no script; its one inline
+     stylesheet is allowed by hash (scripts/print-preview-csp-qa.js recomputes it: update it when the CSS changes). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-/CvsGEku74UVrKXAZLRYBPDrihkjSzYdDngeyt2hV/o='; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title></title>
+<style>
+  /* Chrome's print sidebar: title and sheet count on top, one setting per row (label | control), «More settings»
+     folding the rest, the system-dialog link last, and Print / Cancel pinned to the bottom. Light or dark with
+     Windows, like Chrome. */
+  :root{
+    color-scheme:light dark;
+    --bg:#ffffff;--text:#202124;--label:#202124;--muted:#5f6368;--line:#dadce0;
+    --field:#ffffff;--field-line:#dadce0;--field-hover:#f8f9fa;
+    --accent:#1a73e8;--accent-hover:#1967d2;--accent-text:#ffffff;--link:#1a73e8;
+    --cancel-text:#1a73e8;--cancel-hover:rgba(26,115,232,.06);
+    --ok:#188038;--error:#d93025;--warn:#b06000;--focus:rgba(26,115,232,.4);
+    /* The loading sheet where the paper goes (the PDF viewer's own backdrop, so nothing jumps when the paper is in). */
+    --paper-backdrop:#525659;--sheet:#ffffff;--sheet-line:#e8eaed;--sheet-shine:#f8f9fa;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#35363a;--text:#e8eaed;--label:#e8eaed;--muted:#9aa0a6;--line:#5f6368;
+      --field:#292a2d;--field-line:#5f6368;--field-hover:#3c4043;
+      --accent:#8ab4f8;--accent-hover:#aecbfa;--accent-text:#202124;--link:#8ab4f8;
+      --cancel-text:#8ab4f8;--cancel-hover:rgba(138,180,248,.08);
+      --ok:#81c995;--error:#f28b82;--warn:#fdd663;--focus:rgba(138,180,248,.5);
+      --sheet:#3c4043;--sheet-line:#5f6368;--sheet-shine:#4a4e53;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI","Noto Kufi Arabic",system-ui,sans-serif;font-size:13px;overflow:hidden}
+  #sidebar{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+  /* Its own window: KINAN's title area across the top (drags the window; × at the end, like the browser window's),
+     the sidebar under it at the reading end, as wide as print-preview.js sidebarLayout makes room for it. */
+  #ppTitlebar{display:none;position:fixed;inset-block-start:0;inset-inline:0;height:44px;z-index:2;align-items:center;gap:8px;padding-inline:16px 6px;
+    background:var(--bg);color:var(--text);box-shadow:0 1px 0 var(--line);-webkit-app-region:drag;user-select:none}
+  html.pp-windowed #ppTitlebar{display:flex}
+  #ppWinTitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  #ppWinClose{-webkit-app-region:no-drag;flex:none;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;
+    border-radius:calc(8px*var(--r-k,1));background:transparent;color:var(--muted);cursor:pointer}
+  #ppWinClose:hover{background:var(--field-hover);color:var(--text)}
+  #ppWinClose:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+  html.pp-windowed #sidebar{inset-block:44px 0;inset-inline-start:auto;inset-inline-end:0;width:max(min(300px,100vw),min(384px,50vw))}
+  html[dir="rtl"] #sidebar{border-inline-start:0;box-shadow:1px 0 0 var(--line)}
+  html[dir="ltr"] #sidebar{box-shadow:-1px 0 0 var(--line)}
+
+  /* Header: «Print» and the sheet count on one line, the status under them. */
+  #head{flex:none;padding:20px 20px 8px}
+  .head-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  #title{margin:0;font-size:22px;font-weight:400;line-height:28px;color:var(--text)}
+  #sheetCount{color:var(--muted);white-space:nowrap}
+  #statusText{display:block;min-height:18px;margin-top:4px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #statusText[data-tone="ok"]{color:var(--ok)}
+  #statusText[data-tone="error"]{color:var(--error)}
+  #statusText[data-tone="busy"]{color:var(--text)}
+
+  /* Settings: Chrome's two columns. */
+  #body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 0 12px}
+  #body::-webkit-scrollbar{width:8px}
+  #body::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+  #body::-webkit-scrollbar-track{background:transparent}
+  .setting{display:grid;grid-template-columns:40% 1fr;align-items:center;column-gap:12px;min-height:48px;padding:6px 20px}
+  .setting[hidden]{display:none}
+  .setting>.label{color:var(--label);line-height:16px;overflow-wrap:anywhere}
+  .setting.top{align-items:start}
+  .setting.top>.label{padding-top:8px}
+  .control{display:flex;flex-direction:column;gap:8px;min-width:0}
+  select,input[type="number"],input[type="text"]{font:inherit;color:var(--text);background:var(--field);height:32px;width:100%;
+    border:1px solid var(--field-line);border-radius:calc(8px*var(--r-k,1));padding-inline:8px;min-width:0}
+  select{appearance:none;cursor:pointer;padding-inline-end:28px;text-overflow:ellipsis;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  html[dir="rtl"] select{background-position:12px 14px,17px 14px}
+  html[dir="ltr"] select{background-position:calc(100% - 17px) 14px,calc(100% - 12px) 14px}
+  select:hover,input:hover{background-color:var(--field-hover)}
+  select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+  select:disabled,input:disabled{opacity:.5;cursor:default}
+  option{background:var(--field);color:var(--text)}
+  #copiesInput{width:72px;text-align:start}
+  .copies-line{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .check{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text);line-height:20px}
+  .check[hidden]{display:none}
+  .check input{accent-color:var(--accent);width:16px;height:16px;margin:0;flex:none}
+  .chip{align-self:flex-start;font-size:12px;color:var(--warn);border:1px solid currentColor;border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .chip[hidden]{display:none}
+  .hint{color:var(--muted);font-size:12px}
+  .hint[hidden],#pagesFrom[hidden],#scaleInput[hidden],#duplexSelect[hidden]{display:none}
+  #pagesFrom[aria-invalid="true"]{border-color:var(--error)}
+  #pagesHint{color:var(--error)}
+  /* Two-sided and pages per sheet are the printer's: said once under them, in the interface language. */
+  #printerOnlyHint{margin:0;padding:0 20px 8px;line-height:16px}
+  .link{font:inherit;background:none;border:0;padding:0;color:var(--link);cursor:pointer;text-align:start;height:auto}
+  .link:hover{text-decoration:underline}
+  #preferencesButton{align-self:flex-start}
+
+  /* «More settings»: a full-width row with a chevron, as in Chrome. */
+  #moreRow{padding:4px 20px}
+  #moreButton{display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;padding:0;font:inherit;
+    color:var(--text);background:none;border:0;border-block-start:1px solid var(--line);cursor:pointer;text-align:start}
+  #moreButton:hover{color:var(--link)}
+  #moreChevron{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+    transform:rotate(45deg);margin-inline-end:6px;margin-block-end:4px;transition:transform .16s cubic-bezier(.22,1,.36,1)}
+  #moreButton[aria-expanded="true"] #moreChevron{transform:rotate(225deg);margin-block-end:-4px}
+  #advBody[hidden]{display:none}
+  #nativeRow{padding:12px 20px 4px;border-block-start:1px solid var(--line);margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #nativeKey{color:var(--muted);white-space:nowrap;direction:ltr}
+
+  /* Footer: Print then Cancel, at the end of the row (Windows order, mirrored in Arabic). */
+  #foot{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:16px 20px;border-block-start:1px solid var(--line);background:var(--bg)}
+  #foot button{font:inherit;font-weight:600;height:32px;min-width:72px;padding:0 16px;border-radius:calc(8px*var(--r-k,1));cursor:pointer}
+  #printButton{background:var(--accent);color:var(--accent-text);border:1px solid var(--accent)}
+  #printButton:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  #printButton[disabled]{opacity:.5;cursor:default}
+  #closeButton{background:transparent;color:var(--cancel-text);border:1px solid var(--line)}
+  #closeButton:hover{background:var(--cancel-hover)}
+  @media (max-width:340px){
+    .setting{grid-template-columns:1fr;row-gap:6px;padding-inline:16px}
+    #head,#foot,#moreRow,#nativeRow{padding-inline:16px}
+  }
+
+  /* Loading (owner 2026-12-06: the print page showed blank at first). In its own window the page draws, from its first
+     frame, a sheet where the paper goes (the paper view is shown over it once its PDF is in) and keeps the printer
+     row shimmering until Windows has named the printers. */
+  #ppSkeleton{display:none}
+  html.pp-windowed:not(.pp-paper-ready) #ppSkeleton{display:grid;place-items:start center;position:fixed;inset-block:44px 0;inset-inline-start:0;
+    inset-inline-end:max(min(300px,100vw),min(384px,50vw));overflow:hidden;background:var(--paper-backdrop);padding-block-start:24px}
+  .pp-sheet{width:min(calc(100% - 48px),calc((100vh - 44px - 48px)/1.414));aspect-ratio:1/1.414;background:var(--sheet);
+    box-shadow:0 2px 8px rgba(0,0,0,.3);padding:8% 9%;box-sizing:border-box;display:flex;flex-direction:column;gap:5%}
+  .pp-sheet i{display:block;height:3.2%;border-radius:4px;background:linear-gradient(90deg,var(--sheet-line) 0%,var(--sheet-shine) 50%,var(--sheet-line) 100%);
+    background-size:200% 100%;animation:pp-shine 1.2s linear infinite}
+  .pp-sheet i:nth-child(1){width:55%;height:4.4%}
+  .pp-sheet i:nth-child(3n){width:82%}
+  .pp-sheet i:nth-child(4n){width:68%}
+  html.pp-printers-loading #printerSelect{color:transparent;background:linear-gradient(90deg,var(--field) 0%,var(--field-hover) 50%,var(--field) 100%);
+    background-size:200% 100%;animation:pp-shine 1.2s linear infinite}
+  /* This document cannot load the shell's files (hashed CSP, no file access): its two motions copy the motion tokens
+     of ui/kinan-motion.css by value: the chevron turns in --t-quick on --ease-settle, the shimmer loops in --t-loop
+     (linear); scripts/motion-system-qa.js compares them. */
+  @keyframes pp-shine{from{background-position:100% 0}to{background-position:-100% 0}}
+  @media (prefers-reduced-motion:reduce){.pp-sheet i,html.pp-printers-loading #printerSelect{animation:none}}
+</style>
+</head>
+<body>
+<div id="ppSkeleton" aria-hidden="true"><div class="pp-sheet"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div id="ppTitlebar"><span id="ppWinTitle"></span><button id="ppWinClose" type="button" title="إغلاق" aria-label="إغلاق"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></button></div>
+<div id="sidebar">
+  <header id="head">
+    <div class="head-line">
+      <h1 id="title">طباعة</h1>
+      <span id="sheetCount"></span>
+    </div>
+    <span id="statusText" role="status" aria-live="polite"></span>
+  </header>
+  <main id="body">
+    <div class="setting top" id="destinationRow">
+      <span class="label" id="destinationLabel">الوجهة</span>
+      <div class="control">
+        <select id="printerSelect" aria-label="printer"></select>
+        <span id="printerStatus" class="chip" hidden></span>
+        <button id="preferencesButton" class="link" type="button">تفضيلات الطابعة</button>
+      </div>
+    </div>
+    <div class="setting top" id="pagesWrap">
+      <span class="label" id="pagesLabel">الصفحات</span>
+      <div class="control">
+        <select id="pagesSelect" aria-label="pages">
+          <option value="all" id="pagesAll">الكل</option>
+          <option value="range" id="pagesRange">مخصّص</option>
+        </select>
+        <input id="pagesFrom" type="text" inputmode="numeric" dir="ltr" aria-label="page range" aria-describedby="pagesHint" hidden>
+        <span id="pagesHint" class="hint" role="alert" hidden></span>
+      </div>
+    </div>
+    <div class="setting top" id="copiesField">
+      <span class="label" id="copiesLabel">النسخ</span>
+      <div class="control">
+        <div class="copies-line">
+          <input id="copiesInput" type="number" min="1" max="99" step="1" value="1" aria-label="copies">
+          <label class="check" id="collateWrap" hidden><input type="checkbox" id="collateInput" checked><span id="collateLabel">ترتيب النسخ</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="setting" id="layoutRow">
+      <span class="label" id="layoutLabel">التخطيط</span>
+      <div class="control">
+        <select id="layoutSelect" aria-label="layout">
+          <option value="portrait" id="portraitButton">عمودي</option>
+          <option value="landscape" id="landscapeButton">أفقي</option>
+        </select>
+      </div>
+    </div>
+    <div class="setting" id="colorWrap">
+      <span class="label" id="colorModeLabel">اللون</span>
+      <div class="control">
+        <select id="colorSelect" aria-label="colour">
+          <option value="color" id="colorOn">ملوّن</option>
+          <option value="bw" id="colorOff">أبيض وأسود</option>
+        </select>
+      </div>
+    </div>
+    <div id="moreRow">
+      <button id="moreButton" type="button" aria-expanded="false"><span id="moreLabel">المزيد من الإعدادات</span><span id="moreChevron" aria-hidden="true"></span></button>
+    </div>
+    <div id="advBody" hidden>
+      <div class="setting" id="paperRow">
+        <span class="label" id="paperLabel">حجم الورق</span>
+        <div class="control"><select id="paperSizeSelect" aria-label="paper size"></select></div>
+      </div>
+      <div class="setting" id="perSheetRow">
+        <span class="label" id="perSheetLabel">صفحات لكل ورقة</span>
+        <div class="control">
+          <select id="perSheetSelect" aria-label="pages per sheet">
+            <option value="1">1</option><option value="2">2</option><option value="4">4</option>
+            <option value="6">6</option><option value="9">9</option><option value="16">16</option>
+          </select>
+        </div>
+      </div>
+      <div class="setting" id="marginsRow">
+        <span class="label" id="marginsLabel">الهوامش</span>
+        <div class="control">
+          <select id="marginsSelect" aria-label="margins">
+            <option value="default" id="marginsDefault">افتراضية</option>
+            <option value="none" id="marginsNone">بدون</option>
+            <option value="minimum" id="marginsMinimum">الحد الأدنى</option>
+          </select>
+        </div>
+      </div>
+      <div class="setting top" id="scaleRow">
+        <span class="label" id="scaleLabel">المقياس</span>
+        <div class="control">
+          <select id="scaleSelect" aria-label="scale mode">
+            <option value="default" id="scaleDefault">افتراضي</option>
+            <option value="custom" id="scaleCustom">مخصّص</option>
+          </select>
+          <input id="scaleInput" type="number" min="10" max="200" step="1" value="100" aria-label="scale" hidden>
+        </div>
+      </div>
+      <div class="setting top" id="duplexRow">
+        <span class="label" id="duplexLabel">على الوجهين</span>
+        <div class="control">
+          <label class="check"><input type="checkbox" id="duplexInput"><span id="duplexPrintLabel">الطباعة على الوجهين</span></label>
+          <select id="duplexSelect" aria-label="two-sided" hidden>
+            <option value="long" id="duplexLong">القلب على الحافة الطويلة</option>
+            <option value="short" id="duplexShort">القلب على الحافة القصيرة</option>
+          </select>
+        </div>
+      </div>
+      <p id="printerOnlyHint" class="hint"></p>
+      <div class="setting top" id="optionsRow">
+        <span class="label" id="optionsLabel">خيارات</span>
+        <div class="control">
+          <label class="check"><input type="checkbox" id="headersInput"><span id="headersLabel">الرؤوس والتذييلات</span></label>
+          <label class="check"><input type="checkbox" id="backgroundsInput" checked><span id="backgroundsLabel">رسومات الخلفية</span></label>
+        </div>
+      </div>
+    </div>
+    <div id="nativeRow">
+      <button id="nativeButton" class="link" type="button">الطباعة باستخدام مربع حوار ويندوز</button>
+      <span id="nativeKey">Ctrl+Shift+P</span>
+    </div>
+  </main>
+  <footer id="foot">
+    <button id="printButton" type="button"><span id="printLabel">طباعة</span></button>
+    <button id="closeButton" type="button">إلغاء</button>
+  </footer>
+</div>
+</body>
+</html>

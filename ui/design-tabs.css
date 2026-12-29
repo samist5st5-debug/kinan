@@ -1,0 +1,179 @@
+/* KINAN Design v2: see docs/design-v2-spec.md. Tabs and bars, one family ("Flow", §4).
+   The tab row and the side rails (vertical tab list, quick sidebar) are --bar-1; the surfaces they control (toolbar row,
+   bookmarks bar, and the page edge in the list) are --bar-2. The current tab is that same fill and flows into the row
+   below it (or the page edge beside the list) with two concave corners. The fill is one shared indicator
+   (.tab-flow > .tab-flow-fill, placed and glided by ui/tab-flow.js); without the script the current tab paints the fill
+   itself. */
+
+#tabs{--flow-fill:var(--bar-2);--flow-c:var(--flow-r,10px);--tab-r:var(--r-md,12px);position:relative}
+.cv-boards{--tab-r:var(--r-md,12px)} /* the canvas boards are tabs too (their selectors sit beside the strip's in zen-sheet.css) */
+
+/* ---------- Tabs: no box at rest, ink only; hover is a state-layer pill ---------- */
+#tabs .tab{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted);isolation:isolate;
+  border-radius:var(--tab-r) var(--tab-r) 0 0;transition:color var(--t-fast) var(--ease-settle)}
+#tabs .tab:hover,#tabs .tab.current{color:var(--text)}
+#tabs .tab:not(.current):not(.tab-drag-before)::before{content:"";position:absolute;inset:5px 2px;width:auto;height:auto;
+  border-radius:var(--r-sm,9px);background:transparent;opacity:1;z-index:-1;pointer-events:none;
+  transition:background-color var(--t-fast) var(--ease-settle)}
+#tabs .tab:not(.current):hover::before{background:var(--state-hover,color-mix(in oklch,var(--text) 7%,transparent))}
+#tabs .tab:not(.current):active::before{background:var(--state-press,color-mix(in oklch,var(--text) 11%,transparent))}
+#tabs .tab.multi-selected:not(.current)::before{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+#tabs .tab.multi-selected{background:transparent;box-shadow:none}
+/* No underline under the current tab (the fill is the mark). Loading is the ring alone (zen-sheet.css), never a line. */
+#tabs .tab.current:not(.tab-drag-after)::after{display:none}
+#tabs .tabclose:hover{background:var(--state-hover,color-mix(in oklch,var(--text) 7%,transparent));color:var(--text)}
+#tabs .tabclose:active{background:var(--state-press,color-mix(in oklch,var(--text) 11%,transparent))}
+/* Without tab-flow.js the current tab paints the fill itself (no concave corners). */
+#tabs:not(.has-flow) .tab.current{background:var(--flow-fill)}
+#tabs.has-flow .tab.current{background:transparent;border-color:transparent;box-shadow:none}
+
+/* ---------- The flow indicator ---------- */
+.tab-flow{position:absolute;left:0;top:0;width:0;height:0;z-index:0;pointer-events:none}
+.tab-flow-fill{position:absolute;display:block;background:var(--flow-fill);border-radius:var(--tab-r) var(--tab-r) 0 0;transform-origin:center}
+.tab-flow-fill::before,.tab-flow-fill::after{content:"";position:absolute;width:var(--flow-c);height:var(--flow-c);bottom:0}
+.tab-flow-fill::before{right:100%;background:radial-gradient(circle at 0 0,transparent calc(var(--flow-c) - .5px),var(--flow-fill) var(--flow-c))}
+.tab-flow-fill::after{left:100%;background:radial-gradient(circle at 100% 0,transparent calc(var(--flow-c) - .5px),var(--flow-fill) var(--flow-c))}
+/* The top strip: the concave corners just outside the first and last tab stay visible while the strip does not scroll. */
+.tabstrip:not(#verticalTabs)>#tabs:not(.is-scrolling){overflow:clip;overflow-clip-margin:var(--flow-c)}
+/* The list: the row runs into the page edge with concave corners above and below on that side. */
+#verticalTabs .tab-flow-fill::before,#verticalTabs .tab-flow-fill::after{bottom:auto;right:auto;left:auto}
+#verticalTabs .tab-flow-fill::before{bottom:100%}
+#verticalTabs .tab-flow-fill::after{top:100%}
+#verticalTabs[data-side="right"] .tab-flow-fill{border-radius:0 var(--r-sm,9px) var(--r-sm,9px) 0}
+#verticalTabs[data-side="right"] .tab-flow-fill::before{left:0;background:radial-gradient(circle at 100% 0,transparent calc(var(--flow-c) - .5px),var(--flow-fill) var(--flow-c))}
+#verticalTabs[data-side="right"] .tab-flow-fill::after{left:0;background:radial-gradient(circle at 100% 100%,transparent calc(var(--flow-c) - .5px),var(--flow-fill) var(--flow-c))}
+#verticalTabs[data-side="left"] .tab-flow-fill{border-radius:var(--r-sm,9px) 0 0 var(--r-sm,9px)}
+#verticalTabs[data-side="left"] .tab-flow-fill::before{right:0;background:radial-gradient(circle at 0 0,transparent calc(var(--flow-c) - .5px),var(--flow-fill) var(--flow-c))}
+#verticalTabs[data-side="left"] .tab-flow-fill::after{right:0;background:radial-gradient(circle at 0 100%,transparent calc(var(--flow-c) - .5px),var(--flow-fill) var(--flow-c))}
+/* A pinned tile in the full list is not on the edge: a plain rounded chip. */
+#verticalTabs .tab-flow.is-tile .tab-flow-fill{border-radius:var(--r-sm,9px)}
+#verticalTabs .tab-flow.is-tile .tab-flow-fill::before,#verticalTabs .tab-flow.is-tile .tab-flow-fill::after{display:none}
+#verticalTabs .tab{border-radius:var(--r-sm,9px)}
+#verticalTabs .tab:not(.current):not(.tab-drag-before)::before{inset:0}
+
+/* ---------- Bars: the same state layers and corners for every button on them ---------- */
+:is(.navigation .toolbar-button,.tabstrip .tab-action,#verticalTabs .tab-action,#quickSidebar button,#bookmarkBar button){border-radius:var(--r-sm,9px)}
+:is(.navigation .toolbar-button,.tabstrip .tab-action,#verticalTabs .tab-action,#quickSidebar button,#bookmarkBar button):hover{background:var(--state-hover,color-mix(in oklch,var(--text) 7%,transparent))}
+:is(.navigation .toolbar-button,.tabstrip .tab-action,#verticalTabs .tab-action,#quickSidebar button,#bookmarkBar button):active{background:var(--state-press,color-mix(in oklch,var(--text) 11%,transparent))}
+/* B-ش3 (2026-12-18, measured on the real render): in dark windows the fill accent drew the keyboard ring at 2.4:1 on
+   the bars and 1.5:1 on the current tab; --focus-ring is the lighter ring made for dark surfaces. Light keeps the accent;
+   high contrast keeps its own 3px ring (experience-v2.css). In light windows --muted on the address field film read 3.9:1.
+   Written as body.theme-midnight / body.private-mode (dark always sets theme-midnight) so the floating window's generated
+   tab CSS (scripts/build-floating-tabs-css.js) leaves these rules out. */
+
+body:not(.dark,.theme-midnight,.private-mode,.kx-high-contrast) .address input::placeholder{color:color-mix(in oklch,var(--muted) 65%,var(--text))}
+#quickSidebar button.is-active{background:var(--accent-soft);color:var(--accent-text);box-shadow:none}
+.window-controls button:not(#windowClose):hover{background:var(--state-hover,color-mix(in oklch,var(--text) 7%,transparent))}
+.window-controls button:not(#windowClose):active{background:var(--state-press,color-mix(in oklch,var(--text) 11%,transparent))}
+/* The side rails are the tab row's surface, solid (no blur). */
+#quickSidebar{background:var(--bar-1);backdrop-filter:none}
+
+/* ---------- Single surface (sami's choice «ب», 2026-11-23) ----------
+   The tab row, toolbar row, bookmarks bar, vertical list and quick sidebar are ONE surface: one fill, no lines between
+   the rows, a single hairline where the chrome meets the page. The current tab is a pill in the theme colour (the same
+   gliding indicator from tab-flow.js, now inset and rounded on all sides, no concave join). These rules override the Flow join above. */
+#tabs{--flow-fill:var(--accent-soft)}
+#browserChrome,#browserChrome .tabstrip,#browserChrome .navigation,#browserChrome .bookmark-bar,#verticalTabs.tabstrip,#quickSidebar,
+body.kx-vertical-tabs .window-controls{background:var(--surface);box-shadow:none;border-top:0;border-bottom:0}
+#browserChrome{border-bottom:1px solid var(--border)}
+#verticalTabs{border-inline-end:0;border-inline-start:0;box-shadow:none}
+/* The list's page edge is the one hairline, drawn from the chrome's bottom line down: beside the toolbar row it would be
+   a line between two parts of the same surface. */
+#verticalTabs[data-side]{border-left:0;border-right:0}
+#verticalTabs[data-side]::after{content:"";position:absolute;top:var(--shell-height,0px);bottom:0;width:1px;background:var(--border);pointer-events:none}
+#verticalTabs[data-side="right"]::after{left:0}
+#verticalTabs[data-side="left"]::after{right:0}
+#quickSidebar{border-color:var(--border)}
+#verticalTabs .vtabs-head{border-bottom:0}
+.tab-flow-fill{border-radius:var(--r-sm,9px);clip-path:inset(5px 2px round var(--r-sm,9px));box-shadow:none}
+#verticalTabs .tab-flow-fill,#verticalTabs[data-side] .tab-flow-fill{border-radius:var(--r-sm,9px);clip-path:inset(1px 4px round var(--r-sm,9px))}
+.tab-flow-fill::before,.tab-flow-fill::after,#verticalTabs .tab-flow-fill::before,#verticalTabs .tab-flow-fill::after{display:none}
+#tabs .tab{border-radius:var(--r-sm,9px)}
+/* The pill's ink: the theme ink pulled toward --text (darker in light, lighter in dark), so every accent reads 4.5:1 on --accent-soft. */
+#tabs .tab.current{color:color-mix(in oklch,var(--accent-text,var(--text)) 55%,var(--text));font-weight:600}
+#tabs:not(.has-flow) .tab.current{background:var(--flow-fill);border-radius:var(--r-sm,9px)}
+
+/* ---------- Group colours (electron/group-colors.js): one hue per group, drawn at a fixed lightness per brightness so
+   every colour keeps 3:1 against the chrome surface. The chip carries a dot and a tint of the hue (a stronger tint and a
+   ring when folded); each grouped tab carries a 3px rounded line under it (the tab's own .tab-group-dot), and a side line
+   on its start edge in the vertical list. The current tab's pill sits above its line, so the group stays readable. ---------- */
+.tabstrip{--group-l:.56}
+:is(body.dark,body.theme-midnight,body.private-mode) .tabstrip{--group-l:.8}
+.tabstrip :is(.tab-group-dot,.tab-group-heading){--group-ink:oklch(from var(--group-hue,#5aaae2) var(--group-l) c h)}
+body.kx-high-contrast .tabstrip :is(.tab-group-dot,.tab-group-heading){--group-ink:var(--text)}
+.tabstrip .tab.grouped .tab-group-dot{position:absolute;z-index:1;inset-inline:7px;top:auto;bottom:2px;width:auto;height:3px;border-radius:3px;background:var(--group-ink);pointer-events:none}
+#verticalTabs .tab.grouped .tab-group-dot{inset-inline:auto;inset-inline-start:1px;top:8px;bottom:8px;width:3px;height:auto}
+:is(body.dark,body.theme-midnight)[data-dark-tone="gray"]:not(.private-mode) #verticalTabs .tab.grouped.current{--group-l:.88}
+.tabstrip .tab-group-heading{border:0;border-radius:var(--r-sm,9px);background:color-mix(in oklch,var(--group-ink) 16%,transparent);color:var(--text)}
+.tabstrip .tab-group-heading::before{flex:0 0 8px;width:8px;height:8px;align-self:center;border-radius:50%;background:var(--group-ink);margin-inline:3px 1px}
+.tabstrip .tab-group-heading:has(>[aria-expanded="false"]){background:color-mix(in oklch,var(--group-ink) 26%,transparent);box-shadow:inset 0 0 0 1.5px var(--group-ink)}
+.tabstrip .tab-group-heading .group-chevron{color:var(--group-ink)}
+
+/* ---------- Window buttons in the vertical-tabs layout (sami, 2026-11-23) ----------
+   They sit on the chrome, which already paints the one surface , so they carry no fill, blur or ring of
+   their own: the box behind minimise/maximise/close was a lighter block than the address row beside it. */
+body.kx-vertical-tabs header .window-controls{
+  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:0}
+
+/* Pinned tiles, like every icon tile, have no × of their own (tab-anatomy.css): middle-click, Ctrl+W or the tab menu close them. */
+/* ---------- Islands (sami's pick, kinan_multi_account_islands.html, 2026-11-23) ----------
+   Horizontal strip: every background tab is an icon circle; the current tab expands into a pill in the theme colour with
+   its name, close button and, for a site with several accounts, the account stack (coloured avatars + count) that opens
+   the account switcher. ui/tab-strip.js sizes the strip with the same 40 / 200 / 280 px. The gliding pill of tab-flow.js
+   is not used here: the current tab paints itself. Its width is never animated (agreed motion 3b, owner 2026-12-09): the
+   widths change at once and tab-flow.js flipStrip slides the tabs (transform) and opens the new pill (clip-path). Vertical list: rows keep their names, the
+   current row is the same theme pill. Groups, splits, pinned tiles, sleep, loading, drag and the preview are unchanged. */
+.tabstrip:not(#verticalTabs) #tabs{gap:6px}
+#tabs .tab-flow{display:none!important}
+.tabstrip:not(#verticalTabs) #tabs .tab:not(.pinned){flex:0 0 40px;width:40px;min-width:40px;max-width:40px;height:34px;padding:0;justify-content:center;gap:8px;
+  border-radius:999px;margin-block:auto;
+  transition:background-color var(--t-med),color var(--t-med),box-shadow var(--t-slow)}
+.tabstrip:not(#verticalTabs) #tabs .tab:not(.pinned):not(.current) :is(.tabname,.tabclose){display:none!important}
+.tabstrip:not(#verticalTabs) #tabs .tab:not(.pinned):not(.current)::before{inset:2px;border-radius:999px}
+.tabstrip:not(#verticalTabs) #tabs .tab.current:not(.pinned){flex:0 0 200px;width:200px;max-width:200px;padding-inline:12px 6px;justify-content:flex-start}
+.tabstrip:not(#verticalTabs) #tabs .tab.current.site-group{flex-basis:240px;width:240px;max-width:240px}
+/* One step deeper than the accent so its ink keeps 4.5:1 on every colour (teal was 4.46:1). */
+#tabs .tab.current,#tabs.has-flow .tab.current{--pill-bg:oklch(from var(--accent) calc(l - .04) c h);background:var(--pill-bg);color:var(--on-accent,#fff);color:contrast-color(var(--pill-bg));font-weight:600;
+  box-shadow:0 6px 15px color-mix(in oklch,var(--accent) 24%,transparent)}
+#tabs .tab.current :is(.tabname,.tabclose,.tab-symbol svg){color:inherit}
+#tabs .tab.current .tabclose{margin-inline-start:auto}
+#tabs .tab.current .tabclose:hover{background:color-mix(in oklch,var(--on-accent,#fff) 18%,transparent);color:inherit}
+#tabs .tab.current .tab-symbol{display:grid;place-items:center}
+#tabs .tab.current .tab-symbol:has(img){width:20px;height:20px;border-radius:50%;background:#fff}
+#tabs .tab.current .tab-symbol img{width:14px;height:14px}
+/* A grouped tab keeps its group line under the circle and under the pill. */
+.tabstrip:not(#verticalTabs) #tabs .tab .tab-group-dot{inset-inline:9px;bottom:-1px}
+.tabstrip:not(#verticalTabs) #tabs .tab:not(.current) .tabclose svg{width:10px;height:10px}
+.tabstrip:not(#verticalTabs) #tabs .tab:not(.pinned):not(.current) .tabclose{background:var(--surface)}
+/* Sites with several accounts: the account stack. */
+#tabs .tab.site-group .tab-symbol{order:1}
+#tabs .tab.site-group .tabname{order:2;min-width:0}
+#tabs .tab.site-group .site-accs{order:3;display:flex;flex:none;align-items:center;direction:ltr;gap:0;cursor:pointer;border-radius:999px;padding:2px 4px 2px 8px}
+#tabs .tab.site-group .tabclose{order:4}
+#tabs .tab.site-group .site-acc{flex:none;width:19px;min-width:0;height:19px;margin-inline-start:-6px;padding:0;border-radius:50%;background:var(--acc,var(--muted));
+  border:2px solid var(--accent);box-shadow:inset 0 0 0 1px rgb(255 255 255/.25)}
+#tabs .tab.site-group .site-acc:first-child{margin-inline-start:0}
+#tabs .tab.site-group .site-acc :is(.site-acc-icon,.site-acc-bar),#tabs .tab.site-group .site-acc-add{display:none!important}
+#tabs .tab.site-group.current .site-accs:hover{background:color-mix(in oklch,var(--on-accent,#fff) 14%,transparent)}
+/* A site circle in the background: its icon; its accounts colour its edge (tab-anatomy.css). */
+.tabstrip:not(#verticalTabs) #tabs .tab.site-group:not(.current) .site-acc{display:none}
+.tabstrip:not(#verticalTabs) #tabs .tab.site-group:not(.current) .site-accs{position:absolute;inset:0;padding:0;background:none}
+/* The vertical list: names stay, the current row is the theme pill, the stack sits at the row's end. */
+#verticalTabs #tabs .tab.current{border-radius:var(--r-sm,9px)}
+#verticalTabs #tabs .tab.site-group .site-accs{margin-inline-start:auto}
+#verticalTabs #tabs .tab.site-group:not(.current) .site-acc{border-color:var(--surface)}
+/* A hover wash must not fade from the old tile into a different row while the rail is moving.
+   This affects only the tab's own surface; icon motion and the deliberate name fade remain. */
+body:is(.kx-vtabs-peek-prep,.kx-vtabs-peek-glide) #verticalTabs #tabs .tab,
+body:is(.kx-vtabs-peek-prep,.kx-vtabs-peek-glide) #verticalTabs #tabs .tab::before{transition:none!important}
+body.kx-reduced-motion .tabstrip #tabs .tab{transition:none!important}
+@media(prefers-reduced-motion:reduce){.tabstrip #tabs .tab{transition:none!important}}
+/* ---------- Motion: everything stills under reduced motion (tab-flow.js checks the same two switches) ---------- */
+body.kx-reduced-motion :is(#tabs .tab,#tabs .tab::before,.tab-flow-fill){transition:none}
+@media(prefers-reduced-motion:reduce){:is(#tabs .tab,#tabs .tab::before,.tab-flow-fill){transition:none}}
+
+/* Audio indicator: a speaker button on a tab that plays sound or is muted; click toggles mute (horizontal and vertical lists share #tabs) */
+#tabs .tab .tab-audio{flex:none;width:20px;height:20px;padding:0;border:0;border-radius:calc(5px*var(--r-k,1));display:grid;place-items:center;background:transparent;color:inherit;opacity:.85;cursor:pointer}
+#tabs .tab .tab-audio svg{width:15px;height:15px;display:block}
+#tabs .tab .tab-audio:hover,#tabs .tab .tab-audio:focus-visible{opacity:1;background:var(--state-hover,color-mix(in oklch,var(--text) 7%,transparent))}
+#tabs .tab .tab-audio.is-muted{opacity:.6}

@@ -1,0 +1,139 @@
+<!doctype html>
+<!-- DESIGN PREVIEW ONLY. An HTML recreation of windows/installer/setup-ui.cpp's drawing constants
+     (720x480, 96 dpi units) used to review the native pages on machines without Windows.
+     It is not a Windows capture: the real pages are GDI/GDI+ in kinan-setup-ui.dll.
+     Query: ?screen=ready|remove|progress|done&lang=ar|en&theme=light|dark -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>KINAN setup/remover — design preview (not a Windows capture)</title>
+<style>
+@font-face{font-family:"KINAN Setup";src:url("../fonts/KINANSetup-400.ttf");font-weight:400}
+@font-face{font-family:"KINAN Setup";src:url("../fonts/KINANSetup-500.ttf");font-weight:500}
+@font-face{font-family:"KINAN Setup";src:url("../fonts/KINANSetup-600.ttf");font-weight:600}
+*{box-sizing:border-box;margin:0}
+html,body{width:760px;height:560px;background:#E4E4E1;font-family:"KINAN Setup",sans-serif;overflow:hidden}
+#win{position:absolute;left:20px;top:20px;width:720px;height:480px;border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06)}
+#win *{position:absolute}
+.t{display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.start{justify-content:flex-start}
+[dir=rtl] .start{justify-content:flex-end}
+#label{position:absolute;left:20px;top:512px;width:720px;font:500 12px "KINAN Setup",sans-serif;color:#55554F;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div id="win"></div>
+<div id="label"><span id="what"></span><span>DESIGN PREVIEW — HTML recreation of setup-ui.cpp, not a Windows capture</span></div>
+<script>
+const q=new URLSearchParams(location.search),screen=q.get('screen')||'remove',lang=q.get('lang')||'ar',dark=q.get('theme')==='dark';
+const rtl=lang==='ar';
+// Strings copied from windows/installer/setup-text.h
+const T={ar:{window:'KINAN Browser – التثبيت',unWindow:'KINAN Browser – الإزالة',readyTitle:'جاهز للتثبيت',readySub:'راجع الخيارات ثم اضغط «تثبيت».',change:'تغيير…',
+ desktop:'اختصار على سطح المكتب',startMenu:'اختصار في قائمة ابدأ',makeDefault:'المتصفح الافتراضي',install:'تثبيت',cancel:'إلغاء',privacy:'الخصوصية',
+ unTitle:'إزالة KINAN Browser',unSub:'سيُزال المتصفح من هذا الجهاز. تبقى بياناتك ما لم تحذفها.',unDeleteData:'حذف بياناتي أيضاً (السجل والإعدادات)',
+ unDataNote:'يشمل ذلك المفضلة وكلمات المرور المحفوظة على هذا الجهاز.',uninstall:'إزالة',removing:'جاري الإزالة…',progressSub:'لا تغلق النافذة.',
+ r:['إيقاف KINAN Browser','إزالة الاختصارات','إزالة الملفات','إنهاء'],unDoneTitle:'اكتملت الإزالة',unDoneSub:'أُزيل KINAN Browser من جهازك.',finish:'إنهاء'},
+ en:{window:'KINAN Browser – Setup',unWindow:'KINAN Browser – Uninstall',readyTitle:'Ready to install',readySub:'Review the options, then select Install.',change:'Change…',
+ desktop:'Desktop shortcut',startMenu:'Start menu shortcut',makeDefault:'Default browser',install:'Install',cancel:'Cancel',privacy:'Privacy',
+ unTitle:'Uninstall KINAN Browser',unSub:'The browser will be removed from this device. Your data stays unless you delete it.',unDeleteData:'Also delete my data (history and settings)',
+ unDataNote:'This includes bookmarks and passwords saved on this device.',uninstall:'Uninstall',removing:'Uninstalling…',progressSub:'Do not close this window.',
+ r:['Stopping KINAN Browser','Removing shortcuts','Removing files','Finishing up'],unDoneTitle:'Uninstall complete',unDoneSub:'KINAN Browser has been removed from your device.',finish:'Finish'}}[lang];
+// applyTheme()
+const P=dark?{bg:'#1C1C1C',text:'#F2F2F2',sub:'#A8A8A8',faint:'#7C7C7C',line:'#3A3A3A',hair:'#2C2C2C',card:'#242424',track:'#333333',off:'#4A4A4A',primary:'#FFFFFF',onPrimary:'#0A0A0A'}
+ :{bg:'#FFFFFF',text:'#0A0A0A',sub:'#555555',faint:'#93938C',line:'#D6D6D6',hair:'#EDEDEA',card:'#F7F7F5',track:'#EDEDEA',off:'#D6D6D6',primary:'#0A0A0A',onPrimary:'#FFFFFF'};
+const W=document.getElementById('win');W.style.background=P.bg;W.dir='ltr';
+const removing=screen!=='ready';
+document.getElementById('what').textContent=({ready:'Setup · ready (options)',remove:'Remover · confirm (screen 4)',progress:'Remover · progress (screen 5, 46%)',done:'Remover · done (screen 6)'})[screen]+' · '+(rtl?'Arabic':'English')+(dark?' · dark':'');
+const el=(tag,css,html='')=>{const e=document.createElement(tag);e.style.cssText=css;e.innerHTML=html;W.appendChild(e);return e};
+const svg=(x,y,w,h,inner)=>el('div',`left:${x}px;top:${y}px;width:${w}px;height:${h}px`,`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:static;overflow:visible">${inner}</svg>`);
+const font=(size,weight)=>`font:${weight} ${size}px/1 "KINAN Setup",sans-serif`;
+// GetTextExtentPoint32W: measured from a laid-out span (shapes Arabic like the page does).
+const measure=(size,weight,s,extra=0)=>{const m=document.createElement('span');m.style.cssText=`position:absolute;visibility:hidden;white-space:nowrap;${font(size,weight)};letter-spacing:${extra}px`;
+ m.dir=/[\u0600-\u06FF]/.test(s)?'rtl':'ltr';m.textContent=s;document.body.appendChild(m);const w=Math.ceil(m.getBoundingClientRect().width);m.remove();return w};
+// drawText(x,y,w,h, startFlags()) — single line, vertically centred, start-aligned (right in Arabic).
+const text=(s,x,y,w,h,size,weight,color,{align='start',dir=rtl?'rtl':'ltr',extra=0,valign='center'}={})=>{
+ const e=el('div',`left:${x}px;top:${y}px;width:${w}px;height:${h}px;${font(size,weight)};color:${color};letter-spacing:${extra}px;align-items:${valign==='center'?'center':valign==='top'?'flex-start':'flex-end'}`,'');
+ e.className='t'+(align==='start'?' start':'');e.dir=dir;if(align==='left'){e.dir='ltr';e.style.justifyContent='flex-start'}
+ e.textContent=s;return e};
+const kMark=(x,y,size,color)=>{const s=size/120;const pts=a=>a.map(([u,v])=>`${u*s},${v*s}`).join(' ');
+ return svg(x,y,size,size,`<polygon fill="${color}" points="${pts([[16,36],[38,10],[38,110],[16,110]])}"/><polygon fill="${color}" points="${pts([[48,60],[90,10],[116,10],[74,60],[116,110],[90,110]])}"/>`)};
+const card=(x,y,w,h,r=14)=>el('div',`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${r}px;background:${P.card};border:1px solid ${P.hair}`);
+function draw(){
+const percent=screen==='progress'?46:screen==='done'?100:0;
+// drawHeader()
+el('div',`left:0;top:0;width:720px;height:150px;background:#0A0A0A`);
+kMark(rtl?60:420,-50,240,'rgba(255,255,255,0.059)');
+kMark(28,70,58,'#FFFFFF');
+const kw=measure(28,600,'KINAN',4.5);
+text('KINAN',104,72,kw+6,30,28,600,'#FFFFFF',{align:'left',extra:4.5});
+const sep=104+kw+14;el('div',`left:${sep}px;top:77px;width:1.5px;height:26px;background:#6E6E6E`);
+text('كــــنــــان',sep+16,72,190,30,28,600,'#FFFFFF',{align:'left',dir:'rtl'}).style.justifyContent='flex-start';
+text('BROWSER',104,108,240,18,10.5,400,'#BDBDBD',{align:'left',extra:7.4,valign:'top'});
+text(removing?T.unWindow:T.window,rtl?288:28,7,400,32,12.5,400,'#BDBDBD');
+const capX=rtl?28:720-28-40*2-2,progressPage=screen==='progress';
+const capInk=progressPage?'#393939':'#BDBDBD';
+svg(capX,7,40,32,`<line x1="${13+14*.21}" y1="16" x2="${13+14*.79}" y2="16" stroke="#BDBDBD" stroke-width="1.75" stroke-linecap="round"/>`);
+svg(capX+42,7,40,32,`<g stroke="${capInk}" stroke-width="1.75" stroke-linecap="round"><line x1="${13+3.5}" y1="${9+3.5}" x2="${13+10.5}" y2="${9+10.5}"/><line x1="${13+10.5}" y1="${9+3.5}" x2="${13+3.5}" y2="${9+10.5}"/></g>`);
+el('div',`left:0;top:148px;width:720px;height:2px;background:rgba(255,255,255,0.10)`);
+if(percent)el('div',`left:0;top:148px;width:${720*percent/100}px;height:2px;background:#FFFFFF`);
+// paintPath(): folder icon at the start, the path (LTR) after it; setup reserves room for Change.
+const pathCard=(reserve)=>{card(32,233,656,56);
+ const ix=rtl?32+656-12-18:32+12;
+ svg(ix,233+19,18,18,`<polyline fill="none" stroke="${P.sub}" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" points="${[[4,5],[8,5],[10,7.5],[19,7.5],[20,9],[20,17],[19,18],[4,18],[3,17],[3,9],[4,5]].map(([a,b])=>a*.75+','+b*.75).join(' ')}"/>`);
+ const left=rtl?32+12+reserve:ix+18+11,right=rtl?ix-11:32+656-12-reserve;
+ text('C:\\Program Files\\KINAN Browser',left,233,right-left,56,13,400,P.sub,{align:'left'});};
+// paintCheck(): option card with the switch at the end.
+const option=(label,x,y,w,on)=>{card(x,y,w,52);
+ const sw=40,sh=22,pad=2,th=18,sx=rtl?x+14:x+w-14-sw,sy=y+15;
+ el('div',`left:${sx}px;top:${sy}px;width:${sw}px;height:${sh}px;border-radius:11px;background:${on?P.primary:P.off}`);
+ const tx=on?(rtl?sx+pad:sx+sw-pad-th):(rtl?sx+sw-pad-th:sx+pad);
+ el('div',`left:${tx}px;top:${sy+pad}px;width:${th}px;height:${th}px;border-radius:9px;background:${on?P.onPrimary:'#FFFFFF'}`);
+ const a=rtl?sx+sw+12:x+14,b=rtl?x+w-14:sx-12;text(label,a,y,b-a,52,13.5,500,P.text);};
+// paintButton()
+const button=(label,x,y,w,h,primary,arrow=false)=>{
+ el('div',`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:10px;background:${primary?P.primary:P.bg};border:1px solid ${primary?P.primary:P.line}`);
+ const tw=measure(14,500,label),aw=arrow?14:0,ag=arrow?9:0,start=x+Math.round((w-(tw+aw+ag))/2);
+ const lx=rtl&&arrow?start+aw+ag:start;text(label,lx-4,y,tw+8,h,14,500,primary?P.onPrimary:P.text,{align:'center',dir:rtl?'rtl':'ltr'}).style.justifyContent='center';
+ if(arrow){const ax=rtl?start:start+tw+ag,s=14/24;svg(ax,y+16,14,14,`<polyline fill="none" stroke="${P.onPrimary}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" points="${(rtl?[[15,6],[9,12],[15,18]]:[[9,6],[15,12],[9,18]]).map(([a,b])=>a*s+','+b*s).join(' ')}"/>`)}};
+const primaryX=rtl?720-32-150:32,secW=Math.max(92,measure(14,500,T.cancel)+40),secX=rtl?primaryX-10-secW:primaryX+150+10;
+if(screen==='ready'){
+ text(T.readyTitle,32,168,656,30,24,600,P.text);text(T.readySub,32,200,656,20,13,400,P.sub);
+ const cw=Math.max(70,measure(12,500,T.change)+26);pathCard(cw+11);
+ const cx=rtl?32+12:720-32-12-cw;el('div',`left:${cx}px;top:245px;width:${cw}px;height:32px;border-radius:9px;background:${P.bg};border:1px solid ${P.line}`);
+ text(T.change,cx,245,cw,32,12,500,P.text,{align:'center'}).style.justifyContent='center';
+ const colA=rtl?364:32,colB=rtl?32:364;
+ option(T.desktop,colA,299,324,true);option(T.startMenu,colB,299,324,true);option(T.makeDefault,32,359,656,false);
+ button(T.install,primaryX,422,150,46,true,true);button(T.cancel,secX,422,secW,46,false);
+ const lw=measure(11.5,400,T.privacy);const l=text(T.privacy,rtl?32:720-32-lw,422,lw+4,46,11.5,400,P.sub,{align:'left'});l.style.textDecoration='underline';
+}else if(screen==='remove'){
+ text(T.unTitle,32,168,656,30,24,600,P.text);text(T.unSub,32,200,656,20,13,400,P.sub);
+ pathCard(0);option(T.unDeleteData,32,299,656,false);
+ text(T.unDataNote,46,359,628,18,11,400,P.faint);
+ button(T.uninstall,primaryX,422,150,46,true);button(T.cancel,secX,422,secW,46,false);
+}else if(screen==='progress'){
+ const rx=rtl?562:32,ry=214,bx=rx+9+4.5,by=ry+9+4.5,r=54,pct=percent;
+ const c=2*Math.PI*r;
+ svg(rx,ry,126,126,`<circle cx="${bx-rx+r}" cy="${by-ry+r}" r="${r}" fill="none" stroke="${P.track}" stroke-width="9"/>
+  <circle cx="${bx-rx+r}" cy="${by-ry+r}" r="${r}" fill="none" stroke="${P.text}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*pct/100} ${c}" transform="rotate(-90 ${bx-rx+r} ${by-ry+r})"/>`);
+ const nw=measure(34,600,String(pct)),uw=measure(15,500,'%'),left=rx+63-Math.round((nw+1+uw)/2);
+ text(String(pct),left,ry+40,nw+4,42,34,600,P.text,{align:'left',valign:'bottom'}).style.lineHeight='0.95';
+ text('%',left+nw+1,ry+40,uw+4,42,15,500,P.text,{align:'left',valign:'bottom'}).style.paddingBottom='3px';
+ const tx=rtl?32:214;text(T.removing,tx,214,474,30,22,600,P.text);text(T.progressSub,tx,245,474,20,13,400,P.sub);
+ el('div',`left:${rtl?497:222}px;top:295px;width:1px;height:98px;background:${P.line}`);
+ const step=2; // sample: «إزالة الملفات» running
+ for(let i=0;i<4;i++){const x=rtl?489:214,y=281+i*32+6,done=i<step,cur=i===step;
+  if(done)svg(x,y,17,17,`<circle cx="8.5" cy="8.5" r="8.5" fill="${P.text}"/><polyline fill="none" stroke="${P.bg}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${[[6,12.5],[10,16.5],[18,7.5]].map(([a,b])=>(3.5+a*10/24)+','+(3.5+b*10/24)).join(' ')}"/>`);
+  else svg(x,y,17,17,`<circle cx="8.5" cy="8.5" r="7.75" fill="${P.bg}" stroke="${cur?P.text:P.off}" stroke-width="1.5"/>${cur?`<path d="M 8.5 4.75 A 3.75 3.75 0 1 1 4.75 8.5" fill="none" stroke="${P.text}" stroke-width="1.5"/>`:''}`);
+  text(T.r[i],rtl?32:242,281+i*32,446,30,13,cur?600:400,done?P.sub:cur?P.text:P.faint);}
+ text('C:\\Program Files\\KINAN Browser',32,449,656,18,11,400,P.faint,{align:rtl?'start':'left',dir:'ltr'}).style.justifyContent=rtl?'flex-end':'flex-start';
+}else{
+ const cx=rtl?592:32,cy=222;
+ svg(cx,cy,96,96,`<circle cx="48" cy="48" r="47.5" fill="none" stroke="${P.line}" stroke-width="1"/><circle cx="48" cy="48" r="38" fill="${P.text}"/><polyline fill="none" stroke="${P.bg}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${[[6,12.5],[10,16.5],[18,7.5]].map(([a,b])=>(29.5+a*37/24)+','+(29.5+b*37/24)).join(' ')}"/>`);
+ const x=rtl?32:174;text(T.unDoneTitle,x,236,514,32,24,600,P.text);text(T.unDoneSub,x,272,514,20,13,400,P.sub);
+ button(T.finish,primaryX,422,150,46,true);
+}
+}
+Promise.all([400,500,600].map(w=>document.fonts.load(w+' 14px "KINAN Setup"','كنان KINAN'))).then(()=>{draw();window.previewReady=true});
+</script>
+</body>
+</html>

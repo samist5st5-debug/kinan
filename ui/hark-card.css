@@ -1,0 +1,40 @@
+:root{--card-accent:#5848e8;--card-bg:color-mix(in oklab,var(--card-accent) 5%,#f1f2f5);--card-ink:#15171c;--card-muted:#5d6370;--card-hover:rgba(0,0,0,.08);--card-line:rgba(0,0,0,.14)}
+/* The card follows KINAN's theme and color (set by hark-card.js), not only the Windows color scheme. */
+:root[data-theme="dark"]{--card-bg:color-mix(in oklab,var(--card-accent) 7%,#1d2027);--card-ink:#eceef2;--card-muted:#a3a9b6;--card-hover:rgba(255,255,255,.12);--card-line:rgba(255,255,255,.18)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--card-bg);color:var(--card-ink);font:12px/1.4 "Segoe UI Variable","Segoe UI",Tahoma,sans-serif;user-select:none}
+/* The shell's fabric: the wash over the same white veil over the page colour (washColors measured its ink there). */
+:root[data-wash]{--card-veil:rgb(255 255 255 / .66);--card-muted:#4d4a5e}
+:root[data-wash][data-theme="dark"]{--card-veil:rgb(255 255 255 / .08);--card-muted:#c5cbd2}
+:root[data-wash] body{background:linear-gradient(180deg,var(--wash-stops)),linear-gradient(var(--card-veil),var(--card-veil)),var(--card-bg)}
+.bar{position:absolute;inset:0 0 auto 0;height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-inline:12px 6px;box-sizing:border-box;cursor:move;font-weight:600}
+.title{display:flex;align-items:center;gap:8px}
+.logo{width:16px;height:16px;object-fit:contain;display:block}
+.on-dark{display:none}
+:root[data-theme="dark"] .on-light{display:none}:root[data-theme="dark"] .on-dark{display:block}
+.actions{display:flex;gap:2px;cursor:default}
+/* The buttons follow KINAN's corner setting (owner 2026-12-10), as every other button does: sharp .5, soft 1, round 1.35. */
+:root{--r-k:1}:root[data-radius="sharp"]{--r-k:.5}:root[data-radius="round"]{--r-k:1.35}
+.actions button{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:calc(6px * var(--r-k));background:none;color:var(--card-muted);cursor:pointer}
+.actions button:hover{background:var(--card-hover);color:var(--card-ink)}
+.actions svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.edge{position:absolute}
+.edge.l,.edge.r{top:36px;bottom:14px;width:6px;cursor:ew-resize}
+.edge.l{left:0}.edge.r{right:0}
+.edge.b{bottom:0;left:14px;right:14px;height:14px;cursor:ns-resize}
+.edge.bl,.edge.br{bottom:0;width:14px;height:14px}
+.edge.bl{left:0;cursor:nesw-resize}.edge.br{right:0;cursor:nwse-resize}
+.edge.br::after,.edge.bl::after{content:"";position:absolute;bottom:3px;width:7px;height:7px;border-bottom:2px solid var(--card-line)}
+.edge.br::after{right:3px;border-right:2px solid var(--card-line)}
+.edge.bl::after{left:3px;border-left:2px solid var(--card-line)}
+/* Hark is loading (UX audit 2026-12-11, item 11): the price watch's busy icon (a kinan-icons icon turning, pw-spin) and one
+   line, in the card's own muted ink, where the page will be. */
+.loading{position:absolute;inset:36px 6px 14px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--card-muted);font-size:12px}
+body.is-loading:not(.is-bubble) .loading{display:flex}
+.loading svg{width:20px;height:20px;animation:pw-spin var(--t-spin) var(--ease-linear) infinite}
+.loading .ki-tone-fill{fill:var(--card-accent);fill-opacity:.18}
+@keyframes pw-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loading svg{animation:none}}
+.bubble{position:absolute;inset:0;display:none;place-items:center;cursor:pointer}
+.bubble .logo{width:24px;height:24px}
+body.is-bubble .bar,body.is-bubble .edge{display:none}
+body.is-bubble .bubble{display:grid}

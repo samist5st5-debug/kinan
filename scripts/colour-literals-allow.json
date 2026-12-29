@@ -1,0 +1,20 @@
+[
+ {"file":"electron/floating/floating-*.css","reason":"Floating windows use a transparent background with white ink by owner decision (docs/project/themes.md, 2026-11-26; ui-decisions C7 adds the dark text backing)."},
+ {"file":"electron/page-preload.js","reason":"Injected into web pages (autofill list, notes, media save, element picker); the page cannot read KINAN's theme variables, so these use light-dark() or fixed contrast pairs."},
+ {"file":"electron/print-preview.js","selector":"Template=","colours":["#444"],"reason":"Printed header/footer ink on paper; paper is always white whatever the theme."},
+ {"file":"ui/design-tabs.css","selector":"#tabs .tab.current .tab-symbol:has(img)","colours":["#fff"],"reason":"The current tab's white favicon plate (designed white circle, see zen-sheet.css icon-rail note) so dark favicons stay visible in every theme."},
+ {"file":"ui/design-tabs.css","selector":".site-acc","colours":["rgb(255 255 255/.25)"],"reason":"Inner highlight on an account avatar tile, sits on the account's own picture, not on a themed surface."},
+ {"file":"ui/editor.css","selector":".capture-editor-type","reason":"Text caret outline over an arbitrary screenshot: neutral mid grey visible on any image, not on a themed surface."},
+ {"file":"ui/experience-v2.css","selector":".home-shade","reason":"Media overlay: black dim and overlay over the wallpaper image, strength from --wall-dim/--wall-overlay."},
+ {"file":"ui/experience-v2.css","selector":".home-search","colours":["rgba(255,255,255,.55)"],"reason":"Rim of the Home search field over the wallpaper image (media overlay), not over a themed surface."},
+ {"file":"ui/experience-v2.css","selector":"#windowClose","reason":"Windows caption close button convention: red #c42b1c hover / #9d2318 pressed with white glyph, same in every theme (as Windows 11 itself)."},
+ {"file":"ui/experience-v2.css","selector":".file-badge","reason":"File-type badges use the file formats' own brand colours (Word blue, Excel green, PDF red...) with white letters, same in every theme."},
+ {"file":"ui/experience-v2.css","selector":".kc-hint-","reason":"Football red and yellow card colours in My Clubs match the real cards."},
+ {"file":"ui/experience-v2.css","selector":".kc-crest","reason":"White glow outlining a club crest image (brand logo) so dark crests read on any background."},
+ {"file":"ui/first-run.css","selector":".ks-color-check","colours":["white"],"reason":"Setup step 3: the chosen colour swatch carries a white check over the colour's own fixed gradient (owner 2026-12-20), not over a theme surface."},
+ {"file":"ui/home-brave.css","selector":"#home","colours":["#fff","#17161a","rgba(255,255,255,.92)","rgba(23,22,26,.66)","rgba(23,22,26,.6)","rgba(23,22,26,.08)","rgba(23,22,26,.06)"],"reason":"Home search field and suggestions: white field with near-black ink in light by owner decision (ui-decisions C6); dark overrides follow the theme tokens."},
+ {"file":"ui/kinan-experience.js","selector":"data-hb-card-style","colours":["#c9a27e","#7a8fb0"],"reason":"Sample wallpaper behind the Home card style previews (illustration data), same in every theme."},
+ {"file":"ui/sticky-notes.css","selector":".kn-","reason":"Sticky note palette: notes keep their pastel paper colour in every theme, so their ink is fixed dark to read on the paper."},
+ {"file":"ui/theme-system.css","selector":"[data-wall-mode=\"auto\"] .homeview .background","reason":"Automatic Home background: one value per brightness, already chosen per theme by its light/dark selector inside the theme file."},
+ {"file":"ui/zen-sheet.css","selector":".kx-grad-","reason":"Colour wheel picker: hue wheel, black lightness layer, white dots and handle are colour-swatch data, must be literal."}
+]

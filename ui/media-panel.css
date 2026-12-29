@@ -1,0 +1,71 @@
+/* Page media panel (لوحة وسائط الصفحة): one popover in the shell's own pieces — the downloads
+   popover shell and heading, the segmented strip (gliding pill), the shared highlight and expanding row actions (kinan-motion), the price watcher's .pw-mini text buttons,
+   theme tokens and the radius scale.
+   Logical properties throughout, so Arabic and English mirror. */
+.media-panel-popover{width:min(380px,calc(100vw - 16px))}
+.mp-tabs{padding:8px 16px 4px}
+.mp-tools{display:flex;gap:8px;padding:6px 16px 10px}
+.mp-list{display:flex;flex-direction:column;max-height:min(52vh,520px);overflow:auto;padding:0 8px 8px}
+.mp-item{border-radius:var(--zen-r-in)}
+.mp-row{display:flex;align-items:center;gap:10px;padding:6px 8px}
+.mp-thumb{position:relative;flex:0 0 52px;width:52px;height:40px;border:1px solid var(--border);
+ border-radius:var(--zen-r-in);background:var(--surface-2);overflow:hidden;
+ display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.mp-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* A preview is drawn over the picture mark only once it has loaded; an icon smaller than the box keeps its own size. */
+.mp-thumb[data-state="loading"] img{opacity:0}
+.mp-thumb.mp-thumb-small img{object-fit:scale-down}
+.mp-thumb-fallback,.mp-thumb-failed{display:flex;align-items:center;justify-content:center}
+.mp-thumb[data-state="failed"]{border-style:dashed}
+.mp-body{flex:1 1 auto;min-width:0}
+.mp-title{margin:0;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-meta{margin:2px 0 0;min-width:0}
+/* The site reads left to right in both languages, cut at its end: in Arabic it still sits at the row's start (right). */
+.mp-site,.mp-detail{margin:0;font-size:11px;line-height:1.4;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-site{direction:ltr;unicode-bidi:isolate;text-align:left}
+/* In Arabic every line of the row starts at the right, a Latin file name or size too. */
+.mp-body:dir(rtl) :is(.mp-title,.mp-site,.mp-detail){text-align:right}
+.mp-engines{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 8px;padding-inline-start:70px}
+.mp-empty{margin:0;padding:18px 16px;font-size:12px;color:var(--muted);text-align:center}
+.mp-status{margin:0;padding:8px 16px 12px;font-size:12px;color:var(--muted)}
+.mp-qr{margin:0 16px 10px;padding:10px 12px;border:1px solid var(--border);
+ border-radius:calc(10px*var(--r-k,1));background:var(--surface-2)}
+.mp-qr-label{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--text)}
+.mp-qr-text{margin:0 0 8px;font-size:12px;color:var(--text);word-break:break-all}
+.mp-qr-actions{display:flex;gap:6px;flex-wrap:wrap}
+/* «حفظ جزء من الفيديو» editor (owner 2026-12-12): a card on the page's own player, the downloads popover's surface.
+   The timeline runs left to right in both languages, as the player's own bar under it does. */
+.media-clip-editor{position:fixed;z-index:var(--layer-menu);display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px;
+ width:min(660px,calc(100vw - 24px))} /* surface, edge, corner (--r-lg) and open motion: the shared popover shell (design-v2.css §5, zen-sheet.css); it had a 14px corner and no motion */
+.media-clip-editor[hidden]{display:none}
+.mc-headline{display:flex;align-items:center;gap:10px;cursor:move;touch-action:none;user-select:none}
+.media-clip-editor.dragging{user-select:none}
+.mc-headline .mc-close{cursor:pointer}
+.mc-title{margin:0;font-size:14px;font-weight:600;color:var(--text)}
+.mc-now{margin-inline-start:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.mc-track{position:relative;height:36px;margin:0 10px;cursor:pointer;touch-action:none}
+.mc-rail{position:absolute;inset:14px 0;border-radius:calc(4px*var(--r-k,1));background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--border)}
+.mc-range{position:absolute;top:10px;bottom:10px;border-radius:calc(4px*var(--r-k,1));background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.mc-head{position:absolute;top:4px;bottom:4px;width:2px;margin-left:-1px;border-radius:calc(1px*var(--r-k,1));background:var(--text);pointer-events:none}
+.mc-handle{position:absolute;top:4px;width:14px;height:28px;margin-left:-7px;padding:0;border:2px solid var(--surface);
+ border-radius:calc(6px*var(--r-k,1));background:var(--accent);box-shadow:0 0 0 1px var(--border-strong);cursor:ew-resize;touch-action:none}
+.mc-handle:disabled{cursor:default;opacity:.6}
+.mc-row{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px 14px}
+.mc-group{display:flex;align-items:flex-end;gap:6px}
+.mc-field{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
+.mc-time{width:84px;min-height:32px;padding:4px 8px;border:1px solid var(--border);border-radius:var(--zen-r-in);
+ background:var(--surface-2);color:var(--text);font-size:13px;font-variant-numeric:tabular-nums;text-align:center}
+.mc-length{margin-inline-start:auto;padding-bottom:7px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mc-actions{display:flex;align-items:center;gap:8px}
+.mc-note{flex:1 1 auto;margin:0;font-size:11px;line-height:1.5;color:var(--muted)}
+.mc-actions .pw-mini{flex:0 0 auto}
+.mc-progress{display:flex;align-items:center;gap:10px}
+.mc-progress[hidden]{display:none}
+.mc-progress .km-progress{flex:1 1 auto}
+.mc-progress-text{margin:0;font-size:12px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc-message{margin:0;font-size:12px;color:var(--muted)}
+.mc-message[data-kind="error"],.mc-message[data-kind="lost"]{color:var(--danger,var(--text))}
+.mc-result{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:calc(10px*var(--r-k,1));background:var(--surface-2)}
+.mc-result[hidden]{display:none}
+.mc-result-text{flex:1 1 auto;min-width:0;margin:0;font-size:12px;color:var(--text);overflow-wrap:anywhere}
+.media-clip-editor.recording .mc-track{cursor:default}

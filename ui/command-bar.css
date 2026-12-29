@@ -1,0 +1,30 @@
+/* Command bar ("say it and KINAN does it", app-commands.js): the dialog shell is the shared modal; this only lays out
+   the sentence field, the preview rows and the alias form. Colors are theme tokens (theme-system.css derives them). */
+#dialogRoot[data-dialog-kind="command-bar"] .modal{width:min(640px,calc(100vw - 32px));padding:14px}
+#dialogRoot[data-dialog-kind="command-bar"] .dialog-close{display:none}
+.command-bar{display:flex;flex-direction:column;gap:10px}
+/* The sentence field: a tonal field with no frame of its own (owner 2026-12-19: no outline, no frame in a frame); typing
+   recolours its own edge with the accent ink, never a ring. */
+.command-input{display:flex;align-items:center;gap:10px;border:1px solid transparent;border-radius:var(--zen-r-in);background:color-mix(in oklch,var(--text) 5%,var(--input,var(--surface)));padding:4px 14px;color:var(--muted)}
+#dialogRoot .command-input:focus-within{border-color:transparent;outline:none;box-shadow:none}
+#dialogRoot .command-input:has(#commandInput[data-search-tab]:focus){border-color:var(--accent-text)}
+#dialogRoot .command-input #commandInput{border:0;outline:none!important;box-shadow:none;background:transparent}
+@media (forced-colors:active){
+ #dialogRoot .command-input:has(#commandInput[data-search-tab]:focus){border-color:Highlight}
+}
+.command-input svg{width:18px;height:18px;flex:0 0 auto}
+.command-input input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:16px;line-height:1.9;padding:8px 0}
+/* Rows never scroll sideways (a long row is cut at its logical end); room under the last row so it is not cramped. */
+.command-results{display:flex;flex-direction:column;gap:4px;max-height:min(52vh,420px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;padding-block-end:4px}
+.command-row{flex:0 0 auto;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;width:100%;min-height:44px;padding:8px 12px;
+ border:1px solid transparent;border-radius:var(--zen-r-in);background:transparent;color:var(--text);font:inherit;text-align:start;cursor:pointer}
+.command-row strong{grid-column:1;font-size:13px;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.command-row small{grid-column:1;color:var(--muted);font-size:11px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.command-row kbd{grid-column:2;grid-row:1/span 2;color:var(--muted);font:inherit;font-size:11px;border:1px solid var(--border);border-radius:calc(var(--zen-r-in) * .75);padding:1px 6px}
+#commandResults .command-row:not(.is-hint){background:transparent;border-color:transparent}
+#commandResults .command-row:focus:not(:focus-visible){outline:none}
+/* The active descendant belongs to the input: the shared highlight (kinan-motion.js, list host) sits under it. */
+.command-row.is-hint{cursor:default;color:var(--muted);background:transparent;border-color:transparent}
+.command-row.is-hint strong{font-weight:500;white-space:normal}
+.command-foot{margin:0;color:var(--muted);font-size:11px;line-height:1.6;padding-inline:4px}
+.command-alias-note{margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.7}

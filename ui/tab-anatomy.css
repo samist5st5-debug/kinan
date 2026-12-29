@@ -1,0 +1,254 @@
+/* ---------- Tab anatomy (0.9.165): one slot system for every tab, in every mode ----------
+   LEAD (icon · sound pip · speaker) · LABEL (title, list rows only) · END (×). Markup: tileOf in app-toolbar.js.
+   - Tile (a background tab in the strip, a silent tab of the icon rail or list): LEAD only. The whole tile opens the tab;
+     no × and no speaker (middle-click, Ctrl+W or the tab menu close it; the menu or Ctrl+Shift+M mutes it). A sounding tab
+     in the expanded list offers its speaker over the icon; in the icon rail only the current tile has a speaker (its
+     bottom-end corner disc) and a sounding background tile shows the status dot alone, so a click on it selects it.
+   - Pill (the current tab of the strip, 70px): LEAD 26 · END 26. Rail current tile: LEAD centred; the × and, when it
+     sounds, the speaker are 18px discs centred on the tile's top and bottom END corners (owner 2026-12-06).
+   - Row (the expanded list): LEAD 28 · LABEL · END 28 laid over the row's end; the title fades under the × instead of
+     being covered or pushed.
+   - Sound: an 11px pip on the icon's bottom-end corner, in the strip, the rail and the expanded list (status only, never a
+     click target). On the pill, the rail's tiles and list rows the LEAD itself is the speaker: it shows on hover or keyboard
+     focus and mutes / unmutes the tab; it is the one sound control.
+   - Account: the tile's own edge in the account colour; a site with several accounts gets one arc per account. Rows: a
+     3px bar on the start edge (split in segments for several accounts).
+   - Split: both pages' icons in one tile, in pane order (mirrored in RTL by tileOf).
+   - The × never draws a coloured ring, outline or border: hover and keyboard focus are a neutral fill only.
+   Nothing here changes hover-expand (app-account-tabs.js, zen-sheet.css «A site tab opens in place»): its trigger,
+   timing, widths and animation are as before. Loaded after zen-sheet.css. */
+
+/* ===== LEAD ===== */
+body .tabstrip #tabs#tabs .tab:not(.accounts-open) .tab-symbol{position:relative;display:grid;place-items:center;flex:none;box-sizing:border-box;width:22px;height:22px;min-width:0;margin:0;padding:0;border-radius:calc(7px*var(--r-k,1));background:none}
+body .tabstrip #tabs#tabs .tab .tab-mark{display:grid;place-items:center;grid-area:1/1;transition:opacity var(--t-fast) var(--ease-settle)}
+body .tabstrip #tabs#tabs .tab .tab-pair{display:flex;align-items:center;gap:3px;direction:ltr}
+body .tabstrip #tabs#tabs .tab .tab-pair>:is(img,svg){width:15px!important;height:15px!important;border-radius:4px}
+body .tabstrip #tabs#tabs .tab .tab-pair>i{width:1px;height:16px;background:color-mix(in oklch,currentColor 35%,transparent)}
+body .tabstrip #tabs#tabs .tab.split-group .tab-symbol{width:auto;min-width:22px;padding-inline:2px}
+/* The pip sits on the icon's bottom-end corner (icon 22px, centred), inside the tile; it takes no clicks. */
+body .tabstrip #tabs#tabs .tab .tab-pip{position:absolute;inset-inline-end:calc(50% - 14px);inset-block-end:calc(50% - 14px);box-sizing:border-box;display:grid;place-items:center;
+  width:11px;height:11px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);box-shadow:0 0 0 1.5px var(--pip-ring,var(--bar-2,var(--surface)));pointer-events:none;z-index:1;transition:opacity var(--t-fast) var(--ease-settle)}
+body .tabstrip #tabs#tabs .tab .tab-pip.is-muted{background:var(--muted)}
+/* The vertical rail and its expanded list draw the same pip at rest (owner, 2026-12-05): status only, like the strip's
+   badge. It has no hit area and never blocks the icon (pointer-events none, under the speaker); the speaker shown on
+   hover is the one sound control. On an open (hover-expanded) rail tile the speaker is drawn beside the icon, so the pip
+   steps aside there. */
+body.kx-vertical-tabs #verticalTabs #tabs#tabs .tab .tab-pip{pointer-events:none!important;cursor:default;z-index:1}
+body #verticalTabs #tabs#tabs .tab.current.accounts-open.has-sound .tab-symbol>.tab-pip{display:none}
+body .tabstrip #tabs#tabs .tab .tab-pip svg.ki{width:7px!important;height:7px!important;stroke-width:2.4}
+body .tabstrip #tabs#tabs .tab.current{--pip-ring:var(--tile-on)}
+/* The speaker: the LEAD slot itself, hidden until hover / keyboard focus (where it exists). */
+body .tabstrip #tabs#tabs .tab .tab-audio{position:absolute!important;inset:0!important;display:grid!important;place-items:center;box-sizing:border-box;width:auto!important;height:auto!important;min-width:0;margin:0!important;padding:0;
+  border:0!important;border-radius:inherit;outline:none!important;box-shadow:none!important;translate:none!important;background:transparent!important;color:inherit;opacity:0;cursor:pointer;z-index:2;transition:opacity var(--t-fast) var(--ease-settle),background-color var(--t-fast) var(--ease-settle)}
+body .tabstrip #tabs#tabs .tab .tab-audio svg.ki{width:18px!important;height:18px!important}
+body .tabstrip #tabs#tabs .tab .tab-audio:is(:hover,:focus-visible){opacity:1;background:color-mix(in oklch,currentColor 12%,transparent)!important}
+body .tabstrip #tabs#tabs .tab .tab-symbol:has(>.tab-audio:is(:hover,:focus-visible))>:is(.tab-mark,.tab-pip){opacity:0}
+/* Tiles have no speaker button: the strip's background tiles, an open (hover-expanded) tile. In the two vertical layouts a tab
+   that is sounding (audible or muted) keeps its speaker even when it is not current, so a playing background video is silenced
+   from its own icon; a tile with no sound stays a plain tile. */
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab:not(.current) .tab-audio,
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab .tab-audio,
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.pinned:not(.current):not(.has-sound) .tab-audio,
+body #verticalTabs #tabs#tabs .tab.accounts-open .tab-audio{display:none!important}
+/* The speaker is at least the 28px target wherever it is drawn over the LEAD: a sounding pinned list row grows to the
+   rows' 28px (never on an open tile, whose geometry is the 0.9.165 one, nor on a split, whose pair keeps its own width).
+   The icon rail draws no LEAD speaker at all (its current tile has the corner disc), so its tiles keep their 22px lead. */
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.pinned:not(.current):not(.split-group):not(.accounts-open).has-sound .tab-symbol{width:28px;height:28px}
+/* Hover-expand keeps its 0.9.165 geometry. In the strip the CURRENT open tab with sound still carries its 20px speaker
+   right after the site icon (7px apart), so it is exactly as wide as before; a background open tab, the list and the rail
+   show the sound as the pip, as their speaker never took room there. */
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.accounts-open:not(.current) .tab-audio{display:none!important}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current.accounts-open .tab-symbol:has(>.tab-audio){position:relative;margin-inline-end:27px}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current.accounts-open .tab-symbol>.tab-audio{inset:auto!important;inset-inline-start:calc(100% + 7px)!important;inset-block-start:calc(50% - 10px)!important;width:20px!important;height:20px!important;opacity:.85;border-radius:calc(5px*var(--r-k,1))}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current.accounts-open .tab-symbol>.tab-audio svg.ki{width:15px!important;height:15px!important}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current.accounts-open .tab-symbol:has(>.tab-audio)>.tab-mark{opacity:1!important}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current.accounts-open .tab-symbol>.tab-pip{display:none}
+
+/* ===== END (×) ===== */
+body .tabstrip #tabs#tabs .tab .tabclose{display:none!important;box-sizing:border-box;place-items:center;min-width:0;margin:0;padding:0;border:0!important;outline:none!important;box-shadow:none!important;
+  background:transparent!important;color:inherit;border-radius:var(--zen-r-in)!important;translate:none!important;transition:opacity var(--t-fast) var(--ease-settle),background-color var(--t-fast) var(--ease-settle)}
+body .tabstrip #tabs#tabs .tab .tabclose::after{content:none!important}
+body .tabstrip #tabs#tabs .tab .tabclose svg.ki{width:15px!important;height:15px!important}
+/* The × of every tab, hover or keyboard focus: a neutral fill, never a coloured edge. */
+body .tabstrip #tabs#tabs .tab .tabclose:is(:hover,:focus,:focus-visible,:active){opacity:1!important;outline:none!important;box-shadow:none!important;border:0!important;background:color-mix(in oklch,currentColor 13%,transparent)!important;color:inherit}
+/* Keyboard focus (not a click) draws the tab's own 2px accent ring on the × too (UI audit B8). */
+
+/* Pill: 4 · LEAD 26 · 6 · END 26 · 4 inside the unchanged 70px (sizes: zen-sheet.css «Round 14»). */
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current:not(.accounts-open){padding-inline:4px!important;gap:6px;justify-content:space-between!important}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current:not(.accounts-open) .tab-symbol{width:26px;height:26px}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current.split-group:not(.accounts-open){padding-inline:3px!important;gap:4px}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current.split-group:not(.accounts-open) .tab-symbol{width:30px;min-width:0;padding:0}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current.split-group:not(.accounts-open) .tab-pair{gap:1.5px}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current.split-group:not(.accounts-open) .tab-pair>:is(img,svg){width:13px!important;height:13px!important}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current:not(.accounts-open) .tabclose{display:grid!important;position:relative!important;inset:auto!important;flex:none;width:26px!important;height:26px!important;margin-inline-start:auto!important;opacity:.72}
+/* Rail (UI audit G5, corners owner 2026-12-06): the current tile keeps the 48×40 (pinned 40×40) of the others and its
+   LEAD stays centred. The × (top) and the speaker (bottom, current sounding tab only) are 26×26 hit targets centred on the
+   tile's END corners, each drawn as an 18px disc in the tile's own face with a hairline (::before), half outside the tile,
+   so neither ever covers the site icon (its 22px favicon corner stays 15px from the disc centre, outside the 13px
+   target too). The rail leaves 8px beside a tile, so the disc sits 1px inside the corner (inline) to stay whole there;
+   the outer 4px of the round target reach the rail's edge, where the page begins. The scroller keeps 14px above the
+   first tile and below the last for the outer half (no clipping, AR and EN). A pinned current tile (40px, 14px of room
+   beside it) puts the disc 1px outside the corner instead, so its target clears the favicon there too. */
+body.kx-vertical-icons #verticalTabs .tabs-scroll{padding-block:14px}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open){flex-direction:row;justify-content:center!important;align-items:center;gap:0;padding:0!important;overflow:visible}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) .tab-symbol{width:26px;height:26px}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current.split-group:not(.accounts-open) .tab-symbol{width:auto;min-width:26px}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) .tab-pip{display:none}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) :is(.tabclose,.tab-sound){display:grid!important;place-items:center;position:absolute!important;inset:auto!important;inset-inline-end:-14px!important;inset-inline-start:auto!important;flex:none;box-sizing:border-box;
+  width:26px!important;height:26px!important;min-width:0;margin:0!important;padding:0!important;z-index:4;border:0!important;border-radius:50%!important;outline:none;box-shadow:none!important;translate:none!important;background:transparent!important;opacity:1;color:var(--text);cursor:pointer;isolation:isolate}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) .tabclose{inset-block-start:-15px!important}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) .tab-sound{inset-block-end:-15px!important;color:var(--accent-text,var(--accent))}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) .tab-sound.is-muted{color:var(--muted)}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) :is(.tabclose,.tab-sound)::before{content:"";position:absolute;inset:4px;z-index:-1;box-sizing:border-box;width:18px;height:18px;border-radius:50%;
+  background:var(--tile-on,var(--surface));box-shadow:0 0 0 1px color-mix(in oklch,var(--text) 22%,transparent),0 1px 2px color-mix(in oklch,var(--text) 18%,transparent);transition:background-color var(--t-fast) var(--ease-settle)}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) .tab-sound.is-muted::before{background:color-mix(in oklch,var(--muted) 12%,var(--tile-on,var(--surface)))}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) :is(.tabclose,.tab-sound):is(:hover,:focus-visible)::before{background:color-mix(in oklch,var(--text) 14%,var(--tile-on,var(--surface)))}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) :is(.tabclose,.tab-sound) svg{color:inherit!important}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) .tabclose svg{width:10px!important;height:10px!important}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.current:not(.accounts-open) .tab-sound svg{width:11px!important;height:11px!important}
+/* The corner speaker exists only there: every other layout and an open (hover-expanded) tile keep their own sound controls. */
+body .tabstrip #tabs#tabs .tab .tab-sound{display:none}
+/* Rows: LEAD 28 · title · END 28 laid over the end (shown on hover, keyboard focus and on the current row). */
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab:not(.pinned){position:relative}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab:not(.pinned):not(.accounts-open) .tab-symbol{width:28px;height:28px}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.split-group:not(.pinned):not(.accounts-open) .tab-symbol{width:auto;min-width:28px;padding-inline:2px}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab:not(.pinned):not(.accounts-open) .tabclose{display:grid!important;position:absolute!important;inset-block-start:50%!important;inset-inline-end:5px!important;inset-inline-start:auto!important;
+  width:28px!important;height:28px!important;margin-block-start:-14px!important;opacity:0;pointer-events:none;z-index:3}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab:not(.pinned):not(.accounts-open):is(:hover,:focus-within,.current) .tabclose{opacity:.72;pointer-events:auto}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab:not(.pinned) .tabname{flex:1 1 auto;min-width:0;padding-inline-end:6px}
+/* A title in the other script (an English title in Arabic, an Arabic one in English) begins at the row's end, where the ×
+   sits: it keeps that room at all times (no jump on hover) and is not faded, so its first letters always read. */
+html[dir="rtl"] body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab:not(.pinned):not(.accounts-open) .tabname:dir(ltr){padding-left:34px}
+html[dir="ltr"] body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab:not(.pinned):not(.accounts-open) .tabname:dir(rtl){padding-right:34px}
+html[dir="rtl"] body #verticalTabs #tabs#tabs .tab{--fade-to:left}
+html[dir="ltr"] body #verticalTabs #tabs#tabs .tab{--fade-to:right}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab:not(.pinned):not(.accounts-open):is(:hover,:focus-within,.current) .tabname{
+  -webkit-mask-image:linear-gradient(to var(--fade-to),#000 calc(100% - 48px),transparent calc(100% - 34px));mask-image:linear-gradient(to var(--fade-to),#000 calc(100% - 48px),transparent calc(100% - 34px))}
+html[dir="rtl"] body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab:not(.pinned):not(.accounts-open) .tabname:dir(ltr),html[dir="ltr"] body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab:not(.pinned):not(.accounts-open) .tabname:dir(rtl){-webkit-mask-image:none!important;mask-image:none!important}
+
+/* ===== Account edge: none, as before =====
+   The coloured box round a tile is gone again (the owner asked for it twice): a tab is drawn with no tint, account or not.
+   An account is still seen where it matters — its cell when the site tile is open, the dot in the tab menu, the vault. */
+body .tabstrip #tabs#tabs .tab .tab-account-bar{display:none!important}
+/* ===== Account arcs (owner, 2026-12-07): a closed site tile with several accounts rings its icon with one arc per account
+   (--segs, app-toolbar.js) in the strip and the icon rail, and shows the same colours as a split bar on the start edge of a
+   list row (--segs-v). Plain tabs and open tiles stay as they are; the tile's fill and its loading ring are not touched. ===== */
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.site-group:not(.split-group):not(.accounts-open) .site-symbol::after,
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.site-group:not(.split-group):not(.accounts-open) .site-symbol::after{content:"";position:absolute;inset:-3px;box-sizing:border-box;padding:2px;border-radius:50%;background:var(--segs);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.site-group:not(.split-group):not(.accounts-open) .tab-account-bar.is-segmented{display:block!important;inset-block:6px;inset-inline:0 auto;width:3px;height:auto;border-radius:0;border-start-end-radius:3px;border-end-end-radius:3px;background:var(--segs-v)}
+
+/* ===== Hover-expand: the account's × chip stays clear of the next mini tab (16px at -5px, ringed in the tile colour) ===== */
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-close:is(:hover,:focus,:focus-visible){outline:none!important;border:0!important;background:color-mix(in oklch,var(--text) 14%,var(--surface))!important}
+
+/* ===== Overflow: the count inside the tab-search button, and a soft end edge instead of a cut tile ===== */
+/* The soft end edge goes once the strip is scrolled to its end (.at-end, markTabsEnd in app-toolbar.js): the last tile shows whole. */
+body .tabstrip:not(#verticalTabs) #tabSearchButton.has-overflow{display:flex!important;align-items:center;justify-content:center;gap:1px}
+body .tabstrip:not(#verticalTabs) #tabSearchButton.has-overflow svg.ki{width:13px!important;height:13px!important}
+body .tabstrip:not(#verticalTabs) #tabSearchButton.has-overflow::after{content:"+" attr(data-count);position:static!important;inset:auto!important;display:block;margin:0;padding:0;min-width:0;height:auto;background:none!important;border-radius:0;box-shadow:none;
+  font-size:11px;font-weight:650;line-height:1;letter-spacing:-.02em;color:inherit;direction:ltr}
+html[dir="rtl"] body .tabstrip:not(#verticalTabs) #tabs.is-scrolling:not(.at-end) .tabs-scroll{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent)}
+html[dir="ltr"] body .tabstrip:not(#verticalTabs) #tabs.is-scrolling:not(.at-end) .tabs-scroll{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+
+/* ===== Reduced motion ===== */
+body.kx-reduced-motion .tabstrip #tabs#tabs .tab :is(.tab-mark,.tab-pip,.tab-audio,.tabclose,.tab-sound,.tabclose::before,.tab-sound::before){transition:none!important}
+@media (prefers-reduced-motion:reduce){body .tabstrip #tabs#tabs .tab :is(.tab-mark,.tab-pip,.tab-audio,.tabclose,.tab-sound,.tabclose::before,.tab-sound::before){transition:none!important}}
+
+/* Status lives inside the icon slot, outside the close and mute targets: a small crescent on the favicon's bottom
+   inline-end corner, mostly outside it. No plate and no ring: the favicon is cut around the moon by a mask, so the
+   thin gap shows the tile's own background in every theme, tint and strip. */
+body .tabstrip #tabs#tabs .tab .tab-symbol{--sleep-fav:22px;--sleep-moon:7px;--sleep-out:4px;--sleep-cut:1.25px}
+body .tabstrip #tabs#tabs .tab .tab-sleep-mark{
+  position:absolute;inset-inline-end:calc(50% - var(--sleep-fav)/2 - var(--sleep-out));inset-block-end:calc(50% - var(--sleep-fav)/2 - var(--sleep-out));pointer-events:none;
+  display:block;width:var(--sleep-moon);height:var(--sleep-moon);color:color-mix(in oklch,var(--text) 60%,var(--surface))
+}
+body .tabstrip #tabs#tabs .tab .tab-sleep-mark svg.ki{display:block;width:100%!important;height:100%!important;color:inherit;stroke-width:2}
+body .tabstrip #tabs#tabs .tab .tab-symbol:has(>.tab-sleep-mark)>.tab-mark{
+  --sleep-x:calc(100% + var(--sleep-out) - var(--sleep-moon)/2);--sleep-y:calc(100% + var(--sleep-out) - var(--sleep-moon)/2);--sleep-r:calc(var(--sleep-moon)/2 + var(--sleep-cut));
+  -webkit-mask-image:radial-gradient(circle at var(--sleep-x) var(--sleep-y),transparent var(--sleep-r),#000 calc(var(--sleep-r) + .5px));
+  mask-image:radial-gradient(circle at var(--sleep-x) var(--sleep-y),transparent var(--sleep-r),#000 calc(var(--sleep-r) + .5px))
+}
+html[dir="rtl"] body .tabstrip #tabs#tabs .tab .tab-symbol:has(>.tab-sleep-mark)>.tab-mark{--sleep-x:calc(var(--sleep-moon)/2 - var(--sleep-out))}
+body .tabstrip #tabs#tabs .tab.is-sleeping:not(.current) .tab-mark{filter:grayscale(.72)}
+body .tabstrip #tabs#tabs .tab.is-sleeping:hover .tab-mark{filter:none}
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab .tabname{font-size:13px;line-height:1.5}
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab.current .tabname{font-weight:700;color:var(--tile-on-ink,var(--text))}
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab-group-toggle .group-name{font-size:12px;font-weight:650}
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab-group-toggle small{
+  display:grid;place-items:center;min-width:20px;padding-inline:4px;line-height:20px;
+  font-size:11px;font-weight:650;font-variant-numeric:tabular-nums;border-radius:calc(6px*var(--r-k,1));
+  color:var(--text);background:color-mix(in oklch,var(--group-ink) 14%,transparent)
+}
+/* Keep short and long titles aligned with the site icon in both reading directions. */
+#tabPreview.tab-preview{width:min(296px,calc(100vw - 16px));padding:8px;gap:8px;box-sizing:border-box}
+.tab-preview-head{display:flex;align-items:center;gap:10px;padding:4px;min-width:0}
+.tab-preview-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:calc(10px*var(--r-k,1));background:var(--surface-2);color:var(--accent-text)}
+.tab-preview-icon :is(img,svg.ki){width:20px;height:20px;object-fit:contain}
+.tab-preview-copy{min-width:0;flex:1}
+.tab-preview-copy strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.45;font-size:13px;font-weight:650;padding:0}
+.tab-preview-copy span{display:block;padding:0;font-size:11px;line-height:1.6}
+html[dir="rtl"] .tab-preview-copy :is(strong,span){text-align:right}
+html[dir="ltr"] .tab-preview-copy :is(strong,span){text-align:left}
+#tabPreview .tab-preview-shot{margin:0;aspect-ratio:16/9;width:100%;max-height:min(158px,40vh)}
+#tabPreview .tab-preview-shot img{height:100%;object-fit:cover;object-position:top}
+.tab-preview-context{font-size:12px;line-height:1.5;color:var(--accent-text);padding-inline:5px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab-group-heading{margin-inline:0;gap:2px}
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab-group-toggle{gap:5px;padding-inline:3px}
+body .tabstrip:not(#verticalTabs) #tabs#tabs .tab.current:not(.accounts-open):not(.split-group) .tabclose::before{
+  content:"";position:absolute;inset-inline-start:-3px;inset-block:6px;
+  width:1px;background:color-mix(in oklch,var(--text) 16%,transparent);pointer-events:none
+}
+
+/* Tab polish (owner, 2026-12-15): colours and shadows only. No size, layout, transition or
+   hover-expand change; the account bar is untouched. */
+body{--tile-awake:color-mix(in oklch,var(--text) 6%,transparent);--tile-asleep:color-mix(in oklch,var(--text) 3.5%,transparent);
+  --tile-on-ring:0 0 0 1px color-mix(in oklch,var(--text) 9%,transparent),0 1px 2px rgb(0 0 0/.08),0 6px 16px -6px rgb(0 0 0/.22)}
+body:is(.dark,.theme-midnight,.private-mode){--tile-on-ring:0 0 0 1px rgb(255 255 255/.10),0 1px 2px rgb(0 0 0/.35),0 8px 18px -8px rgb(0 0 0/.55)}
+body .tabstrip #tabs .tab:not(.current):not(.split-tab):hover{background:color-mix(in oklch,var(--text) 13%,transparent)!important}
+#tabs .tab.current .tabname{font-weight:600}
+.tabs-pins{background:color-mix(in oklch,var(--text) 7%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 9%,transparent)!important}
+:is(#newtab,#tabSearchButton):not(:focus-visible):not([aria-expanded="true"]):not(:disabled){background:transparent!important;box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 12%,transparent)!important}
+:is(#newtab,#tabSearchButton):hover:not(:disabled):not([aria-expanded="true"]){background:color-mix(in oklch,var(--text) 8%,transparent)!important}
+
+/* Shared main and popup caption controls stay flush to the top edge. The floating browser owns its own bar. */
+#browserChrome .tabstrip > .window-controls {
+  width:auto; min-width:0; flex:0 0 auto; align-items:flex-start;
+}
+#browserChrome .tabstrip > .window-controls > :is(#windowClose,#windowMaximize,#windowMinimize) {
+  box-sizing:border-box; flex:0 0 40px; width:40px; min-width:40px;
+  height:34px; min-height:0; padding:0; align-self:flex-start;
+}
+#browserChrome .tabstrip > .window-controls > :is(#windowClose,#windowMaximize,#windowMinimize) svg.ki {
+  width:16px!important; height:16px!important; stroke-width:1.75!important;
+}
+#browserChrome .tabstrip > .window-controls > :is(#windowMaximize,#windowMinimize):hover {
+  background:var(--caption-action-hover);
+  color:var(--text);
+}
+#browserChrome .tabstrip > .window-controls > #windowClose:hover {
+  background:var(--caption-close-hover); color:var(--caption-close-ink);
+}
+#browserChrome .tabstrip > .window-controls > #windowClose:active {
+  background:var(--caption-close-press); color:var(--caption-close-ink);
+}
+
+/* Shared visible chrome feedback. Keep each button's existing geometry and on/off semantics. */
+#browserChrome,#verticalTabs{
+  --chrome-button-hover:color-mix(in srgb,var(--text) 16%,transparent);
+  --chrome-button-press:color-mix(in srgb,var(--text) 23%,transparent);
+}
+#browserChrome :is(.navigation>.toolbar-cluster .toolbar-button,.tabstrip .tab-action,.address :is(.connection-button,.nav-bookmark)):not(:disabled,[aria-disabled="true"],[aria-pressed="true"],[aria-expanded="true"]):hover,
+#verticalTabs :is(.vtabs-head,.vtabs-tail) .tab-action:not(:disabled,[aria-disabled="true"],[aria-pressed="true"],[aria-expanded="true"]):hover{
+  background:var(--chrome-button-hover)!important;
+  color:var(--text);
+}
+#browserChrome :is(.navigation>.toolbar-cluster .toolbar-button,.tabstrip .tab-action,.address :is(.connection-button,.nav-bookmark)):not(:disabled,[aria-disabled="true"],[aria-pressed="true"],[aria-expanded="true"]):active,
+#verticalTabs :is(.vtabs-head,.vtabs-tail) .tab-action:not(:disabled,[aria-disabled="true"],[aria-pressed="true"],[aria-expanded="true"]):active{
+  background:var(--chrome-button-press)!important;
+}
+#browserChrome .tabstrip > .window-controls > :is(#windowMaximize,#windowMinimize):active{
+  background:var(--chrome-button-press);
+}
+#browserChrome .window-controls #windowClose:is(:hover,:active) :is(svg.ki,.ki-line){
+  color:var(--caption-close-ink)!important;stroke:var(--caption-close-ink)!important;transition:none;
+}

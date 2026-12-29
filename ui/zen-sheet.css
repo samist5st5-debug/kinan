@@ -1,0 +1,1151 @@
+/* ---------- Side sheet + icon-square rail + account ring (sami, 2026-11-23, Zen-style pass) ----------
+   Loaded last. Windows and Customize no longer centre in the page: they slide in as a full-height sheet from the start
+   side (physical left in Arabic, right in English). Prompts (#confirmRoot, kinan-box) and the command bar stay centred. */
+:is(#dialogRoot:not([data-dialog-kind="kinan-box"]):not([data-dialog-kind="command-bar"]),#customizeModal) .shade{
+  display:flex;direction:ltr;align-items:stretch;justify-content:flex-start;padding:var(--chrome-popover-top,96px) calc(8px + var(--kx-sidebar-reserve,0px)) 8px;
+  background:var(--dim)}
+html[dir="ltr"] :is(#dialogRoot:not([data-dialog-kind="kinan-box"]):not([data-dialog-kind="command-bar"]),#customizeModal) .shade{justify-content:flex-end}
+:is(#dialogRoot:not([data-dialog-kind="kinan-box"]):not([data-dialog-kind="command-bar"]),#customizeModal) .modal{
+  direction:rtl;flex:0 0 auto;width:min(var(--sheet-w,460px),calc(100vw - 16px))!important;min-width:0!important;max-width:none!important;
+  height:100%!important;max-height:none!important;border-radius:var(--r-xl,20px);transform-origin:left center;
+  animation:kx-sheet-in var(--t-med) var(--ease-spring) both}
+html[dir="ltr"] :is(#dialogRoot:not([data-dialog-kind="kinan-box"]):not([data-dialog-kind="command-bar"]),#customizeModal) .modal{direction:ltr;transform-origin:right center;--sheet-dir:1}
+#customizeModal .modal{--sheet-w:660px}
+/* UX audit 2026-12-11 (item 7): Customize is as tall as its page (Bookmarks bar and Theme left two thirds of a full-height sheet
+   empty), never taller than the space under the toolbar; a long page scrolls in its body as before. (:not(#_) outweighs the sheet rule above.) */
+#customizeModal:not(#_) .modal{align-self:flex-start;height:auto!important;max-height:100%!important;display:flex;flex-direction:column}
+#customizeModal .modal>.kx-customizer{display:flex;flex-direction:column;flex:0 1 auto;height:auto;min-height:0}
+#customizeModal .kx-customizer>:is(.kx-studio-main,.kx-studio-nav){flex:0 1 auto;min-height:0}
+#customizeModal .kx-studio-body{flex:0 1 auto}
+#dialogRoot:is([data-dialog-kind="sessions"],[data-dialog-kind="notes"],[data-dialog-kind="history-search"],[data-dialog-kind="bookmarks-manager"],[data-dialog-kind="tab-search"],[data-dialog-kind="download-manager"]) .modal{--sheet-w:520px}
+/* A sheet's header is the popovers' header: the title and × share one band, × in the same corner. */
+#dialogRoot:not([data-dialog-kind="kinan-box"]):not([data-dialog-kind="command-bar"]) .modal:has(>.dialog-close+h2){padding-top:0}
+#dialogRoot:not([data-dialog-kind="kinan-box"]):not([data-dialog-kind="command-bar"]) .modal>.dialog-close+h2{
+  flex:none;box-sizing:border-box;display:flex;align-items:center;min-height:53px;margin:0 -20px 14px;padding-block:10px;padding-inline:20px 52px;border-bottom:1px solid var(--border);font-size:14px}
+@keyframes kx-sheet-in{from{opacity:0;translate:calc(-28px*var(--sheet-dir,-1)) 0;scale:.98}to{opacity:1;translate:0 0;scale:1}}
+body.kx-reduced-motion :is(#dialogRoot,#customizeModal) .modal{animation:none!important}
+@media(prefers-reduced-motion:reduce){:is(#dialogRoot,#customizeModal) .modal{animation:none!important}}
+
+/* Vertical rail in icon mode: rounded squares, icon only; the current one is the theme tile. */
+body.kx-vertical-icons #verticalTabs #tabs .tab:not(.pinned){flex:0 0 48px!important;width:48px;height:48px;min-height:48px;margin-inline:auto;padding:0;border-radius:calc(13px*var(--r-k,1));
+  transition:border-radius var(--t-med) var(--ease-spring),background-color var(--t-med),box-shadow var(--t-med)}
+body.kx-vertical-icons #verticalTabs #tabs .tab:not(.pinned):hover{border-radius:calc(16px*var(--r-k,1))}
+
+/* The account ring: built by ui/app-managers.js (showAccountRing) on a site tab with several accounts. */
+
+
+/* ---------- Customize as a drill-down list (Zen-style) ---------- */
+#customizeModal .kx-studio{grid-template-columns:minmax(0,1fr)!important;direction:inherit}
+#customizeModal .kx-studio[data-kx-view="list"] .kx-studio-main{display:none}
+#customizeModal .kx-studio[data-kx-view="page"] .kx-studio-nav{display:none}
+#customizeModal .kx-studio-nav{padding:16px 12px;gap:4px;overflow:auto}
+#customizeModal .kx-studio-nav [data-kx-custom]{min-height:48px;padding:8px 12px;gap:12px;border-radius:calc(14px*var(--r-k,1));font-size:14px;width:100%;justify-content:flex-start;text-align:start;
+  background:color-mix(in oklch,var(--text) 5%,transparent)}
+#customizeModal .kx-studio-nav [data-kx-custom]::after{content:"\203A";margin-inline-start:auto;font-size:22px;line-height:1;color:var(--muted);transition:translate var(--t-med) var(--ease-spring)}
+html:not([dir="ltr"]) #customizeModal .kx-studio-nav [data-kx-custom]::after{content:"\2039"}
+#customizeModal .kx-studio-nav [data-kx-custom]:hover::after{translate:calc(4px*var(--sheet-dir,-1)) 0}
+#customizeModal .kx-studio-back{display:grid;place-items:center;width:34px;height:34px;flex:none;border:0;border-radius:var(--r-sm,9px);background:var(--state-hover);color:var(--text);cursor:pointer}
+#customizeModal .kx-studio-back svg{width:18px;height:18px}
+html[dir="ltr"] #customizeModal .kx-studio-back svg{transform:scaleX(-1)}
+#customizeModal .kx-studio[data-kx-view="list"] .kx-studio-back{display:none}
+.kx-mode-glyph{display:inline-grid;width:18px;height:18px;margin-inline-end:6px;vertical-align:-4px}.kx-mode-glyph svg{width:18px;height:18px}
+
+/* ---------- Zen palettes + dial (colours section) ---------- */
+
+/* Online wallpaper gallery */
+/* Extensions launcher: tools stay in the DOM (their popovers anchor there) but take no room. */
+.toolbar-button.in-launcher{visibility:hidden;position:absolute;width:1px;height:1px;min-width:0;padding:0;overflow:hidden;opacity:0;pointer-events:none}
+
+/* One popup shape for every menu and popover: soft 20px corners, same padding, same spring-in. */
+:is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.kn-menu,.bm-context-menu,.home-add-menu,.downloads-popover,
+  .autofill-save-bubble,.kx-translate-hint,.zoom-bubble,.update-bubble,.snap-layouts,.km-select-menu,.kx-font-panel,.cv-menu,.capture-editor-shape-menu,.media-clip-editor):not([hidden]){
+  border-radius:var(--zen-r-panel);animation:kx-pop-in var(--t-med) var(--ease-spring) both}
+:is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.kn-menu,.bm-context-menu,.home-add-menu){padding:8px}
+:is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.kn-menu,.bm-context-menu,.home-add-menu) :is(button,[role="menuitem"]){border-radius:var(--zen-r-in)}
+@keyframes kx-pop-in{from{opacity:0;scale:.94;translate:0 -6px}to{opacity:1;scale:1;translate:0 0}}
+body.kx-reduced-motion :is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.downloads-popover){animation:none!important}
+/* Agreed motion 3d: a popup grows from its button (app-toolbar.js popupOrigin sets the origin) and, when it replaces another
+   open popup (the next button pressed while one is open, kx-pop-swap), it is simply there: no close-and-grow in between.
+   Every popup stills under reduced motion. */
+:is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.kn-menu,.bm-context-menu,.home-add-menu,.downloads-popover,
+  .autofill-save-bubble,.kx-translate-hint,.zoom-bubble,.update-bubble,.snap-layouts).kx-pop-swap:not([hidden]){animation:none}
+body.kx-reduced-motion :is(.tab-overflow-menu,.bookmark-bar-menu,.kn-menu,.bm-context-menu,.home-add-menu,.autofill-save-bubble,.kx-translate-hint,.zoom-bubble,.update-bubble,.snap-layouts,.km-select-menu,.kx-font-panel,.cv-menu,.capture-editor-shape-menu,.media-clip-editor){animation:none!important}
+@media (prefers-reduced-motion:reduce){:is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.kn-menu,.bm-context-menu,.home-add-menu,.downloads-popover,
+  .autofill-save-bubble,.kx-translate-hint,.zoom-bubble,.update-bubble,.snap-layouts,.km-select-menu,.kx-font-panel,.cv-menu,.capture-editor-shape-menu,.media-clip-editor){animation:none!important}}
+
+/* ---------- Zen window logic, shell-wide ----------
+   One radius scale (--zen-r-in / --zen-r-panel, defined once below), one light scrim behind every sheet and dialog, one hairline edge, and the focused address bar lifts like Zen's floating URL bar.
+   Every in-shell dialog and sheet (UI audit G12) has one corner: --r-xl (20px x the corner setting). */
+:is(#dialogRoot,#customizeModal,#confirmRoot) .shade{background:var(--dim)}
+:is(#dialogRoot,#customizeModal,#confirmRoot) .modal{border-radius:var(--r-xl);border:1px solid color-mix(in oklch,var(--text) 10%,transparent)}
+:is(#dialogRoot,#customizeModal) .modal :is(button.kx-action,.kx-select select,input[type="text"],input[type="search"],textarea){border-radius:var(--zen-r-in)}
+.address:focus-within{box-shadow:0 10px 30px rgb(0 0 0/.18);transition:box-shadow var(--t-med) var(--ease-settle)}
+.address-suggest:not(.home-suggest){border-radius:var(--r-md,12px)}
+body.kx-reduced-motion .address:focus-within{transition:none}
+
+/* Keyboard focus on every tile + reduced motion for the new tiles (a11y review). */
+
+.account-ring-dot:hover{transition-delay:0s}
+@media(prefers-reduced-motion:reduce){.addon-tile,.account-ring-dot,.kx-studio-nav [data-kx-custom]::after,.address:focus-within{transition:none!important;animation:none!important}}
+body.kx-reduced-motion :is(.addon-tile,.kx-studio-nav [data-kx-custom]::after){transition:none!important}
+#customizeModal .shade{padding-top:8px!important} /* #customizeModal already starts under the chrome */
+#customizeModal .kx-studio>:is(.kx-studio-nav,.kx-studio-main){grid-column:1!important;grid-row:1!important;width:auto}
+
+/* ---------- Zen gradients: one soft wash over the bars and the tabs, no shadow under the current tab ---------- */
+body{--grad-a:oklch(from var(--accent) calc(l + .05) calc(c * .95) calc(h - 14));--grad-b:oklch(from var(--accent) calc(l - .06) calc(c * 1.05) calc(h + 14))}
+#tabs .tab.current,#tabs.has-flow .tab.current{box-shadow:none!important}
+/* The customize sheet keeps its place when a choice redraws it (no replayed slide or fade). */
+.shade.no-anim,.shade.no-anim .modal{animation:none!important}
+
+/* ---------- Round 2 (sami): smaller corners, theme-gradient background, clear window buttons, bar contrast ---------- */
+body{--zen-r-panel:calc(12px*var(--r-k,1))} /* the 8px corner --zen-r-in is the motion system's (kinan-motion.css §1) */
+#customizeModal .kx-studio-nav [data-kx-custom]{border-radius:var(--zen-r-in)}
+.kx-studio-nav .kx-custom-title{display:flex;align-items:center;justify-content:space-between}
+.kx-studio-nav .kx-custom-close{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:var(--zen-r-in);background:transparent;color:var(--muted);cursor:pointer}
+.kx-studio-nav .kx-custom-close:hover{background:var(--state-hover);color:var(--text)}
+/* Default background = the theme gradient (no picture, no flat colour); a chosen picture replaces it. */
+:where(body){--wall-auto:linear-gradient(var(--grad-angle,135deg),color-mix(in oklch,var(--hue-a,var(--grad-a)) 30%,#f8f8fb),color-mix(in oklch,var(--hue-b,var(--grad-b)) 30%,#f8f8fb))}
+:where(body.dark,body.theme-midnight,body.private-mode){--wall-auto:linear-gradient(var(--grad-angle,135deg),color-mix(in oklch,var(--hue-a,var(--grad-a)) 26%,#0e101a),color-mix(in oklch,var(--hue-b,var(--grad-b)) 38%,#0e101a))}
+/* Window buttons: drawn glyphs, clear on the bar, no grey block behind them. */
+.window-controls,body.kx-vertical-tabs .window-controls{background:transparent!important;box-shadow:none!important}
+.window-controls button{color:var(--text)}
+/* The favourites bar sits a hair lighter than the toolbar row (very small contrast, same hue). */
+#bookmarkBar{background-color:color-mix(in oklch,var(--bar-2,var(--surface)) 94%,var(--text))}
+#customizeModal .kx-studio-nav .kx-flow{display:none!important}
+
+/* Ink on a filled accent control (owner 2026-12-11: black knobs looked gloomy): white, and dark only when the accent
+   itself is light (oklch lightness above .8), where white would vanish. contrast-color() picks black for every mid tone. */
+:root{--on-fill-ink:oklch(from var(--accent) clamp(0,calc((.8 - l)*1000),1) 0 0)}
+/* Switches: a white knob on the gradient track (the automatic ink picked black), a deeper tone of the accent for the tick. */
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]){--kx-sw-knob-on:#fff}
+:is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"])::before{border-color:oklch(from var(--accent) calc(l - .14) c h)}
+body.kx-high-contrast :is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"])::before{border-color:var(--text)}
+
+/* ---------- Extensions card (sami, 2026-11-24): icon tiles, name on hover, «...» for settings ---------- */
+button.in-launcher,.toolbar-button.in-launcher{visibility:hidden;position:absolute;width:1px;height:1px;min-width:0;padding:0;overflow:hidden;opacity:0;pointer-events:none}
+/* Every optional toolbar icon can be picked up; a drop target glows while dragging. */
+#toolbarOptional .toolbar-button[draggable="true"],#toolbarNavigation .toolbar-button[draggable="true"]{cursor:grab}
+
+/* ---------- One tab model + one icon scale (sami, 2026-11-24) ---------- */
+:root{--tab-tile:36px;--tab-r:11px;--ki-stroke:1.5;--icon-m:18px;--icon-s:14px}
+/* Icons: one size and one stroke for bars, tabs, window buttons, sidebar. */
+:is(.toolbar-button,.tab-symbol,.tab-action,.window-controls button,#quickSidebar button,.vtabs-head button) svg.ki{width:var(--icon-m);height:var(--icon-m);stroke-width:var(--ki-stroke)}
+:is(.tabclose,.group-chevron) svg.ki{width:var(--icon-s);height:var(--icon-s);stroke-width:var(--ki-stroke)}
+.tab-symbol img,.tab-symbol .site-favicon{width:var(--icon-m);height:var(--icon-m);border-radius:calc(5px*var(--r-k,1))}
+/* Tabs: every state is the same rounded tile. Horizontal and vertical, pinned, with account, asleep. */
+body .tabstrip #tabs .tab,body #kinanCanvas .cv-boards .cv-board{border-radius:var(--tab-r)!important;height:var(--tab-tile);min-height:var(--tab-tile)}
+body .tabstrip:not(#verticalTabs) #tabs .tab:not(.current){flex:0 0 var(--tab-tile)!important;width:var(--tab-tile)!important;min-width:var(--tab-tile)!important;max-width:var(--tab-tile)!important;padding:0!important;justify-content:center;margin-block:auto}
+body .tabstrip:not(#verticalTabs) #tabs .tab.current{height:var(--tab-tile)}
+body.kx-vertical-icons #verticalTabs #tabs .tab{flex:0 0 var(--tab-tile)!important;width:var(--tab-tile)!important;height:var(--tab-tile);padding:0!important;margin-inline:auto;justify-content:center}
+body .tabstrip #tabs .tab.pinned{border-radius:var(--tab-r)!important}
+/* A sleeping tab has the same shape as any other; only its tone is lighter («Three tones» below). */
+
+/* ---------- Customize → Toolbar: drag-only icon places ---------- */
+.kx-zone{margin:6px 0 10px}
+.kx-zone-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kx-zone-tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;padding:8px;border:1.5px dashed color-mix(in oklch,var(--text) 22%,transparent);border-radius:var(--zen-r-panel);transition:background-color var(--t-quick),border-color var(--t-quick)}
+.kx-zone-over .kx-zone-tiles{background:color-mix(in oklch,var(--accent) 12%,transparent);border-color:var(--accent)}
+.kx-icon-tile{position:relative;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:var(--tab-r,11px);cursor:grab;color:var(--text);
+  background:linear-gradient(var(--grad-angle,135deg),color-mix(in oklch,var(--grad-a) 26%,transparent),color-mix(in oklch,var(--grad-b) 26%,transparent));box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 8%,transparent)}
+.kx-icon-tile svg{width:var(--icon-m,18px);height:var(--icon-m,18px);stroke-width:var(--ki-stroke,1.5)}
+.kx-icon-tile:active{cursor:grabbing}
+.kx-icon-tile::after{content:attr(data-name);position:absolute;inset-block-start:calc(100% + 6px);inset-inline-start:50%;translate:-50% 0;white-space:nowrap;padding:4px 8px;border-radius:var(--zen-r-in);font-size:12px;
+  background:var(--pop-surface,var(--surface));color:var(--text);box-shadow:0 4px 14px rgb(0 0 0/.22);opacity:0;pointer-events:none;transition:opacity var(--t-quick) var(--ease-settle);z-index:6}
+html[dir="rtl"] .kx-icon-tile::after{translate:50% 0}
+.kx-icon-tile:hover::after,.kx-icon-tile:focus-visible::after{opacity:1}
+
+/* Private window: a clear accent line under the whole top chrome (Zen «private highlighting»). */
+body.private-mode #browserChrome{box-shadow:inset 0 -2px 0 color-mix(in oklch,var(--accent) 85%,transparent)}
+
+/* ---------- Address field + suggestion panel share one corner radius (sami: the search box corners were off) ---------- */
+/* Both follow the corner setting (--r-md: sharp 6, soft 12, round 16; radius audit 2026-12-10). */
+.address,.address.suggest-open{border-start-start-radius:var(--r-md,12px);border-start-end-radius:var(--r-md,12px)}
+.address:not(.suggest-open){border-end-start-radius:var(--r-md,12px);border-end-end-radius:var(--r-md,12px)}
+.address-suggest:not(.home-suggest){--suggest-r:var(--r-md,12px);border-radius:var(--r-md,12px)}
+.address-suggest:not(.home-suggest) .address-suggest-list{border-radius:0 0 calc(var(--r-md,12px) - 1px) calc(var(--r-md,12px) - 1px)}
+
+/* ---------- Tile look from sami's reference (2026-11-24): dark translucent tiles, the current one a light raised tile ---------- */
+:root{--tab-r:10px}
+body{--tile-bg:color-mix(in oklch,var(--text) 10%,transparent);--tile-on:var(--surface);--tile-on-ring:0 0 0 1px color-mix(in oklch,var(--text) 6%,transparent),0 3px 10px rgb(0 0 0/.14)}
+body:is(.dark,.theme-midnight,.private-mode){--tile-on:color-mix(in oklch,var(--surface) 78%,#fff)}
+/* Vertical rail and list: same tiles. */
+body #verticalTabs #tabs .tab{background:var(--tile-bg);border-radius:var(--tab-r)!important}
+body.kx-vertical-icons #verticalTabs #tabs .tab{--tab-tile:40px;flex-basis:40px!important;width:40px!important;height:40px}
+body #verticalTabs #tabs .tab.current{background:var(--tile-on)!important;background-image:none!important;color:var(--text);box-shadow:var(--tile-on-ring)!important}
+body #verticalTabs #tabs .tab.current :is(.tabname,.tabclose,.tab-symbol svg){color:var(--text)}
+body #verticalTabs #tabs{gap:8px}
+/* Extensions card: the same tiles, no scrollbars. */
+/* Settings tiles of Customize use the same surface. */
+.kx-icon-tile{background:var(--tile-bg);box-shadow:none;border-radius:var(--r-md,12px)} /* radius audit 2026-12-10: follows the corner setting like the tabs (was a fixed 11px) */
+
+/* ---------- Pinned sites: one place at the start of the strip, same tiles, a separator after them ---------- */
+.pin-zone{display:none;place-items:center;flex:0 0 var(--tab-tile,36px);width:var(--tab-tile,36px);height:var(--tab-tile,36px);margin-block:auto;border:1.5px dashed color-mix(in oklch,var(--text) 35%,transparent);border-radius:var(--tab-r,10px);color:var(--muted)}
+.pin-zone svg{width:var(--icon-m,18px);height:var(--icon-m,18px);stroke-width:var(--ki-stroke,1.5)}
+body.kinan-drag-unpinned .pin-zone{display:grid}
+body.kx-vertical-icons #verticalTabs .pin-zone{margin-inline:auto;--tab-tile:48px}
+.tabstrip #tabs .tab.pinned{background:var(--tile-bg)}
+/* Pinned tiles are a block of their own (.tabs-pins) that never scrolls; the other tabs scroll in .tabs-scroll beside it (below it in the rail).
+   Two parts rather than position:sticky: a sticky tile can never leave its parent's box, so once the strip had scrolled farther than its own
+   width the pinned tiles stopped following it and piled up at the start. The separator after the block is drawn by the block itself. */
+#tabs{overflow:visible!important}
+.tabs-pins{display:flex;align-items:center;gap:6px;flex:none;position:relative;padding:3px 4px;border-radius:calc(13px*var(--r-k,1));background:color-mix(in oklch,var(--text) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 13%,transparent),0 1px 3px -1px color-mix(in srgb,#000 18%,transparent)}
+.tabs-pins:not(:has(.tab)){display:none}
+body.kinan-drag-unpinned .tabs-pins{display:flex}
+.tabs-scroll{display:flex;gap:6px;min-width:0;scrollbar-width:none;overflow:hidden}
+
+/* ---------- Horizontal strip = the same square tiles; the open one is ringed with the theme gradient (sami, 2026-11-24) ---------- */
+body .tabstrip #tabs .tab.current:not(.split-tab){
+  background:linear-gradient(var(--tile-on),var(--tile-on)) padding-box,linear-gradient(var(--grad-angle,135deg),var(--grad-a),var(--grad-b)) border-box!important;
+  border:2px solid transparent!important;box-shadow:var(--tile-on-ring)!important;color:var(--text)!important}
+body .tabstrip:not(#verticalTabs) #tabs .tab.current:not(.split-tab){flex:0 0 var(--tab-tile)!important;width:var(--tab-tile)!important;min-width:var(--tab-tile)!important;max-width:var(--tab-tile)!important;padding:0!important;justify-content:center;margin-block:auto}
+body .tabstrip:not(#verticalTabs) #tabs .tab:not(.split-tab) .tabname{display:none!important}
+body .tabstrip #tabs .tab.current :is(.tabclose,.tab-symbol svg){color:var(--text)}
+/* A site with several accounts: the tab opens in place on hover (end of this file); its accounts colour its edge (tab-anatomy.css). */
+body .tabstrip #tabs .tab.site-group :is(.site-acc,.site-acc-add){display:none!important}
+body .tabstrip #tabs .tab.site-group .site-accs{position:absolute;inset:0;padding:0;background:none;pointer-events:none}
+
+/* ---------- Round 4 (sami, 2026-11-24): one bar colour, bigger square tiles, clear states, wider rail, bigger icons ---------- */
+:root{--tab-tile:40px;--tab-r:11px;--icon-m:20px}
+/* The window buttons, tab row, toolbar row and rail are one surface (the favourites bar stays a hair apart). */
+#browserChrome,#browserChrome .tabstrip,#browserChrome .navigation,#verticalTabs,#quickSidebar{background-color:var(--bar-2)!important}
+body.kx-vertical-tabs .window-controls{background:transparent!important}
+/* Every tab: the same square, same border-box, hover keeps the square. */
+body .tabstrip #tabs .tab,body #kinanCanvas .cv-boards .cv-board{box-sizing:border-box}
+body .tabstrip #tabs .tab::before{border-radius:inherit!important;inset:0!important}
+body .tabstrip #tabs .tab:hover,body #kinanCanvas .cv-boards .cv-board:hover{border-radius:var(--tab-r)!important}
+body .tabstrip #tabs .tab .tabclose{border-radius:calc(6px*var(--r-k,1))!important}
+/* States: asleep = faint, open = heavier, current = darkest with the gradient rim. */
+body{--tile-loaded:color-mix(in oklch,var(--text) 13%,transparent);--tile-current:color-mix(in oklch,var(--text) 22%,var(--bar-2))}
+body .tabstrip #tabs .tab{background:var(--tile-loaded)}
+body .tabstrip #tabs .tab.current:not(.split-tab){background:linear-gradient(var(--tile-current),var(--tile-current)) padding-box,linear-gradient(var(--grad-angle,135deg),var(--grad-a),var(--grad-b)) border-box!important;box-shadow:0 3px 10px rgb(0 0 0/.14)!important}
+/* Wider vertical rail, bigger tiles. */
+body.kx-vertical-icons #verticalTabs.tabstrip{width:72px!important}
+body.kx-vertical-icons #verticalTabs #tabs .tab{--tab-tile:48px;flex-basis:48px!important;width:48px!important;height:48px}
+/* The pin drop slot sits in the pinned group (48px, 4px inset) like the pinned tiles: 40px, dashed border inside (it was 48px and ran out of the group's rounded box). */
+body.kx-vertical-icons #verticalTabs .pin-zone{--tab-tile:48px;box-sizing:border-box}
+:is(.tab-symbol) svg.ki,.tab-symbol img,.tab-symbol .site-favicon{width:22px!important;height:22px!important}
+:is(.toolbar-button,.tab-action,.window-controls button,#quickSidebar button,.vtabs-head button) svg.ki{width:var(--icon-m);height:var(--icon-m)}
+
+/* Extensions card, simplified: plain equal tiles, no option buttons; an active tool is a soft accent tint. */
+
+
+
+/* Room between the last tab and the search / new-tab buttons. */
+.tabstrip:not(#verticalTabs) #tabSearchButton{margin-inline-start:14px}
+.tabstrip:not(#verticalTabs) #newtab{margin-inline-start:4px}
+
+/* ---------- ONE bar surface (sami: the window-button zone was a different colour from the toolbar) ----------
+   #browserChrome alone paints the colour and the theme wash; its rows are transparent, so nothing can differ across the bar. */
+body #browserChrome .tabstrip,body #browserChrome .navigation{background:transparent!important;background-image:none!important}
+body.kx-vertical-tabs #browserChrome .window-controls{background:transparent!important}
+
+
+/* ================= Bars v4 (sami, 2026-11-24): ONE translucent sheet, two hairlines =================
+   Heights: tab row 48 (tile 40 + 4 + 4) + navigation 50 + favourites 32 = 130 (--shell-height is measured, fallback 130). */
+/* Not in vertical mode: there the top strip is height 0 and the window buttons sit in the toolbar row (tab-management.css). */
+body:not(.kx-vertical-tabs) .tabstrip:not(#verticalTabs){height:48px!important;align-items:center!important}
+html[dir="rtl"] body:not(.kx-vertical-tabs) .tabstrip:not(#verticalTabs){padding:4px 10px 4px 158px!important}
+html[dir="ltr"] body:not(.kx-vertical-tabs) .tabstrip:not(#verticalTabs){padding:4px 158px 4px 10px!important}
+.tabs{height:40px;align-items:center}
+/* Review fix 2026-12-12: the field takes what the two clusters leave (fitToolbar in app.js moves icons into «المزيد» so
+   it keeps TOOLBAR_FIELD_MIN); a 240px floor here pushed the clusters' buttons over the field in a narrow row. */
+.navigation{height:50px;padding:5px 8px;grid-template-columns:auto minmax(0,1fr) auto}
+.bookmark-bar{height:32px;padding:2px 9px}
+/* The sheet: white veil + the theme wash, blurred; the rows have no colour of their own. */
+body #browserChrome{background-color:transparent!important;background-image:var(--wash,linear-gradient(transparent,transparent)),var(--sheet-fill)!important;border:0!important;box-shadow:none!important}
+body #browserChrome .tabstrip{border-bottom:1px solid var(--sheet-line)!important}
+body #browserChrome .navigation{border:0!important}
+body #browserChrome .bookmark-bar{background:transparent!important;border-top:1px solid var(--sheet-line-2)!important}
+/* Address field. */
+body .address{height:32px!important;border:0!important;border-radius:var(--r-md,12px);background:var(--sheet-field)!important;box-shadow:inset 0 0 0 1px var(--sheet-field-edge)!important;width:100%}
+/* Only the address input lights up the field; embedded buttons keep their focus ring. */
+body .address:has(>#address:focus):not(.suggest-open){background:var(--sheet-field-on)!important}
+body .address:focus-within:not(.suggest-open){box-shadow:inset 0 0 0 1px var(--accent)!important}
+body .toolbar-button{width:34px;height:34px;flex:0 0 34px;border-radius:calc(9px*var(--r-k,1))}
+/* Favourites: 24px chips, the main chip tinted, the arrow only on a clipped folder name. */
+body .bookmark-bar button{height:24px!important;padding:0 8px!important;gap:5px;border-radius:calc(7px*var(--r-k,1))!important;font-size:12px;color:color-mix(in srgb,var(--text) 86%,transparent)}
+body .bookmark-bar-items{gap:2px}
+body .bookmark-bar .bookmark-bar-manage{background:var(--sheet-chip)!important}
+body.theme-midnight[data-dark-tone="standard"]:not(.private-mode) .bookmark-bar-manage>span{color:color-mix(in srgb,var(--text) 92%,transparent)}
+body .bookmark-bar .bookmark-bar-more{background:transparent!important}
+body .bookmark-bar-item>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}
+body .bookmark-bar-folder>span:last-child{display:none}
+body .bookmark-bar-folder.is-clipped>span:last-child{display:grid}
+/* Tabs: ONE tile model for the horizontal strip and the vertical list. Equal sizes in every state (border-box, 2px border
+   in all states), a clear edge on every tile, and the open one white with the theme-gradient rim and a shadow. */
+body{--tile-loaded:color-mix(in oklch,var(--text) 9%,transparent);--tile-edge:color-mix(in oklch,var(--text) 15%,transparent);--tile-on:color-mix(in oklch,#fff 92%,var(--surface));--tile-on-ink:#111}
+body:is(.dark,.theme-midnight,.private-mode){--tile-on:color-mix(in oklch,var(--surface) 76%,#fff);--tile-on-ink:var(--text)}
+body .tabstrip #tabs .tab,body #verticalTabs #tabs .tab,body #kinanCanvas .cv-boards .cv-board{box-sizing:border-box!important;border:2px solid transparent!important;border-radius:var(--tab-r)!important;background:var(--tile-loaded)!important;box-shadow:inset 0 0 0 1px var(--tile-edge)!important;color:var(--text)}
+body .tabstrip #tabs .tab.current:not(.split-tab),body #verticalTabs #tabs .tab.current:not(.split-tab){background:linear-gradient(var(--tile-on),var(--tile-on)) padding-box,linear-gradient(var(--grad-angle,135deg),var(--grad-a),var(--grad-b)) border-box!important;box-shadow:0 4px 12px rgb(0 0 0/.18)!important;color:var(--tile-on-ink)!important}
+body .tabstrip #tabs .tab.current:not(.split-tab) :is(.tab-symbol svg,.tabclose){color:var(--tile-on-ink)}
+/* The strip buttons sit on the tiles' centre line. */
+.tabstrip #tabSearchButton,.tabstrip #newtab{align-self:center;height:var(--tab-tile);display:grid;place-items:center}
+
+/* ---------- Tab groups: one folder tile in the group's colour; the name on hover; click folds/unfolds every tab ---------- */
+.tabstrip .tab-group-heading{flex:0 0 var(--tab-tile);width:var(--tab-tile);height:var(--tab-tile);padding:0;margin-block:auto;display:grid;place-items:center;position:relative;border:2px solid transparent;box-sizing:border-box;
+  border-radius:var(--tab-r);background:color-mix(in oklch,var(--group-ink) 14%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--group-ink) 35%,transparent)!important}
+.tabstrip .tab-group-heading:has(>[aria-expanded="false"]){background:color-mix(in oklch,var(--group-ink) 30%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--group-ink)!important}
+.tabstrip .tab-group-heading::before{display:none!important}
+.tabstrip:not(#verticalTabs) .tab-group-heading :is(.group-chevron,.group-name,small,.tab-group-edit),body.kx-vertical-icons #verticalTabs .tab-group-heading :is(.group-chevron,.group-name,small,.tab-group-edit){display:none!important}
+/* the expanded side list has room: name, count, chevron and the edit button show */
+body:not(.kx-vertical-icons) #verticalTabs .tab-group-heading{flex:0 0 100%;width:auto;display:flex;align-items:center;gap:4px;padding-inline:4px}
+body:not(.kx-vertical-icons) #verticalTabs .tab-group-toggle{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding-inline:6px;text-align:start}
+body:not(.kx-vertical-icons) #verticalTabs .group-name{flex:1;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:not(.kx-vertical-icons) #verticalTabs .tab-group-edit{flex:0 0 28px;height:28px;display:grid;place-items:center}
+.tabstrip .tab-group-toggle{display:grid;place-items:center;width:100%;height:100%;padding:0;border:0;background:transparent;border-radius:inherit;position:static}
+.tabstrip .tab-group-heading .group-folder{display:grid;place-items:center;color:var(--group-ink)}
+.tabstrip .tab-group-heading .group-folder svg{width:var(--icon-m,20px);height:var(--icon-m,20px);stroke-width:var(--ki-stroke,1.5)}
+body.kx-vertical-icons #verticalTabs .tab-group-heading{--tab-tile:48px;margin-inline:auto}
+/* Tab-group folder tile (owner's choice, 2026-12-04): a folded group in the icon rail is a tile like the tab tiles (48x48,
+   the tiles' corner), a soft tint of the group colour with a 3px strip of it on top, holding its tabs' favicons in a phone-
+   folder grid (groupFolderFaces in app-toolbar.js). Replaces the squashed 24px pill. Unfolded headings are unchanged. */
+.tab-group-heading .group-faces{display:none}
+body.kx-vertical-icons #verticalTabs .tab-group-heading:has(>[aria-expanded="false"]){flex:0 0 48px!important;width:48px!important;height:48px!important;min-height:48px!important;border:0!important;border-radius:var(--tab-r,11px)!important;background:linear-gradient(var(--group-ink),var(--group-ink)) top/100% 3px no-repeat,color-mix(in oklch,var(--group-ink) 16%,transparent)!important;box-shadow:none!important;overflow:hidden}
+body.kx-vertical-icons #verticalTabs .tab-group-heading:has(>[aria-expanded="false"]):hover{background:linear-gradient(var(--group-ink),var(--group-ink)) top/100% 3px no-repeat,color-mix(in oklch,var(--group-ink) 26%,transparent)!important}
+body.kx-vertical-icons #verticalTabs .tab-group-heading:has(>[aria-expanded="false"]) .group-folder{display:none!important}
+body.kx-vertical-icons #verticalTabs .tab-group-heading:has(>[aria-expanded="false"]) .group-faces{display:grid;grid-template-columns:repeat(var(--g),var(--f));grid-auto-rows:var(--f);gap:2px;place-content:center;width:100%;height:100%;padding-top:3px;box-sizing:border-box}
+.group-faces[data-grid="1"]{--g:1;--f:22px}
+.group-faces[data-grid="2"]{--g:2;--f:14px}
+.group-faces[data-grid="3"]{--g:3;--f:10px}
+.group-face{display:grid;place-items:center;width:var(--f);height:var(--f);overflow:hidden;border-radius:calc(var(--f)/4);color:var(--text)}
+.group-face :is(img,svg){width:100%;height:100%;object-fit:contain}
+.group-face-letter,.group-face-more{font-size:calc(var(--f)*.72);font-weight:700;line-height:1;color:var(--group-ink);background:color-mix(in oklch,var(--group-ink) 22%,transparent)}
+.group-face-more{overflow:visible;font-size:7px;letter-spacing:-.04em}
+/* Tab-group container in the horizontal strip (owner approved, 2026-12-05): no folder glyph; the group is a tile of the tab
+   tiles' size and corner, tinted in its colour (--group-ink), holding its tabs' favicons like a phone folder (groupFolderFaces:
+   1 icon 22px, 2-4 in 2x2 at 14px, 5-9 in 3x3 at 10px, more than 9 the first 8 and "+N"), folded or not. Folded keeps the
+   stronger tint and the 1.5px ring (above). The name stays on the hover tip; a click still folds/unfolds. Replaces the 40x32 pill. */
+.tabstrip:not(#verticalTabs) .tab-group-heading.tab-group-heading{width:var(--tab-tile)!important;height:var(--tab-tile)!important;min-height:var(--tab-tile);max-width:var(--tab-tile)}
+.tabstrip:not(#verticalTabs) .tab-group-heading.tab-group-heading .group-folder{display:none!important}
+.tabstrip:not(#verticalTabs) .tab-group-heading.tab-group-heading .group-faces{display:grid;grid-template-columns:repeat(var(--g),var(--f));grid-auto-rows:var(--f);gap:2px;place-content:center;width:100%;height:100%;box-sizing:border-box}
+
+/* ---------- Round 5 (sami, 2026-11-24): one shell surface for rail and side panel, a gradient you can SEE, tiles alike ---------- */
+body{--grad-a:oklch(from var(--accent) calc(l + .06) calc(c * 1.05) calc(h - 26));--grad-b:oklch(from var(--accent) calc(l - .09) calc(c * 1.12) calc(h + 26));--wash-angle:180deg}
+body #verticalTabs,body #quickSidebar{border-color:var(--sheet-line)!important;box-shadow:none!important;backdrop-filter:none}
+/* The extensions card: every tile the same size and edge as a tab tile; the active tool is white with the gradient rim. */
+
+.kx-wall-current{background:var(--user-wallpaper,none) center/cover}
+
+/* ---------- Extensions card (sami, 2026-11-25): one plain tile for every tool ----------
+   All tiles share one surface; an ON tool differs only by an accent tint and ring (no gradient, no per-tile colour).
+   Rows hold at most three tiles and every row is centred, so five tools make 3 + 2 (the two centred) and a new tool
+   rebalances the rows by itself (--cols is set from the count in fillAddonsLauncher). The tool's name is KINAN's own tip
+   (data-k-tip, kinan-hint.js: position:fixed on <body>), so the card's edge can never clip it. */
+.addons-launcher:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:8px;box-sizing:content-box;
+  width:calc(var(--cols,3)*44px + (var(--cols,3) - 1)*8px)!important;min-width:0!important;max-width:none!important;max-height:none!important;overflow:visible!important;padding:10px;
+  background:var(--pop-surface,var(--surface))!important;border-radius:var(--zen-r-panel)}
+.addon-cell{flex:0 0 44px;width:44px;height:44px}
+.addon-tile{box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--tab-r);cursor:pointer;
+  background:var(--tile-loaded)!important;box-shadow:inset 0 0 0 1px var(--tile-edge)!important;color:var(--text);transition:background-color var(--t-quick),box-shadow var(--t-quick)}
+/* Every tile is the same filled tile (owner, Polish round): a pill under it would not show, so the pointed tile
+   darkens itself with the shared press colour; keyboard focus is the §3 tint (motion-system-qa allow-list). */
+.addon-tile:hover{background:var(--km-press)!important}
+.addon-tile-icon svg{width:var(--icon-m,18px);height:var(--icon-m,18px)}
+.addon-empty{margin:0;padding:8px;font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* ---------- Wallpaper picker, Zen-style (sami, 2026-11-25) ----------
+   A «Wallpapers» switch, then a grid of picture tiles (the name under each; the open one outlined). The gallery, the folder and
+   your saved picture show a live thumbnail (background-image set by kinan-experience.js); the panel under the grid lists the
+   real pictures of the opened source. */
+.kx-wall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;padding:14px 16px 16px;transition:opacity var(--t-med)}
+.kx-wall-grid,.kx-wall-panel,.kx-wall-thumbs,.kx-wall-head{flex:none}
+.kx-wall-grid.is-off{opacity:.38;pointer-events:none}
+.kx-wall-tile{display:grid;gap:7px;min-width:0;padding:0;border:0;background:none;color:var(--text);font-size:12px;text-align:center;cursor:pointer}
+.kx-wall-tile strong{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kx-wall-art{display:block;aspect-ratio:16/10;overflow:hidden;border-radius:calc(12px*var(--r-k,1));box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 14%,transparent);transition:transform var(--t-med) var(--ease-spring)}
+.kx-wall-tile:hover .kx-wall-art{transform:scale(1.03)}
+.kx-wall-tile.selected .kx-wall-art{outline:2px solid var(--accent);outline-offset:2px}
+.kx-wall-live{display:grid;place-items:center;width:100%;height:100%;background-color:color-mix(in oklch,var(--text) 9%,transparent);background-position:center;background-size:cover;background-repeat:no-repeat}
+.kx-wall-live svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6}
+.kx-wall-ph{background-image:linear-gradient(135deg,color-mix(in oklch,var(--accent) 45%,var(--surface)),color-mix(in oklch,var(--accent) 18%,var(--surface)));color:var(--text)}
+.kx-wall-tile.is-add .kx-wall-art{box-shadow:none}
+.kx-wall-add{display:grid;place-items:center;box-sizing:border-box;width:100%;height:100%;border:2px dashed color-mix(in oklch,var(--text) 28%,transparent);border-radius:calc(12px*var(--r-k,1));color:var(--muted)}
+.kx-wall-add svg{width:26px;height:26px}
+.kx-wall-tile.is-add:hover .kx-wall-add{border-color:var(--accent);color:var(--accent-text)}
+.kx-wall-panel{display:grid;gap:12px;padding:2px 16px 16px;border-top:1px solid var(--border)}
+.kx-wall-panel>.kx-folder-row,.kx-wall-panel>.kx-select{margin:0;padding:12px 0 0}
+.kx-wall-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px}
+.kx-wall-pic{aspect-ratio:16/10;min-height:0;width:100%;padding:0;border:0;border-radius:calc(9px*var(--r-k,1));cursor:pointer;background-color:color-mix(in oklch,var(--text) 9%,transparent);background-position:center;background-size:cover;
+  box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 14%,transparent);transition:transform var(--t-med) var(--ease-spring)}
+.kx-wall-pic:hover{transform:scale(1.04)}
+.kx-wall-pic.selected{outline:2px solid var(--accent);outline-offset:2px}
+body.kx-reduced-motion :is(.kx-wall-art,.kx-wall-pic){transition:none}
+
+/* ---------- Colours page (sami, 2026-11-25): eight gradient chips, KINAN's gradient picker, My gradients ---------- */
+.kx-gchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:14px var(--card-pad,16px) 16px}
+.kx-gchip{display:grid;justify-items:center;gap:7px;padding:8px 2px 6px;border:0;border-radius:var(--zen-r-panel,12px);background:transparent;color:var(--text);font-size:12px;cursor:pointer;transition:background-color var(--t-quick)}
+.kx-gchip:hover{background:var(--state-hover)}
+.kx-gchip-dot{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0/.1);transition:box-shadow var(--t-med),transform var(--t-med) var(--ease-spring)}
+.kx-gchip:hover .kx-gchip-dot{transform:scale(1.06)}
+.kx-gchip.selected .kx-gchip-dot{box-shadow:inset 0 0 0 1px rgb(0 0 0/.1),0 0 0 2px var(--surface),0 0 0 4px var(--accent-text)}
+.kx-gchip.selected span:last-child{color:var(--accent-text);font-weight:600}
+/* The picker: a colour circle (hue around it, saturation out from the centre, the shared brightness as a shade over it),
+   with one to three dots; the main dot is the larger one. */
+.kx-grad{display:grid;justify-items:center;gap:14px;padding:16px var(--card-pad,16px) 18px}
+.kx-grad-field{--grad-v:1;position:relative;width:min(240px,78%);aspect-ratio:1;border-radius:50%;cursor:crosshair;touch-action:none;outline:0;
+  background:radial-gradient(circle,#fff 0,rgb(255 255 255/0) 72%),conic-gradient(from 90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);
+  box-shadow:inset 0 0 0 1px rgb(0 0 0/.08),0 10px 30px -10px rgb(0 0 0/.35)}
+.kx-grad-field::before{content:"";position:absolute;inset:0;border-radius:50%;background:#000;opacity:calc(1 - var(--grad-v));pointer-events:none}
+.kx-grad-field::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:.35;
+  background:radial-gradient(circle,rgb(255 255 255/.7) 1px,transparent 1.5px) 0 0/14px 14px;mask:radial-gradient(circle,#000 70%,transparent 71%)}
+.kx-grad-dot{position:absolute;z-index:1;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--dot,#fff);border:3px solid #fff;box-sizing:border-box;
+  box-shadow:0 2px 8px rgb(0 0 0/.35);cursor:grab}
+/* Audit 2026-12-06 (WCAG 2.5.8): the 22px point answers over 30x30; the drawn point is unchanged. */
+.kx-grad-dot::before{content:"";position:absolute;inset:-7px}
+.kx-grad-dot.is-main{z-index:2;width:30px;height:30px;margin:-15px 0 0 -15px;border-width:4px}
+.kx-grad-drag .kx-grad-dot{cursor:grabbing}
+.kx-grad-dot.is-selected{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--text),0 2px 8px rgb(0 0 0/.35)}
+.kx-grad-tools{display:flex;align-items:center;gap:8px}
+.kx-grad-btn{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--state-hover);color:var(--text);cursor:pointer}
+.kx-grad-btn svg{width:16px;height:16px}
+.kx-grad-btn:disabled,.kx-grad-harmony:disabled{opacity:.4;cursor:default}
+.kx-grad-harmony{min-width:120px;height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--state-hover);color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+/* pointed = the shared hover tone over their resting fill, pressed = the shared press tone over it (sweep 2026-12-23) */
+.kx-grad-btn:hover:not(:disabled),.kx-grad-harmony:hover:not(:disabled){background:linear-gradient(var(--km-hl),var(--km-hl)),var(--state-hover)}
+.kx-grad-btn:active:not(:disabled),.kx-grad-harmony:active:not(:disabled){background:linear-gradient(var(--km-press),var(--km-press)),var(--state-hover)}
+.kx-grad-light{display:grid;gap:6px;width:min(280px,90%);font-size:12px;color:var(--muted)}
+.kx-grad-light input{width:100%;accent-color:var(--accent)}
+.kx-grad-result{display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap}
+.kx-grad-preview{flex:1 1 140px;height:34px;border-radius:999px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.1)}
+.kx-grad-codes{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:pre}
+.kx-saved-grads{display:grid;gap:8px;padding:0 var(--card-pad,16px) 16px;font-size:12px;color:var(--muted)}
+.kx-saved-grads[hidden]{display:none}
+.kx-saved-grads>div{display:flex;flex-wrap:wrap;gap:10px}
+.kx-saved-grad{position:relative}
+.kx-saved-grad>button:first-child{width:48px;height:30px;padding:0;border:0;border-radius:calc(10px*var(--r-k,1));cursor:pointer;box-shadow:inset 0 0 0 1px rgb(0 0 0/.1)}
+.kx-saved-grad-x{position:absolute;inset-block-start:-6px;inset-inline-end:-6px;display:grid;place-items:center;width:18px;height:18px;padding:0;border:0;border-radius:50%;
+  background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgb(0 0 0/.25);cursor:pointer}
+.kx-saved-grad-x::after{content:"";position:absolute;inset:-3px} /* 24px to press around the 18px badge */
+.kx-saved-grad-x svg{width:11px;height:11px}
+
+/* ---------- Round 6 (sami, 2026-11-24): everything follows the picker, no stray line by the vertical list ---------- */
+/* Hairlines carry the accent (the first chosen colour) instead of a neutral grey. */
+body:not(.kx-high-contrast){--sheet-line:color-mix(in oklch,var(--accent) 26%,transparent);--sheet-line-2:color-mix(in oklch,var(--accent) 20%,transparent)}
+/* The 1px divider between the vertical list and the page drew a light line on the wash. */
+body #verticalTabs[data-side]::after{display:none!important}
+/* A new window: no Home flash and no empty tab list before the first tab state (renderBrowser drops kx-booting). */
+body.kx-booting :is(#homeView,#verticalTabs .tabs,#tabs){visibility:hidden!important}
+
+/* Sheets do not dim the vertical tab list: it keeps its colour like the top bar (sami, 2026-11-24). */
+body.kx-vertical-tabs[data-vtabs-side="right"] :is(#dialogRoot,#customizeModal) .shade{right:var(--vtabs-width,0px)!important}
+body.kx-vertical-tabs[data-vtabs-side="left"] :is(#dialogRoot,#customizeModal) .shade{left:var(--vtabs-width,0px)!important}
+
+/* ================= Polish round (sami, 2026-11-25, 0.9.149) ================= */
+/* One surface recipe for the top bar, the vertical rail and the side panel: the same page base, the same wash and the same tinted
+   veil, BOTH fixed to the window, so the colour and the veil run on from the bar down the side with no seam, no pale band at the
+   top of a panel and no step when the favourites bar is hidden or the rail and the panel share a side. */
+body :is(#browserChrome,#verticalTabs,#quickSidebar){background-color:var(--page,var(--surface))!important;
+  background-image:var(--wash,linear-gradient(transparent,transparent)),var(--sheet-fill)!important;background-attachment:fixed,fixed!important}
+
+/* A dialog, a side sheet or a prompt dims only the PAGE: the scrim is drawn inside the page rectangle (below the shell, beside the
+   vertical rail and the side panel), never over the bars, so they keep the colour you chose (the shade itself stays a transparent
+   full-window layer, so a press outside still closes the sheet). */
+body{--sb-l:0px;--sb-r:0px;--vt-l:0px;--vt-r:0px;--dim-l:calc(var(--sb-l) + var(--vt-l));--dim-r:calc(var(--sb-r) + var(--vt-r))}
+body[data-kx-side="left"]{--sb-l:var(--kx-sidebar-reserve,0px)}
+body[data-kx-side="right"]{--sb-r:var(--kx-sidebar-reserve,0px)}
+body.kx-vertical-tabs[data-vtabs-side="left"]{--vt-l:var(--vtabs-width,0px)}
+body.kx-vertical-tabs[data-vtabs-side="right"]{--vt-r:var(--vtabs-width,0px)}
+:is(#dialogRoot,#customizeModal,#confirmRoot) .shade{background:transparent!important}
+:is(#dialogRoot,#customizeModal,#confirmRoot) .shade::before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:var(--shell-height,130px) var(--dim-r) 0 var(--dim-l);background:var(--dim)}
+
+/* Toolbar toggles (ad blocker, video skip, ...): on is NOT a box or an outline. The tile or button looks the same on and off; only the icon
+   changes, resting on --icon-ink and taking the accent (--accent-text) when on. */
+.addons-launcher .addon-tile:not(.is-on) .addon-tile-icon{color:var(--icon-ink)}
+.addons-launcher .addon-tile.is-on .addon-tile-icon{color:var(--accent-text)}
+.addon-tile.is-on{background:var(--tile-loaded)!important;box-shadow:inset 0 0 0 1px var(--tile-edge)!important}
+.addon-tile.is-on,.addon-tile.is-on .addon-tile-icon{color:var(--accent-text)}
+.toolbar-button:is(.is-active,.active,[aria-pressed="true"],[aria-expanded="true"],.is-connected,.is-connecting,.is-warning):not(:hover,:focus-visible){background:transparent!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important}
+:root :is(.nav-adblock,.nav-video-skip,.nav-vpn,.nav-price-watch,.nav-screenshot,.nav-split):is(.is-active,[aria-pressed="true"],.is-connected):not(:hover,:focus-visible)>.ki,
+:root :is(.nav-adblock,.nav-video-skip,.nav-vpn,.nav-price-watch,.nav-screenshot,.nav-split):is(.is-active,[aria-pressed="true"],.is-connected):not(:hover,:focus-visible)>span>.ki{color:var(--accent-text);--ki-tone:.42}
+
+/* ---------- Soft buttons (owner decision 2026-12-05, UI audit C1-C4) ----------
+   A gradient button is ONE colour, the accent, leaning gently toward the colour's own first and last points and slightly
+   away from its ink: never the whole sky of the colour's points (up to seven, with hue swings of up to 180 degrees and a
+   near-black or near-white end that melted into the surface, the same pastel in dark as in light).
+   - two stops: --btn-soft-from = the accent with 18% of the colour's first point (--hue-a), --btn-soft-to = the accent
+     with 18% of its last point (--hue-b); each then moves 12% toward the side opposite the ink, so the ink keeps (or
+     gains) contrast along the button (12%, not the proposal's 10%: highNoon in dark reached only 4.46:1 at 10%). --accent is already light/dark aware (theme-system.css), so dark mode follows;
+   - the ink is the accent's own, contrast-color(--accent), the same as with the gradient switched off;
+   - selected options and checked switches share this fill. Danger, high contrast and private windows stay flat.
+   npm run check:theme measures contrast and colour spread for every colour, light and dark. */
+body[data-look-accent-gradient="true"]:not(.kx-high-contrast,.private-mode){
+  --btn-soft-away:contrast-color(contrast-color(var(--accent)));
+  --btn-soft-from:color-mix(in oklch,color-mix(in oklch,var(--accent) 82%,var(--hue-a,var(--accent))) 88%,var(--btn-soft-away));
+  --btn-soft-to:color-mix(in oklch,color-mix(in oklch,var(--accent) 82%,var(--hue-b,var(--accent))) 88%,var(--btn-soft-away));
+  --btn-soft:linear-gradient(var(--grad-angle),var(--btn-soft-from),var(--btn-soft-to))}
+body[data-look-accent-gradient="true"]:not(.kx-high-contrast,.private-mode) :is(.primary,.modalactions .primary,.bm-primary,.pw-mini.primary,.kx-default-bar>button.primary,
+  .kx-vpn-row button,.kx-kinan-vpn-card .kx-inline-actions button,.pw-primary,.ks-next,.ks-go,.kx-upd-go,.reader-summary-lead,.k-ib.is-primary,
+  .cd-chip[aria-checked="true"],.kx-wall-gallery-check,.kc-tabs [role="tab"][aria-selected="true"],
+  #kxSettingsContent .primary,.kx-customizer .primary,.kx-settings-main .primary,#dialogRoot .modal .primary,#confirmRoot .modal .primary,
+  .kx-action.primary,.kx-menu .primary):not(.danger,.kx-danger,.bm-danger):not(.kx-danger-btn,.is-danger,.kx-props-danger):not(#_):not(#_){
+  --on-accent:contrast-color(var(--accent));background-color:var(--accent);background-image:var(--btn-soft)!important;border-color:transparent;color:var(--on-accent)!important}
+body[data-look-accent-gradient="true"]:not(.kx-high-contrast,.private-mode) :is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):not(#_){--kx-sw-knob-on:var(--on-fill-ink)}
+body[data-look-accent-gradient="true"]:not(.kx-high-contrast,.private-mode) :is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):checked:not(#_){background-color:var(--accent);background-image:var(--btn-soft)}
+body[data-look-accent-gradient="true"]:not(.kx-high-contrast,.private-mode) :is(.kx-toggle input[type="checkbox"],.browser-switch input[type="checkbox"],.site-info-permission input[role="switch"]):not(#_)::before{border-color:var(--accent)}/* The body paints the same layers, so the strip above a side panel (it starts under the top bar) is never a pale gap. */
+body{background-color:var(--page,var(--surface));background-image:var(--wash,linear-gradient(transparent,transparent)),var(--sheet-fill);background-attachment:fixed,fixed}
+/* A side sheet's elevation shadow must not spill over the side panel or the rail beside it: it hugs the sheet (negative spread). */
+:is(#dialogRoot:not([data-dialog-kind="kinan-box"]):not([data-dialog-kind="command-bar"]),#customizeModal) .modal{box-shadow:var(--dlg-shadow)!important}
+
+/* Translate button inside the address field and its popover (ui/app-translate-popover.js). The icon reads --accent-text
+   when the page is translated and --muted otherwise; the popover is the shared address-bar popover shell. */
+.address>#translateButton{color:var(--text)}
+.address>#translateButton.is-active{color:var(--accent-text)}
+.address>#translateButton[aria-expanded="true"]{background:var(--hover-bg);color:var(--text)}
+/* Audit 2026-12-06: a page in another language marks this button (a small dot) instead of opening the offer over the page. */
+.address>#translateButton.kx-translate-offer{position:relative;color:var(--accent-text)}
+.address>#translateButton.kx-translate-offer::after{content:"";position:absolute;top:5px;inset-inline-end:5px;width:6px;height:6px;border-radius:50%;background:var(--accent);pointer-events:none}
+.translate-popover{--tp-w:320px;width:min(var(--tp-w),calc(100vw - 16px))}
+.translate-popover .translate-body{gap:12px}
+.translate-popover .translate-status{min-height:16px;color:var(--text);font-size:12px;line-height:16px}
+.translate-popover .translate-actions{display:flex;flex-direction:column;gap:8px}
+.translate-popover :is(.translate-actions button,button.translate-never){min-height:34px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--r-sm,9px);background:var(--surface-2);color:var(--text);font:inherit;font-size:13px;text-align:start}
+.translate-popover .translate-actions .primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);text-align:center}
+.translate-popover :is(.translate-actions button,button.translate-never):disabled{opacity:.5;cursor:default}
+.translate-popover :is(.translate-actions button,button.translate-never):not(:disabled):hover{background:var(--state-hover,var(--hover-bg))}
+.translate-popover .translate-target{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
+.translate-popover .translate-never{border-color:transparent;background:transparent;color:var(--muted)}
+
+/* In a squeezed row (many toolbar icons, vertical tabs) the field tightens its own icons before the text loses room. */
+.omnibox-wrap{container-type:inline-size}
+@container (max-width:380px){body .address{gap:3px;padding-inline:4px}body .address>.connection-button{width:22px;height:22px}}
+/* Clipboard manager icon (Sami 2026-12-12): always at the end of the field in a normal window, next to «install as an
+   app» and the star, however narrow the field (it no longer gives its room away under 380px). */
+.translate-popover .translate-status:empty{display:none}
+
+/* ================= Tab strip round 7 (sami, 2026-11-25): pinned block, scrolling rest, vertical tail and arrows, loading outline ================= */
+/* The strip: [pinned block][scrolling rest]. The rest clips its own tiles; its padding (and equal negative margin) leaves room for the corner close button, the account badge and the current tile's shadow. */
+.tabstrip:not(#verticalTabs) #tabs{display:flex;flex-direction:row;align-items:center}
+.tabstrip:not(#verticalTabs) .tabs-pins{margin-inline-end:8px}
+
+.tabstrip:not(#verticalTabs) .tabs-scroll{flex:1 1 auto;align-items:center;padding:12px 6px;margin:-12px -6px}
+/* The rail: pinned block on top (never scrolls), the scrolling list under it, search and + after the last tab, arrows at the bottom. */
+body #verticalTabs #tabs{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;padding-block:6px 0}
+body #verticalTabs .tabs-pins{flex:none;flex-flow:row wrap;gap:6px;margin-block-end:6px;width:100%;box-sizing:border-box;padding:4px}
+body.kx-vertical-icons #verticalTabs .tabs-pins{justify-content:flex-start;width:56px;margin-inline:auto;padding:4px}
+body.kx-vertical-icons #verticalTabs .tabs-pins>.tab.pinned{flex:0 0 48px!important;width:48px!important;max-width:48px!important;height:48px!important;min-height:48px!important;margin-inline:0!important}
+
+body #verticalTabs .tabs-scroll{flex:1 1 auto;min-height:0;flex-direction:column;align-items:stretch;gap:8px;padding:6px 0 8px;overflow-x:hidden;overflow-y:auto}
+/* + : ONE tile for the rail and the strip (same container, ring, radius, hover). */
+.vtabs-tail{display:flex;justify-content:center;flex:none;padding-block:4px 0}
+/* The list is as tall as its tiles and shrinks (scrolls) when the rail is full, so + under it follows the last tile and then stays at the bottom of the rail. */
+body #verticalTabs .tabs-scroll{flex:0 1 auto}
+body #verticalTabs #newtab,body .tabstrip:not(#verticalTabs) :is(#newtab,#tabSearchButton),body #kinanCanvas .cv-boards .cv-board-add,body #kinanCanvas .cv-bar .cv-exit{box-sizing:border-box;display:grid;place-items:center;height:var(--tab-tile);min-height:var(--tab-tile);padding:0;border:0;border-radius:var(--r-md,12px);
+  background:color-mix(in oklch,var(--surface) 92%,transparent);color:var(--text)!important;box-shadow:inset 0 0 0 1px var(--tile-edge)}
+body #verticalTabs #newtab{flex:1 1 auto;display:flex;gap:8px;padding-inline:10px;justify-content:center;margin:0}
+body.kx-vertical-icons #verticalTabs #newtab{--tab-tile:48px;flex:0 0 var(--tab-tile);width:var(--tab-tile);padding:0}
+body .tabstrip:not(#verticalTabs) :is(#newtab,#tabSearchButton){flex:0 0 var(--tab-tile);width:var(--tab-tile);margin:0}
+body .tabstrip:not(#verticalTabs) #tabSearchButton{margin-inline-start:14px}
+body .tabstrip:not(#verticalTabs) #newtab{margin-inline-start:6px}
+body :is(#verticalTabs,.tabstrip:not(#verticalTabs)) #newtab:is(:hover,:focus-visible):not(:disabled),body .tabstrip:not(#verticalTabs) #tabSearchButton:is(:hover,:focus-visible,[aria-expanded="true"]):not(:disabled),body #kinanCanvas .cv-boards .cv-board-add:is(:hover,:focus-visible),body #kinanCanvas .cv-bar .cv-exit:is(:hover,:focus-visible){background:linear-gradient(var(--hover-bg),var(--hover-bg)),var(--surface)}
+body :is(#verticalTabs,.tabstrip) #newtab svg.ki{width:var(--icon-m);height:var(--icon-m)}
+body .tabstrip:not(#verticalTabs) #tabSearchButton.has-overflow::after{inset-block-start:2px;inset-inline-end:4px}
+/* Tab search in the rail's head row: the head's own small buttons. */
+body #verticalTabs .vtabs-head #tabSearchButton{border-inline-start:0;margin:0}
+/* Saved tab groups (the saved-groups button): the group's colour dot, its NAME and tab count; the row opens it; × is a small square button. */
+.tab-overflow-menu .tab-saved-group{display:flex;align-items:center;gap:4px}
+.tab-overflow-menu .tab-saved-group>[data-saved-group-open]{flex:1 1 auto;width:auto;min-width:0}
+.tab-overflow-menu .tab-saved-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.tab-overflow-menu .tab-saved-count{flex:none;font-size:11px;color:var(--muted);white-space:nowrap}
+.tab-overflow-menu .tab-saved-group .tab-saved-delete{box-sizing:border-box;flex:0 0 32px;width:32px;height:32px!important;min-height:0!important;max-height:32px;padding:0!important;line-height:1;justify-content:center;border-radius:var(--zen-r-in);opacity:.85;color:var(--text)}
+.tab-overflow-menu .tab-saved-group .tab-saved-delete:is(:hover,:focus-visible){opacity:1;background:var(--state-hover)}
+.tab-overflow-menu .tab-saved-delete svg.ki{width:var(--icon-s);height:var(--icon-s)}
+/* Stroke one inset path instead of subtracting independently rounded masks.
+   pathLength normalizes speed along both the straight sides and the corners. */
+.tab-loading-ring{position:absolute;inset:-2px;pointer-events:none;z-index:2;
+  --ring-ink:var(--accent);--ring-head:color-mix(in oklab,var(--accent) 30%,var(--text))}
+.tab-loading-ring>svg{display:block;width:100%;height:100%;fill:none}
+.tab-loading-ring rect{x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 2px);rx:max(0px,var(--tab-r) - 1px);
+  fill:none;stroke-width:2px;stroke:var(--ring-ink);stroke-opacity:.42}
+.tab-loading-ring .ring-sweep,.tab-loading-ring .ring-head{stroke-opacity:1;stroke-dasharray:48 52;animation:kx-ring-turn var(--t-loop) var(--ease-linear) infinite}
+.tab-loading-ring .ring-head{stroke:var(--ring-head);stroke-dasharray:0 36 12 52}
+@keyframes kx-ring-turn{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+body.kx-reduced-motion .tab-loading-ring rect{animation:none}
+@media(prefers-reduced-motion:reduce){.tab-loading-ring rect{animation:none}}
+body.kx-high-contrast .tab-loading-ring{--ring-ink:var(--text);--ring-head:var(--text)}
+
+/* Icon weight (look.iconStroke, Customize > Fonts): one stroke for every interface icon, and every icon follows it.
+   High contrast keeps its own heavier line. */
+body[data-icon-stroke="thin"]{--ki-stroke:1;--ki-tone-stroke:1}
+body[data-icon-stroke="light"]{--ki-stroke:1.25;--ki-tone-stroke:1.25}
+body[data-icon-stroke="regular"]{--ki-stroke:1.5;--ki-tone-stroke:1.5}
+body:not(.kx-high-contrast) svg.ki:not(.kx-keep-stroke){stroke-width:var(--ki-stroke,1.25)!important}
+/* The 7px sound pip is a badge glyph, not an interface icon: it keeps its heavy line so it reads at that size. */
+body:not(.kx-high-contrast) .tab-pip svg.ki{stroke-width:2.4!important}
+/* Round 8 (sami, 2026-11-25): interface icons a little bigger (buttons keep their hit size), and a very subtle ring around an ON toolbar toggle / launcher tile. */
+:root{--icon-ui:22px}
+:is(.toolbar-button,#quickSidebar button) svg.ki{width:var(--icon-ui);height:var(--icon-ui)}
+:is(.toolbar-more-menu,#kxSubmenu) .addon-tile .addon-tile-icon svg.ki{width:var(--icon-ui);height:var(--icon-ui)}
+body .address>.connection-button svg.ki{width:19px;height:19px}
+/* An ON toggle has no box (owner, 2026-12-09): the icon alone carries the state. */
+/* ================= Tab strip round 8 (sami, 2026-11-25) ================= */
+/* Tab search: ONE active row for pointer and keyboard (hover and arrows move it, Enter opens it); no separate hover or focus fill. The current tab is only bold. */
+#tabOverflowMenu :is(button,.tab-saved-group>button):is([data-overflow-tab],[data-overflow-closed],[data-saved-group-open]):is(:hover,:focus-visible,.selected){background:transparent}
+#tabOverflowMenu :is(button,.tab-saved-group>button).is-active:is([data-overflow-tab],[data-overflow-closed],[data-saved-group-open]){background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+#tabOverflowMenu .tab-saved-group:has(.is-active){background:transparent}
+/* The accounts card: compact. */
+/* The row preview: a small picture beside the card. */
+/* A tile with several accounts: its mini tabs are laid over it, hidden until it opens. */
+body #verticalTabs #tabs .tab.site-group .site-accs{position:absolute;inset:0;display:block;margin:0;padding:0;z-index:2;pointer-events:none}
+/* Name tip beside the rail: one line. */
+.k-hint-tip[data-side="beside"]{white-space:nowrap}
+/* Where a dragged tab will land: one bar between two tiles (#tabDropMark, placed by dropSlot in app-events.js). */
+.tab-drop-mark{position:fixed;z-index:var(--layer-menu,50);border-radius:2px;background:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--surface) 60%,transparent);pointer-events:none}
+.tab-drop-mark[hidden]{display:none}
+
+
+/* ---------- Customize, sami 2026-11-25: Home elements as one list, and My shortcuts edited in the panel ---------- */
+#customizeModal .kx-home-row{position:relative;display:flex;align-items:center;gap:6px;min-height:56px;padding-inline:var(--card-pad,18px) calc(var(--card-pad,18px) - 8px)}
+#customizeModal .kx-home-row+.kx-home-row::after{content:"";position:absolute;top:0;inset-inline:var(--card-pad,18px);height:1px;background:var(--card-line);pointer-events:none}
+#customizeModal .kx-home-open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 0;border:0;background:none;color:var(--text);font:inherit;font-size:14px;font-weight:500;text-align:start}
+#customizeModal button.kx-home-open,#customizeModal button.kx-home-arrow{cursor:pointer}
+#customizeModal .kx-home-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:var(--zen-r-in,8px);background:color-mix(in oklch,var(--accent) 14%,transparent);color:var(--accent-text)}
+#customizeModal .kx-home-icon svg{width:18px;height:18px}
+#customizeModal section.kx-group .kx-toggle.kx-home-switch{flex:none;min-height:0;padding:0;background:none!important}
+#customizeModal section.kx-group .kx-toggle.kx-home-switch::after{display:none}
+#customizeModal .kx-home-arrow{display:grid;place-items:center;flex:none;width:28px;height:28px;padding:0;border:0;background:none;color:var(--muted)}
+#customizeModal .kx-home-arrow svg{width:16px;height:16px}
+#customizeModal button.kx-home-open:focus-visible{border-radius:var(--zen-r-in,8px)}
+#customizeModal .kx-site-list{display:grid;grid-template-columns:minmax(0,1fr)}
+#customizeModal .kx-site-row{position:relative;display:flex;align-items:center;gap:8px;min-height:52px;padding-inline:var(--card-pad,18px) calc(var(--card-pad,18px) - 6px)}
+#customizeModal .kx-site-row+.kx-site-row::after{content:"";position:absolute;top:0;inset-inline:var(--card-pad,18px);height:1px;background:var(--card-line);pointer-events:none}
+#customizeModal .kx-site-row[draggable="true"]{cursor:grab}
+#customizeModal .kx-site-row.kx-site-over{background:color-mix(in oklch,var(--accent) 12%,transparent)}
+#customizeModal .kx-site-grip{display:grid;place-items:center;flex:none;color:var(--muted)}
+#customizeModal .kx-site-grip svg{width:16px;height:16px}
+#customizeModal .kx-site-row input,#customizeModal .kx-site-add input{min-width:0;height:34px;padding:0 10px;border:1px solid var(--field-border,var(--border));border-radius:var(--zen-r-in,8px);background:transparent;color:var(--text);font:inherit;font-size:13px}
+#customizeModal .kx-site-row input[data-kx-hsite-name]{flex:0 1 36%}
+#customizeModal .kx-site-row input[data-kx-hsite-url]{flex:1 1 auto}
+#customizeModal .kx-site-row input:focus,#customizeModal .kx-site-add input:focus{outline:0;border-color:var(--field-ring,var(--accent))}
+#customizeModal .kx-site-name{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#customizeModal .kx-site-remove{display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:var(--zen-r-in,8px);background:none;color:var(--muted);cursor:pointer}
+#customizeModal .kx-site-remove:hover{background:var(--km-danger-tint);color:var(--danger)}
+#customizeModal .kx-site-remove:active{background:var(--danger);color:var(--on-danger,var(--on-accent))}
+#customizeModal .kx-site-remove svg{width:16px;height:16px}
+#customizeModal .kx-site-add{display:flex;align-items:center;gap:8px;padding:12px var(--card-pad,18px);border-top:1px solid var(--card-line)}
+#customizeModal .kx-site-add input#kxNewSiteName{flex:0 1 36%}
+#customizeModal .kx-site-add input#kxNewSiteUrl{flex:1 1 auto}
+#customizeModal .kx-site-add .kx-action{flex:none}
+/* Toolbar icons: how to move them, said once above the places (sami, 2026-11-25). */
+#customizeModal .kx-drag-hint{display:flex;align-items:flex-start;gap:10px;margin:4px var(--card-pad,18px) 8px;padding:10px 12px;border-radius:var(--zen-r-in,8px);
+  background:color-mix(in oklch,var(--accent) 10%,transparent);color:var(--text);font-size:13px;line-height:1.6}
+#customizeModal .kx-drag-hint-icon{display:grid;place-items:center;flex:none;width:22px;height:22px;color:var(--accent-text)}
+#customizeModal .kx-drag-hint-icon svg{width:18px;height:18px}
+/* ================= Round 9 (sami, 2026-11-25) =================
+   An ON toolbar toggle / launcher tile must read as ON at a glance: a soft accent backdrop, a clear ring and a fuller icon. */
+/* An ON toggle is the icon alone: no fill and no ring (owner, 2026-12-09). */
+:root :is(.nav-adblock,.nav-video-skip,.nav-vpn,.nav-price-watch,.nav-screenshot,.nav-split):is(.is-active,[aria-pressed="true"],.is-connected) :is(.ki),
+:root .addon-tile.is-on .addon-tile-icon .ki{color:var(--accent-text)!important;--ki-tone:.75;filter:drop-shadow(0 0 3px color-mix(in oklch,var(--accent) 55%,transparent))}
+/* The open tab vs the others: the open tile keeps its light face and gradient rim and gets an accent bar on its bottom edge; the other
+   tiles step back (a fainter face, a dimmer icon) so only one tile ever looks selected. */
+/* Three tones (owner, 2026-12-04, from the tiles3 sample): pinned the darkest, a normal tab in between, a sleeping one the
+   lightest; all from the theme's ink, strip and rail alike (#verticalTabs is a .tabstrip). The hover shade (::before) sits on
+   top of the tone. The open tab keeps its white tile with the gradient rim; canvas boards keep their 6% face. */
+body{--tile-pinned:color-mix(in oklch,var(--text) 18%,transparent);--tile-awake:color-mix(in oklch,var(--text) 10%,transparent);--tile-asleep:color-mix(in oklch,var(--text) 4%,transparent)}
+body .tabstrip #tabs .tab:not(.current):not(.split-tab){background:var(--tile-awake)!important}
+body .tabstrip #tabs .tab.is-sleeping:not(.current):not(.split-tab):not(.pinned){background:var(--tile-asleep)!important}
+/* A pinned tab is the same tile as any other (owner, 2026-12-09): only its container differs. */
+body .tabstrip #tabs .tab.pinned:not(.current):not(.split-tab){background:var(--tile-awake)!important}
+body #kinanCanvas .cv-boards .cv-board:not(.current):not(:hover){background:color-mix(in oklch,var(--text) 6%,transparent)!important}
+body .tabstrip #tabs .tab:not(.current):not(:hover) .tab-symbol,body #verticalTabs #tabs .tab:not(.current):not(:hover) .tab-symbol{opacity:.72;filter:saturate(.75)}
+/* The open tab comes forward (sami, 2026-11-25): it rises 2px and grows 8% over its neighbours (the strip has 4px above a tile: 3px and 10% cut its top at the window edge) (no shadow, no bar under it). `translate`/`scale` (not transform) so drag and the flow indicator keep their own transforms. */
+body .tabstrip #tabs .tab,body #verticalTabs #tabs .tab,body #kinanCanvas .cv-boards .cv-board{transition:translate var(--t-med) var(--ease-spring),scale var(--t-med) var(--ease-spring),box-shadow var(--t-med),background-color var(--t-med)}
+body .tabstrip:not(#verticalTabs) #tabs .tab.current:not(.split-tab),body.kx-vertical-icons #verticalTabs #tabs .tab.current:not(.split-tab){position:relative;z-index:3;translate:0 -2px;scale:1.08;transform-origin:50% 30%}
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab.current:not(.split-tab){position:relative;z-index:3}
+/* Radius audit (owner, 2026-12-10: «the same alignment, containers and sizes»): the open row in the vertical list no longer grows 2% (it stood 4px wider and 1px taller than its neighbours and the pinned rows); it stands out by its face and rim. */
+/* UI audit G4 (2026-12-05): in the horizontal strip the open tab stays 40px like the others (8% growth made it 43.2px with its
+   top at the window edge, off the row of + and tab search); it stands out by its light face, rim and width. */
+body .tabstrip:not(#verticalTabs) #tabs .tab.current:not(.split-tab){translate:none;scale:none}
+/* UI audit G5: the icon rail's open tab does not grow either (it measured 52×65), so nothing under it moves. */
+body.kx-vertical-icons #verticalTabs #tabs .tab.current:not(.split-tab){translate:none;scale:none}
+/* The open row's rim reaches past the list on both sides: the scrolling part clips at its edge, so its edge is 3px further out. */
+body:not(.kx-vertical-icons) #verticalTabs .tabs-scroll{margin-inline:-3px;padding-inline:3px}
+/* No shadow under any tile (sami, 2026-11-25): the open tab stands out by rising, growing and its rim. */
+body .tabstrip #tabs .tab.current:not(.split-tab),body #verticalTabs #tabs .tab.current:not(.split-tab),body .tabstrip #tabs .tab.current[data-acc-color]{box-shadow:none!important}
+body .tabstrip:not(#verticalTabs) #tabs .tab:not(.current):not(.split-tab):hover,body #kinanCanvas .cv-boards .cv-board:not(.current):hover{translate:0 -1px}
+body.kx-high-contrast .tabstrip #tabs .tab.current:not(.split-tab),body.kx-high-contrast #kinanCanvas .cv-boards .cv-board.current{box-shadow:0 0 0 2px var(--text)!important}
+body.kx-reduced-motion :is(.tabstrip,#verticalTabs) #tabs .tab,body.kx-reduced-motion #kinanCanvas .cv-boards .cv-board{transition:none!important}
+@media(prefers-reduced-motion:reduce){:is(.tabstrip,#verticalTabs) #tabs .tab{transition:none!important}}
+/* The translate suggestion: the buttons are the shared popover buttons below; only the keyboard ring is its own. */
+.kx-translate-hint .chrome-popover-actions button:focus:not(:focus-visible){outline:none}
+/* Settings search: the settings that match are marked where they are (sami, 2026-11-25). */
+#kxSettingsContent .kx-search-hit{background-color:color-mix(in oklch,var(--accent) 16%,transparent)!important;border-radius:var(--zen-r-in,8px);box-shadow:inset 0 0 0 1.5px color-mix(in oklch,var(--accent-text) 45%,transparent)}
+/* + and tab search in the horizontal strip: a size smaller than the tab tiles (sami, 2026-11-25). */
+body .tabstrip:not(#verticalTabs) :is(#newtab,#tabSearchButton),body #kinanCanvas .cv-boards .cv-board-add,body #kinanCanvas .cv-bar .cv-exit{--strip-btn:32px;flex:0 0 var(--strip-btn)!important;width:var(--strip-btn)!important;height:var(--strip-btn)!important;min-height:var(--strip-btn)!important;border-radius:calc(9px*var(--r-k,1))!important}
+body .tabstrip:not(#verticalTabs) :is(#newtab,#tabSearchButton) svg.ki{width:18px!important;height:18px!important}
+/* ================= Appearance window list as cards (sami, 2026-11-25, after his mockup) =================
+   Each group is one card under its heading; a row is icon tile · name over its current value · small picture · arrow. */
+#customizeModal .kx-studio .kx-studio-nav{gap:2px;padding:14px 14px 18px}
+#customizeModal .kx-custom-search{display:flex;align-items:center;gap:8px;margin:2px 8px 10px;padding:0 12px;height:38px;border-radius:var(--zen-r-in,8px);
+  background:color-mix(in oklch,var(--text) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 10%,transparent);color:var(--muted)}
+#customizeModal .kx-custom-search:focus-within{box-shadow:inset 0 0 0 1px var(--accent)}
+#customizeModal .kx-custom-search svg{width:16px;height:16px;flex:none}
+#customizeModal .kx-custom-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:13px}
+#customizeModal .kx-studio .kx-studio-nav .kx-custom-heading{padding:12px 12px 6px}
+#customizeModal .kx-studio-nav :is(.kx-custom-group,.kx-custom-footer){margin:0 8px 6px;gap:0}
+#customizeModal .kx-custom-card{display:flex;flex-direction:column;padding:4px;border-radius:calc(var(--zen-r-panel,12px) + 2px);
+  background:color-mix(in oklch,var(--surface) 70%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 9%,transparent)}
+#customizeModal .kx-custom-footer{margin-top:4px}
+#customizeModal .kx-studio-nav [data-kx-custom]{position:relative;min-height:58px;padding:8px 10px;gap:12px;background:transparent;border-radius:var(--zen-r-in,8px)}
+#customizeModal .kx-studio-nav [data-kx-custom]+[data-kx-custom]::before{content:"";position:absolute;top:0;inset-inline:56px 10px;height:1px;background:color-mix(in oklch,var(--text) 8%,transparent)}
+#customizeModal .kx-studio-nav [data-kx-custom].selected{background:transparent}
+#customizeModal .kx-studio-nav [data-kx-custom] .kx-custom-nav-icon{flex:0 0 34px;width:34px;height:34px;border-radius:calc(10px*var(--r-k,1));background:color-mix(in oklch,var(--accent) 13%,transparent);color:var(--accent-text)}
+#customizeModal .kx-studio-nav [data-kx-custom] .kx-custom-nav-icon svg{width:18px;height:18px}
+#customizeModal .kx-custom-row-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;text-align:start}
+#customizeModal .kx-custom-row-text>span{font-size:14px;font-weight:600;color:var(--text)}
+#customizeModal .kx-custom-row-text small{font-size:12px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A one-choice row of the list (snap layouts): the same row, its switch in place of the arrow. */
+#customizeModal .kx-studio-nav .kx-custom-switch-row{position:relative;display:flex;align-items:center;min-height:58px;padding:8px 10px;gap:12px;border-radius:var(--zen-r-in,8px);cursor:pointer}
+#customizeModal .kx-studio-nav .kx-custom-switch-row::before{content:"";position:absolute;top:0;inset-inline:56px 10px;height:1px;background:color-mix(in oklch,var(--text) 8%,transparent)}
+#customizeModal .kx-custom-switch-row[hidden]{display:none}
+#customizeModal .kx-custom-switch-row .kx-custom-nav-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:calc(10px*var(--r-k,1));background:color-mix(in oklch,var(--accent) 13%,transparent);color:var(--accent-text)}
+#customizeModal .kx-custom-switch-row .kx-custom-nav-icon svg{width:18px;height:18px}
+#customizeModal .kx-custom-switch-row .kx-toggle{flex:none;padding:0;margin:0;border:0;background:none}
+/* A card row that is open points down. */
+#customizeModal .kx-home-arrow[aria-expanded="true"] svg{rotate:90deg}
+html:not([dir="ltr"]) #customizeModal .kx-home-arrow[aria-expanded="true"] svg{rotate:-90deg}
+#customizeModal .kx-custom-thumb{flex:none;display:grid;place-items:center;width:54px;height:34px;border-radius:var(--zen-r-in);overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 12%,transparent)}
+#customizeModal .kx-thumb-wall{width:100%;height:100%;background-size:cover;background-position:center}
+#customizeModal .kx-thumb-dot{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px var(--surface),0 0 0 3px color-mix(in oklch,var(--text) 14%,transparent)}
+#customizeModal .kx-thumb-font{font-size:15px;font-weight:600;color:var(--text);letter-spacing:.01em}
+#customizeModal .kx-thumb-cards{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(135deg,var(--grad-a,var(--accent)),var(--grad-b,var(--accent)))}
+#customizeModal .kx-thumb-cards i{width:62%;height:58%;border-radius:calc(5px*var(--r-k,1));box-shadow:0 1px 3px rgb(0 0 0/.18)}
+#customizeModal .kx-custom-empty{margin:8px 12px;font-size:13px;color:var(--muted)}
+/* The page header names where it is: «Appearance & customization ‹ section» (or the section above a sub-page). */
+#customizeModal .kx-studio-head h2{display:flex;flex-direction:column;gap:1px;line-height:1.25}
+#customizeModal .kx-studio-head h2 .kx-crumb{font-size:11.5px;font-weight:500;color:var(--muted)}
+#customizeModal .kx-studio .kx-studio-head{height:58px;flex-basis:58px}/* The list rows grow with their value line: the shared nav rule (design-settings.css) fixes nav items at 36px with two ids, so the same selector is repeated here. */
+:is(#settingsView #kxSettingsNav,#customizeModal .kx-studio .kx-studio-nav) .kx-custom-card>button[data-kx-custom]{height:auto;min-height:58px;margin:0;padding:8px 10px;gap:12px}
+:is(#settingsView #kxSettingsNav,#customizeModal .kx-studio .kx-studio-nav) .kx-custom-card>button[data-kx-custom].selected{background:transparent;color:var(--text)}
+/* «Add an account for this site»: the free accounts open under the row, inside the card (sami, 2026-11-25). */
+/* ================= Round 11 (sami, 2026-11-25) ================= */
+/* The open tab's rim is one even colour all round: the gradient rim ran dark along the bottom and read as a line under the tab. */
+body .tabstrip #tabs .tab.current:not(.split-tab),body #verticalTabs #tabs .tab.current:not(.split-tab){
+  background:linear-gradient(var(--tile-on),var(--tile-on)) padding-box,linear-gradient(color-mix(in oklch,var(--accent) 62%,transparent),color-mix(in oklch,var(--accent) 62%,transparent)) border-box!important}
+/* Expanded vertical list: a pinned tile is a square, so its × sits in the corner as in the icon rail (the row rule put it in the middle). */
+/* ================= One fabric (ي4) =================
+   One gradient from the top of the window down, in window coordinates (every layer fixed to the viewport): the chosen
+   points and KINAN's blend between them (theme-preferences.js washColors writes --wash-stops). The top bars, the vertical
+   list and the side panel (above), Settings and Bookmarks paint the very same layers, so no edge between two of them
+   shows; the panels inside the two pages are half-clear over it. It is the colour itself, not the «button gradient»
+   switch: only high contrast and a private window have none, and their veil is flat. Web pages are never painted.
+   Bars (owner 2026-12-21/22): the bars, the rail and the side panel are a soft gradient from the top of the window down
+   through the set's own stops at one lightness per place for every set (theme-preferences.js fabricStops writes
+   --bar-stops, blended in OKLab), never one flat colour, at every tint level. Settings, Bookmarks, the PDF editor and Home's
+   «theme gradient» keep the fabric they had (--wash-sky: washColors over the veil and the page), so the windows look as
+   before. */
+body:not(.kx-high-contrast,.private-mode){--wash:linear-gradient(var(--wash-angle) in oklab,var(--bar-stops,var(--tint-bar),var(--tint-bar)));--wash-sky:linear-gradient(var(--wash-angle),var(--wash-stops,transparent,transparent))}
+body:is(.kx-high-contrast,.private-mode){--sheet-fill:linear-gradient(color-mix(in oklch,var(--sheet-white) 66%,transparent),color-mix(in oklch,var(--sheet-white) 66%,transparent))}
+body:is(.dark,.theme-midnight,.private-mode):is(.kx-high-contrast,.private-mode){--sheet-fill:linear-gradient(color-mix(in oklch,var(--sheet-white) 8%,transparent),color-mix(in oklch,var(--sheet-white) 8%,transparent))}
+body:not(.kx-high-contrast):not(.private-mode) :is(#settingsView,#bookmarkExplorerView){background:var(--wash-sky,linear-gradient(transparent,transparent)) fixed,var(--sheet-fill) fixed,var(--page,var(--surface))!important}
+body:not(.kx-high-contrast,.private-mode) :is(#settingsView,#bookmarkExplorerView){--ds-nav:color-mix(in srgb,var(--surface-2) 72%,transparent);--ds-fill:color-mix(in srgb,var(--surface) 78%,transparent)}
+/* The counts are small text over the wash: muted alone fell to 4.3:1 over a strong colour. */
+body:not(.kx-high-contrast,.private-mode) #bookmarkExplorerView :is(.bm-page-title,.bm-folder) small{color:color-mix(in oklch,var(--muted) 60%,var(--text))}
+/* A link row's «open» button sits on the half-clear card: the accent ink alone fell to 4.05:1 over a strong colour. */
+body:not(.kx-high-contrast,.private-mode) #settingsView .kx-row-button:not(:disabled):not(#_),body:not(.kx-high-contrast,.private-mode) #settingsView .kx-row-button:not(:disabled):not(#_) span{color:color-mix(in oklch,var(--accent-text) 75%,var(--text))!important}
+/* The side panel's open page: the accent ink on its soft tile fell to 2.8:1 over a red wash. */
+body:not(.kx-high-contrast,.private-mode) #quickSidebar button.is-active,body:not(.kx-high-contrast,.private-mode) #quickSidebar button.is-active svg.ki{color:color-mix(in oklch,var(--accent-text) 65%,var(--text))!important}
+body:not(.kx-high-contrast):not(.private-mode) #bookmarkExplorerView::before{display:none!important}
+/* ================= Round 12 (sami, 2026-11-25) ================= */
+/* Round 13: the pinned block is a quiet shaded container of its own (rounded by the look's radius), so the separator line is gone. */
+/* ================= One button recipe (ي1) =================
+   Primary = the gradient of every chosen colour (design-settings.css; one flat accent with that switch off), secondary =
+   quiet, delete = one fixed red. Radius, height and the hover, press, disabled and focus states of every window drawn by
+   the shell come from these tokens. :not(#_) lifts the rules over the older per-window ones; high contrast keeps its own. */
+body{--btn-r:var(--r-sm,9px);--btn-h:34px;--btn-quiet:color-mix(in oklch,var(--text) 6%,transparent);--btn-quiet-hover:color-mix(in oklch,var(--text) 13%,transparent);--btn-quiet-line:var(--border);--btn-hover:12%;--btn-active:20%;--btn-press:translateY(1px);--btn-off:.5;--btn-danger:var(--danger-fill)}
+body :is(.modalactions button:not(.kx-confirm-extra),.chrome-popover-actions button,.bm-editor-actions button,.translate-popover .translate-actions button,.primary,.bm-primary,.pw-primary,.kx-vpn-row button,.kx-kinan-vpn-card .kx-inline-actions button,.kx-danger-btn):not(#_){min-height:var(--btn-h);border-radius:var(--btn-r)}
+/* Popover buttons (translate hint, blocked windows, saved logins) take the KINAN box size: 13px/600 at line-height 1.75 with 7px 16px (39px tall like the box), corners from --r-k. */
+body .chrome-popover-actions button:not(#_):not(#_){display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:7px 16px;font:inherit;font-size:13px;font-weight:600;line-height:1.75}
+/* Three choices stack full width, so none drops to a line of its own. */
+body .chrome-popover-actions:has(> button:nth-of-type(3)){flex-direction:column;align-items:stretch;gap:6px}
+/* Primary. The veil of hover and press is the opposite of the ink, so the text only gains contrast. */
+body:not(.kx-high-contrast) :is(.primary,.bm-primary,.pw-primary,.kx-vpn-row button,.kx-kinan-vpn-card .kx-inline-actions button):not(#_){background-color:var(--accent);border-color:transparent;color:var(--on-accent);font-weight:600}
+body:not(.kx-high-contrast) :is(.primary,.bm-primary,.pw-primary,.kx-vpn-row button,.kx-kinan-vpn-card .kx-inline-actions button,.kx-danger-btn):not(#_):not(:disabled):hover{box-shadow:inset 0 0 0 100px color-mix(in srgb,contrast-color(var(--on-accent,#fff)) var(--btn-hover),transparent)!important;filter:none}
+body:not(.kx-high-contrast) :is(.primary,.bm-primary,.pw-primary,.kx-vpn-row button,.kx-kinan-vpn-card .kx-inline-actions button,.kx-danger-btn):not(#_):not(:disabled):active{box-shadow:inset 0 0 0 100px color-mix(in srgb,contrast-color(var(--on-accent,#fff)) var(--btn-active),transparent)!important}
+/* Secondary. */
+body:not(.kx-high-contrast) :is(.modalactions button:not(.primary,.danger,.bm-danger,.kx-confirm-extra),.chrome-popover-actions button:not(.primary,.danger),.bm-editor-actions button:not(.bm-primary,.bm-danger),.translate-popover .translate-actions button:not(.primary)):not(#_){background-color:var(--btn-quiet);background-image:none;border-color:var(--btn-quiet-line);color:var(--text)}
+body:not(.kx-high-contrast) :is(.modalactions button:not(.primary,.danger,.bm-danger,.kx-confirm-extra),.chrome-popover-actions button:not(.primary,.danger),.bm-editor-actions button:not(.bm-primary,.bm-danger),.translate-popover .translate-actions button:not(.primary)):not(#_):not(:disabled):hover{background-color:var(--btn-quiet-hover)}
+/* Theme wash for action controls only. Menu rows, toolbar icons and artwork keep their own paint. */
+body[data-look-accent-gradient="true"]:not(.kx-high-contrast,.private-mode) :where(
+  :is(#settingsView,#customizeModal) :is(button.kx-action,button.kx-row-button,.shortcut-row button,
+    .kx-acc-row>button.kx-site-remove,.kx-folder-row>button,.kx-choices>button),
+  .modalactions button,.chrome-popover-actions button,.bm-editor-actions button,.translate-popover .translate-actions button,
+  #kinanSetup :is(button.kx-action,.kx-choices>button),
+  .bm-toolbar-actions button[data-bm-action="new-folder"],.kx-inline-actions button,.kx-upd-actions button,.kx-warp-actions button
+):not(:where(.danger,.kx-danger,.is-danger,.bm-danger,.kx-danger-btn,.kx-props-danger,.kd3-quiet,
+  [role="menu"] *,[role^="menuitem"],.kx-gchip,[data-kx-grad],[data-kx-grad-saved],[data-kx-thumb],
+  [class*="swatch"],[style*="background"])){
+  background-image:linear-gradient(var(--grad-angle),color-mix(in oklch,var(--btn-soft-from) 10%,transparent),color-mix(in oklch,var(--btn-soft-to) 3%,transparent))!important}
+/* Keep the controls' native hover, focus, press and disabled colours. */
+body[data-look-accent-gradient="true"]:not(.kx-high-contrast,.private-mode) :where(
+  .window-controls button,[role="menu"] button,.tab-context-menu button,
+  [role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],
+  .downloads-popover button,.download-file-name,.km-act,.chrome-popover-heading button,.dialog-close
+):not(:where(.primary,.is-primary,.danger,.gp-color,[style*="background"])){background-image:none!important}
+body[data-look-accent-gradient="true"]:not(.kx-high-contrast,.private-mode) :is(.toolbar-button:not(.nav-update),.connection-button){background-image:none!important}
+/* Delete: the same red in every colour and brightness. */
+body:not(.kx-high-contrast) :is(.primary.danger,.modalactions .danger,.modalactions .kx-danger,.chrome-popover-actions .danger,.bm-danger,.kx-danger-btn):not(#_):not(#_){--on-accent:#fff;background-color:var(--btn-danger);background-image:none;border-color:transparent;color:var(--on-danger,#fff)!important}
+/* States, shared by the three. */
+body :is(.modalactions button,.chrome-popover-actions button,.bm-editor-actions button,.translate-popover .translate-actions button,.primary,.bm-primary,.pw-primary,.kx-vpn-row button,.kx-kinan-vpn-card .kx-inline-actions button,.kx-danger-btn):not(#_):not(:disabled):active{transform:var(--btn-press)}
+body :is(.modalactions button,.chrome-popover-actions button,.bm-editor-actions button,.translate-popover .translate-actions button,.primary,.bm-primary,.pw-primary,.kx-vpn-row button,.kx-kinan-vpn-card .kx-inline-actions button,.kx-danger-btn):not(#_):disabled{opacity:var(--btn-off);cursor:default;transform:none}
+body.kx-reduced-motion :is(.primary,.modalactions button,.kx-danger-btn):not(#_):active{transform:none}
+
+/* ---------- A site tab opens in place (ui/app-account-tabs.js): its accounts are mini tabs inside it, each ringed in the
+   account's colour. Corners and size follow Customize → Tabs (corners: --r-k; density: --mini-tab). At rest nothing changes. */
+body{--mini-tab:26px}
+body[data-look-density="compact"]{--mini-tab:22px}
+body[data-look-density="comfortable"]{--mini-tab:30px}
+body .tabstrip:not(#verticalTabs) #tabs .tab.site-group:not(.pinned),body #verticalTabs #tabs .tab.site-group{transition:background-color var(--t-med),box-shadow var(--t-slow)} /* no width glide: the tab under the pointer must stand still */
+/* An open tab is as wide as what it holds (the size container of the resting tile would make that zero). */
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open{container-type:normal}
+body .tabstrip #tabs .tab .site-acc-cell,body .tabstrip #tabs .tab .site-acc-name{display:none}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-accs{position:static;inset:auto;display:flex;flex:none;align-items:center;gap:4px;margin:0;padding:0;direction:inherit;background:none;pointer-events:auto;cursor:default}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open.accounts-open.accounts-open :is(.site-count,.tabclose){display:none!important}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-cell{position:relative;display:flex;flex:none;animation:site-acc-in var(--t-quick) var(--ease-settle)}
+@keyframes site-acc-in{from{opacity:.2;transform:scale(.85)}}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc{display:flex!important;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:var(--mini-tab);min-width:var(--mini-tab);height:var(--mini-tab);margin:0;padding:0;
+  border:2px solid var(--acc,var(--muted));border-radius:var(--zen-r-in);background:var(--surface);color:var(--text);box-shadow:none;cursor:pointer}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc.on{border-width:3px;background:color-mix(in oklch,var(--acc,var(--muted)) 24%,var(--surface))}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-icon{display:grid!important;place-items:center;flex:none;width:calc(var(--mini-tab) - 10px);max-width:none;height:calc(var(--mini-tab) - 10px);opacity:1}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-icon :is(img,svg){width:100%;height:100%}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open :is(.site-acc-close,.site-acc-detach){display:none;position:absolute;place-items:center;box-sizing:border-box;margin:0;padding:0;border:0;background:var(--surface);color:var(--text);cursor:pointer;z-index:5}
+/* Not shown is see-through, not display:none: Tab from a mini tab targets its x, and a hidden one dropped the focus and folded the tab. */
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-close{display:grid;opacity:0;pointer-events:none;inset-block-start:-5px;inset-inline-end:-4px;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1.5px var(--tile-on),0 1px 3px rgb(0 0 0/.25)}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-close::after{content:"";position:absolute;inset:-1px}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-cell:is(:hover,:has(:focus-visible)) .site-acc-close{opacity:1;pointer-events:auto}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open :is(.site-acc-close,.site-acc-detach):hover{background:color-mix(in oklch,var(--text) 14%,var(--surface))}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-close svg{width:10px;height:10px}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-add{display:grid!important;place-items:center;flex:none;box-sizing:border-box;width:var(--mini-tab);height:var(--mini-tab);margin:0;padding:0;border:1.5px dashed color-mix(in oklch,var(--text) 45%,transparent);border-radius:var(--zen-r-in);background:transparent;color:var(--text)}
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-add:hover{background:var(--hover-bg)}
+/* The open tab is not lifted even when it is the current one: scaled, a wide or tall tab would swell and shift under the pointer. */
+body .tabstrip #tabs#tabs .tab.site-group.accounts-open.accounts-open{scale:none}
+/* Strip: the tab widens; the site icon stays where it was. */
+body .tabstrip:not(#verticalTabs) #tabs .tab.site-group.accounts-open.accounts-open{flex:0 0 auto!important;width:auto!important;min-width:var(--tab-tile)!important;max-width:none!important;justify-content:flex-start!important;gap:7px;padding:0 7px 0 7px!important;padding-inline:8px 6px!important}
+body .tabstrip:not(#verticalTabs) #tabs .tab.site-group.accounts-open .tab-audio{position:static;order:2;flex:none;margin:0}
+/* List: the row grows downward into one row per account, as wide as the list. */
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab.site-group.accounts-open:not(.pinned){height:auto!important;flex-wrap:wrap;align-content:flex-start;align-items:center;row-gap:0;padding-block:0 6px!important}
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab.site-group.accounts-open:not(.pinned) :is(.tab-symbol,.tabname){min-height:calc(var(--tab-tile) - 4px);display:grid;align-content:center}
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab.site-group.accounts-open:not(.pinned) .tabname{flex:1 1 0}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.site-group.accounts-open:not(.pinned) .site-accs{order:9;flex:0 0 100%;flex-direction:column;align-items:stretch}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.site-group.accounts-open:not(.pinned) .site-acc{flex-direction:row;justify-content:flex-start;gap:8px;width:100%;height:calc(var(--mini-tab) + 6px);padding-inline:4px 52px}
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab.site-group.accounts-open:not(.pinned) .site-acc-cell .site-acc-name{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start;font-size:12px}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.site-group.accounts-open:not(.pinned) :is(.site-acc-close,.site-acc-detach){inset-block-start:50%;translate:0 -50%;width:20px;height:20px;border-radius:50%;box-shadow:none}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.site-group.accounts-open:not(.pinned) .site-acc-close{inset-inline-end:5px}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.site-group.accounts-open:not(.pinned) .site-acc-detach{display:grid;opacity:0;pointer-events:none;inset-inline-end:29px}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.site-group.accounts-open:not(.pinned) .site-acc-cell:is(:hover,:has(:focus-visible)) .site-acc-detach{opacity:1;pointer-events:auto}
+body:not(.kx-vertical-icons) #verticalTabs #tabs .tab.site-group.accounts-open:not(.pinned) .site-acc-detach svg{width:12px;height:12px}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.site-group.accounts-open:not(.pinned) .site-acc-add{width:100%}
+/* Icon rail, and a pinned tile of the list (only a split can be pinned): the tile grows downward, the mini tabs stacked under the site icon. */
+body #verticalTabs #tabs#tabs .tab.site-group.accounts-open:is(body.kx-vertical-icons *,.pinned){flex:0 0 auto!important;flex-direction:column;justify-content:flex-start!important;height:auto!important;gap:6px;padding:0 0 7px!important}
+body #verticalTabs #tabs .tab.site-group.accounts-open:is(body.kx-vertical-icons *,.pinned) .site-symbol{display:grid;place-items:center;flex:none;height:calc(var(--tab-tile) - 4px)}
+body #verticalTabs #tabs#tabs .tab.site-group.accounts-open:is(body.kx-vertical-icons *,.pinned) .site-accs{flex-direction:column;gap:6px}
+body #verticalTabs #tabs .tab.site-group.accounts-open:is(body.kx-vertical-icons *,.pinned) .tab-audio{inset-block:28px auto}
+body.kx-reduced-motion .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-cell{animation:none!important}
+@media (prefers-reduced-motion:reduce){body .tabstrip #tabs#tabs .tab.site-group.accounts-open .site-acc-cell{animation:none}}
+
+/* Round 14 (sami): the open tab is a small pill — a little over half the width the same tab takes when it opens in
+   place (accounts/split, 131px) — so its speaker, its × and the tile itself never sit on each other. */
+body .tabstrip:not(#verticalTabs) #tabs .tab.current:not(.accounts-open){
+  flex:0 0 calc(var(--tab-tile) * 1.75)!important;width:calc(var(--tab-tile) * 1.75)!important;
+  min-width:calc(var(--tab-tile) * 1.75)!important;max-width:calc(var(--tab-tile) * 1.75)!important;
+  padding-inline:2px!important;justify-content:flex-start!important;gap:2px}
+/* Its speaker and × are the LEAD and END slots of tab-anatomy.css. */
+/* Vertical icon rail (UI audit G5, 2026-12-05): the open tab keeps the tile of the others (it grew to 48×60 and every tile
+   under it jumped ~25px when the selection moved). Its × lies over the tile's top end corner (tab-anatomy.css). */
+body.kx-vertical-icons #verticalTabs #tabs .tab.current:not(.accounts-open):not(.pinned){
+  overflow:visible;justify-content:center!important;align-items:center;padding:0!important}
+/* The open pinned tile is the size of the other pinned tiles (owner, 2026-12-10); only its tone and rim mark it. */
+body.kx-vertical-icons #verticalTabs #tabs .tabs-pins .tab.current:not(.accounts-open){
+  flex:0 0 48px!important;width:48px!important;min-width:48px!important;max-width:48px!important;height:48px!important;min-height:48px!important;
+  overflow:visible;justify-content:center!important;align-items:center;padding:0!important}
+/* A pinned tab that is open is the same pill, but inside the container it must not swell over the container's rim. */
+body .tabstrip:not(#verticalTabs) #tabs .tabs-pins .tab.current:not(.accounts-open){scale:none}
+
+/* ---------- Icon rows (screenshots, site dark mode, site styles): one icon button for all of them ----------
+   The toolbar button's size and corners (--btn-h, --btn-r follow Customize > corners), the toolbar's icon size, and no
+   stroke or colour of its own: kinan-icons.css and the icon weight setting decide both. The name is a data-k-tip. */
+.k-ib-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+body .k-ib.k-ib{box-sizing:border-box;position:relative;display:inline-grid;place-items:center;flex:0 0 var(--btn-h);width:var(--btn-h);height:var(--btn-h);min-width:0;min-height:0;margin:0;padding:0;border:1px solid transparent;border-radius:var(--btn-r);background:transparent;color:var(--text);cursor:pointer;
+  transition:background-color var(--t-fast,.12s) var(--ease-settle,ease),color var(--t-fast,.12s) var(--ease-settle,ease),box-shadow var(--t-fast,.12s) var(--ease-settle,ease)}
+body .k-ib svg.ki{width:var(--icon-m);height:var(--icon-m)}
+/* the same tones and press as the row actions (kinan-motion §5): hover, press, delete = red tint */
+body .k-ib.k-ib:hover:not(:disabled){background:var(--km-hl,var(--state-hover))}
+body .k-ib.k-ib:active:not(:disabled){background:var(--km-press,var(--state-hover))}
+body .k-ib.k-ib:active:not(:disabled)>:is(.ki,svg,i){scale:var(--m-press,.94);transition:scale var(--t-instant,.08s) var(--ease-settle,ease)}
+/* (an icon button that is on keeps the toolbar's selected tint: it sits on a plain bar, where the legal-switch surface would vanish) */
+body .k-ib.k-ib:is([aria-pressed="true"],:has(>input:checked)){border-color:var(--border);background:var(--state-selected)}
+body .k-ib.k-ib.is-danger:is(:hover,:focus-visible):not(:disabled){background:var(--km-danger-tint,var(--state-hover))}
+body .k-ib.k-ib.is-danger:active:not(:disabled){background:var(--danger);color:var(--on-danger,var(--on-accent))}
+body .k-ib.k-ib.is-danger:active:not(:disabled) .ki.ki{color:var(--on-danger,var(--on-accent));--ki-accent:var(--on-danger,var(--on-accent))}
+body .k-ib.k-ib:disabled{opacity:.45;cursor:default}
+body .k-ib.k-ib:has(>input:focus-visible){border-color:var(--accent-text)}
+body .k-ib>input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+body .k-ib.k-ib.is-primary{border-color:var(--accent)!important;background:var(--accent)!important;color:var(--on-accent)!important}
+body .k-ib.k-ib.is-primary:hover:not(:disabled){filter:brightness(1.08)}
+body .k-ib.k-ib.is-primary .ki.ki{color:var(--on-accent);--ki-accent:var(--on-accent)}
+body .k-ib.k-ib.is-danger:is(:hover,:focus-visible) .ki.ki{color:var(--danger);--ki-accent:var(--danger)}
+/* Short window: these popovers scroll instead of climbing over the bars (positionChromePopover keeps them in the window). */
+#screenshotPopover,#siteDarkPopover{max-height:calc(100vh - var(--shell-height,88px) - 16px);overflow:auto}
+/* The site-style editor is a small window as tall as its fields, not a full-height sheet. */
+#dialogRoot#dialogRoot[data-dialog-kind="site-styles"] .modal{--sheet-w:400px;align-self:flex-start;height:auto!important;max-height:100%!important;overflow:auto}
+
+/* ================= The page as a card in one frame (sami, 2026-12-04) =================
+   Like Zen: the bars, the tab list and the side panel are one fabric (the fixed wash above), and the page sits in it as a
+   card with round corners and a small gap. A website is a native view: electron/view-layout.js pageFrame insets it by
+   --pg-gap and rounds it by the same radius (--zen-r-page). Home, Settings and Bookmarks are drawn here and take the same corner.
+   No hairline between the address row, the favourites row, the tab list and the side panel: one colour, no seam. */
+body{--pg-gap:8px;--hv-pl:0px;--hv-pr:0px;--pg-gl:max(0px,calc(var(--pg-gap) - (var(--page-inset-left,0px) + var(--hv-pl))*1000));--pg-gr:max(0px,calc(var(--pg-gap) - (var(--page-inset-right,0px) + var(--hv-pr))*1000))}
+body.kx-sidebar-on:not(.kx-sidebar-auto):not([data-kx-side="right"]){--hv-pl:48px}
+body.kx-sidebar-on:not(.kx-sidebar-auto)[data-kx-side="right"]{--hv-pr:48px}
+body:not(.kx-high-contrast) .homeview:not(#_){background:transparent}
+body:not(.kx-high-contrast) .homeview :is(.background,.home-shade):not(#_){inset:0 calc(var(--hv-pr) + var(--pg-gr)) var(--pg-gap) calc(var(--hv-pl) + var(--pg-gl));border-radius:var(--zen-r-page);isolation:isolate}
+body:not(.kx-high-contrast) :is(#browserChrome,#bookmarkBar,.tabstrip,#quickSidebar,.navigation):not(#_){border-color:transparent!important;box-shadow:none!important}
+body:not(.kx-high-contrast) #bookmarkBar:not(#_){border-top-width:0!important}
+/* The home shade (dim and overlay) covers the wallpaper card only, never the gap around it. */
+/* An empty pinned block (no pinned tab) is not drawn: it showed as a grey bar at the top of the tab list. While a tab is
+   dragged it comes back as the drop zone. */
+body:not(.kinan-drag-unpinned) .tabs-pins:not(:has(.tab)){display:none!important}
+
+/* ================= Strip polish (sami, 2026-12-04, round 2) =================
+   The gap around the page is kept only at the window edge (--pg-gl/--pg-gr are 0 beside the tab list or the side panel,
+   electron/view-layout.js inset does the same for websites): no hole between the tabs and the site.
+   A side sheet (Customize, Windows…) dims the page card only, never the gap or the bars, so no dark band by the tabs. */
+:is(#dialogRoot:not([data-dialog-kind="kinan-box"]):not([data-dialog-kind="command-bar"]),#customizeModal) .shade:not(#_){background:transparent;isolation:isolate}
+:is(#dialogRoot:not([data-dialog-kind="kinan-box"]):not([data-dialog-kind="command-bar"]),#customizeModal) .shade:not(#_)::before{content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:0 calc(var(--hv-pr) + var(--pg-gr)) var(--pg-gap) calc(var(--hv-pl) + var(--pg-gl));border-radius:var(--zen-r-page);background:var(--dim)}
+:is(#dialogRoot,#customizeModal) .shade:not(#_)>.modal:not(:has(>.kd3)){box-shadow:var(--dlg-shadow)!important}
+/* Pinned tabs (owner 2026-12-09): no box and no separator line any more. The strip's pinned tiles are the strip's own
+   40px tile on the same line, and the gap between them, and between the block and the tab next to it, is the strip's
+   one 6px gap. */
+body .tabstrip:not(#verticalTabs) .tabs-pins:not(#_){background:color-mix(in oklch,var(--text) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 14%,transparent);padding:3px 4px;gap:6px;align-self:center;border-radius:calc(var(--tab-r,11px) + 4px)}
+/* The two vertical layouts (owner 2026-12-09): no box and no line here either; the pinned tiles keep the list's own
+   8px gap, and the block sits 8px above the rest of the tabs. */
+/* The rail's container is four tabs wide: four sit in one row, and fewer spread evenly across the whole container. */
+body #verticalTabs .tabs-pins:not(#_){background:color-mix(in oklch,var(--text) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 14%,transparent);border-radius:calc(var(--tab-r,11px) + 4px);padding:4px;gap:5px;justify-content:space-between;margin-block-end:2px;width:100%;max-width:100%}
+body.kx-vertical-icons #verticalTabs .tabs-pins:not(#_){justify-content:center;width:56px;margin-inline:auto;gap:8px}
+/* Full list: the pinned rows stack like the list's own rows (8px apart) and the container hugs them (owner, 2026-12-10).
+   Its 4px padding sits outside the list's edge, so a pinned row has the very width, start and icon line of the rows under it. */
+body:not(.kx-vertical-icons) #verticalTabs .tabs-pins:not(#_){flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;margin-inline:-4px;width:calc(100% + 8px);max-width:none}
+/* No ring around a background tab (asleep or awake); the open tab keeps its gradient rim. Only the tabs: + sits inside
+   #tabs in the rail and keeps the same 1px edge it has in the strip (r8, one tile). */
+body #tabs .tab{--tile-edge:transparent}
+/* Sound on an open (hover-expanded) tab: the list and the rail show the same 20px speaker as the strip, right after the
+   site icon (beside it in the list, under it in the rail), instead of the corner pip. */
+body #verticalTabs #tabs#tabs .tab.current.accounts-open.has-sound .tab-symbol:has(>.tab-audio){position:relative}
+body #verticalTabs #tabs#tabs .tab.current.accounts-open.has-sound .tab-symbol>.tab-audio{display:grid!important;inset:auto!important;width:20px!important;height:20px!important;opacity:.85;border-radius:calc(5px*var(--r-k,1))}
+body #verticalTabs #tabs#tabs .tab.current.accounts-open.has-sound .tab-symbol>.tab-audio svg.ki{width:15px!important;height:15px!important}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.current.accounts-open.has-sound:not(.pinned) .tab-symbol:has(>.tab-audio){margin-inline-end:27px}
+body:not(.kx-vertical-icons) #verticalTabs #tabs#tabs .tab.current.accounts-open.has-sound:not(.pinned) .tab-symbol>.tab-audio{inset-inline-start:calc(100% + 7px)!important;inset-block-start:calc(50% - 10px)!important}
+body #verticalTabs #tabs#tabs .tab.current.accounts-open.has-sound:is(body.kx-vertical-icons *,.pinned) .tab-symbol:has(>.tab-audio){margin-block-end:27px}
+body #verticalTabs #tabs#tabs .tab.current.accounts-open.has-sound:is(body.kx-vertical-icons *,.pinned) .tab-symbol>.tab-audio{inset-block-start:calc(100% + 7px)!important;inset-inline-start:calc(50% - 10px)!important}
+
+/* ================= Home background = the Settings fabric (sami, 2026-12-04) =================
+   «Theme gradient» paints the Home card with exactly the layers of the Settings page and the bars, all fixed to the window:
+   the card is the same fabric as the top bar, the tab list and the side panel, and follows every colour (the picker's
+   custom gradient too) with nothing to redraw. No filter (a filter would make the card its own frame), no dim or overlay. */
+body:not(.kx-high-contrast):not(.private-mode)[data-wall-mode="gradient"] .homeview .background::before{
+  background:linear-gradient(var(--wash-angle),var(--home-wash-stops,var(--wash-stops,transparent,transparent))) fixed,var(--sheet-fill) fixed,var(--page,var(--surface))!important;
+  inset:0!important;filter:none!important;opacity:1!important}
+body:is(.kx-high-contrast,.private-mode)[data-wall-mode="gradient"] .homeview .background::before{background:var(--sheet-fill) fixed,var(--page,var(--surface))!important;inset:0!important;filter:none!important;opacity:1!important}
+/* A solid colour is the exact colour: no shade (dim, overlay or the bottom fade of the board) while they are untouched. */
+body[data-wall-clean="true"] .homeview .background::before{opacity:1}
+body[data-wall-clean="true"] #homeView .home-shade{display:none}
+/* The page card keeps its round corners visible in every layout, even when its fill is the bars' own wash: a hairline edge,
+   drawn over the wallpaper (an inset shadow on the card itself would sit under its picture). */
+body:not(.kx-high-contrast) .homeview .background:not(#_)::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--text) 8%,transparent)}
+
+/* ================= Frame and sheets, no white, no shading (sami, 2026-12-04, round 3) =================
+   1. The frame around a website: over a website the shell is transparent where the page sits, so the gap at the window
+      edges and the page's cut-off corners showed the window background (near white). .kx-page-frame (one per page pane,
+      placed by ui/app-events.js applyPageFrame from electron/view-layout.js) paints the bars' own layers, fixed to the
+      window, as a ring whose inner edge is the page card itself with the page's radius: the gap and the corners are the
+      chrome colour in every layout. It sits under everything else in the shell and never takes a press. */
+body>.kx-page-frame{position:fixed;z-index:-1;box-sizing:border-box;margin:0;padding:0;border-style:solid;border-color:transparent;pointer-events:none;
+  background-color:var(--page,var(--surface));background-image:var(--wash,linear-gradient(transparent,transparent)),var(--sheet-fill,linear-gradient(transparent,transparent));
+  background-attachment:fixed,fixed;background-clip:border-box;background-origin:border-box;
+  -webkit-mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);-webkit-mask-clip:border-box,padding-box;-webkit-mask-composite:xor;
+  mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);mask-clip:border-box,padding-box;mask-composite:exclude}
+body>.kx-page-frame[hidden],html:not(.page-framed) body>.kx-page-frame,body.website-fullscreen>.kx-page-frame{display:none!important}
+/* 1a. Windows feedback 2 (owner, 0.9.167, item 2: «a flash when the tabs expand»). While the pinned tab list glides
+      (kx-vtabs-morph, ui/app-toolbar.js vtabsMorph) the page's bounds follow the rail one IPC ahead of the shell's own frame,
+      so for a frame or more the page edge had moved and the shell had not yet drawn the wider rail: the strip between them
+      showed the window's flat background (recorded on Linux). During the glide the frame also fills its hole: the shell lies
+      under the page there, so nothing changes on screen except that such a strip shows the bars' wash. At rest the hole is
+      clear again (a popup drawn over a page must show the page). */
+body.kx-vtabs-morph>.kx-page-frame{-webkit-mask-image:none;mask-image:none}
+/* 1a'. Owner 2026-12-13 (phone video, hark.com on Windows: a BLACK strip between the page and the vertical tab list as it
+      opened and while the window was resized). The same, whenever the shell lies under the page (html.kx-shell-under,
+      ui/app.js overlay): a shell frame shown late never has a clear hole where the page was. Raised, the hole is clear;
+      so is it while the «عند المرور» sidebar is revealed (kx-sidebar-ghost): the side-peek view is a picture of the shell,
+      and its rounded corner beside the bar must show the page. */
+html.kx-shell-under body:not(.kx-sidebar-ghost):not(.quick-peek-open)>.kx-page-frame{-webkit-mask-image:none;mask-image:none}
+/* The whole shell, not only the frame: a page that grows (the window made larger) reaches past the frame drawn for its
+   old size until the shell draws again, and the shell over a website is otherwise clear there (browser-management.css). */
+html.kx-shell-under.site-live body.site-live:not(.kx-sidebar-ghost):not(.quick-peek-open){background-color:var(--page,var(--surface))!important;
+  background-image:var(--wash,linear-gradient(transparent,transparent)),var(--sheet-fill,linear-gradient(transparent,transparent))!important;background-attachment:fixed,fixed!important}
+/* A routed link can be loading before its native view exists. Fill only the viewport once framed. */
+html.kx-shell-under.site-live:not(.page-framed) body.site-live.site-loading:not(.kx-sidebar-ghost):not(.quick-peek-open){background:var(--surface)!important}
+html.kx-shell-under.site-live body.site-live.site-loading:not(.kx-sidebar-ghost):not(.quick-peek-open)>.kx-page-frame::before{content:"";position:absolute;inset:0;background:var(--surface);border-radius:calc(var(--page-frame-r,0px) + 2px)}
+/* 1b. «الشريط الجانبي» «عند المرور» over a website (owner, Windows 0.9.166, bug 11): pinned, the page is laid out beside the bar
+      and its own top corner is rounded; revealed, the bar slides over a page that runs to the window edge, so the joint was
+      square. While it is revealed the bar carries that corner itself: a square of the page's radius beside its inner top edge,
+      in the bars' own layers, with a round hole of the same radius (applyPageFrame sets --page-frame-r). It is 1px wider so it
+      also covers the bar's edge line. Nothing is drawn while the bar is hidden. */
+html.page-framed body.kx-sidebar-auto:is(.kx-sidebar-peek,.kx-sidebar-ghost):not(.website-fullscreen) #quickSidebar::before{content:"";position:absolute;z-index:1;top:0;left:100%;
+  width:calc(var(--page-frame-r,0px) + 1px);height:var(--page-frame-r,0px);pointer-events:none;
+  background-color:var(--page,var(--surface));background-image:var(--wash,linear-gradient(transparent,transparent)),var(--sheet-fill,linear-gradient(transparent,transparent));background-attachment:fixed,fixed;
+  -webkit-mask-image:radial-gradient(circle var(--page-frame-r,0px) at 100% 100%,transparent calc(100% - .5px),#000 100%);mask-image:radial-gradient(circle var(--page-frame-r,0px) at 100% 100%,transparent calc(100% - .5px),#000 100%)}
+html.page-framed body[data-kx-side="right"].kx-sidebar-auto:is(.kx-sidebar-peek,.kx-sidebar-ghost):not(.website-fullscreen) #quickSidebar::before{left:auto;right:100%;
+  -webkit-mask-image:radial-gradient(circle var(--page-frame-r,0px) at 0 100%,transparent calc(100% - .5px),#000 100%);mask-image:radial-gradient(circle var(--page-frame-r,0px) at 0 100%,transparent calc(100% - .5px),#000 100%)}
+/* 1d. The bar revealed over a website is shown by the side-peek view (electron/side-peek-view.js), never by raising the
+      shell (owner 2026-12-09: the favourites bar shook each time it showed). kx-sidebar-ghost lays the shell's own bar out
+      where it will show, at once (no slide: the view slides), UNDER the page, so main can picture it; nothing changes on
+      screen. For the second picture every :hover rule's twin applies (sidePeekHot in ui/app-events.js: the real hover
+      look, never one written here), and kx-sidebar-hot stops transitions so the picture is the final look. */
+html.page-framed body.kx-sidebar-auto.kx-sidebar-ghost:not(.website-fullscreen) #quickSidebar{left:0;transition:none}
+html.page-framed body[data-kx-side="right"].kx-sidebar-auto.kx-sidebar-ghost:not(.website-fullscreen) #quickSidebar{left:auto;right:0}
+body.kx-sidebar-hot #quickSidebar,body.kx-sidebar-hot #quickSidebar *{transition:none!important;animation:none!important}
+/* 1c. Owner O5 (2026-12-06): the same joint over Home, which is drawn by the shell (no page frame). Revealed, the bar slides over
+      Home's rounded card (--zen-r-page, kinan-motion.css, which follows Customize › corner shape) and the joint was square: the bar
+      carries Home's corner the same way, with Home's own radius. Not in high contrast, where Home's card has no radius. */
+html:not(.page-framed) body.kx-sidebar-auto:not(.website-fullscreen):not(.kx-high-contrast) #quickSidebar:hover,html:not(.page-framed) body.kx-keyboard-navigation.kx-sidebar-auto:not(.website-fullscreen):not(.kx-high-contrast) #quickSidebar:focus-within,
+html:not(.page-framed) body.kx-sidebar-auto.kx-sidebar-peek:not(.website-fullscreen):not(.kx-high-contrast) #quickSidebar{--page-frame-r:var(--zen-r-page)}
+html:not(.page-framed) body.kx-sidebar-auto:not(.website-fullscreen):not(.kx-high-contrast) #quickSidebar:hover::before,html:not(.page-framed) body.kx-keyboard-navigation.kx-sidebar-auto:not(.website-fullscreen):not(.kx-high-contrast) #quickSidebar:focus-within::before,
+html:not(.page-framed) body.kx-sidebar-auto.kx-sidebar-peek:not(.website-fullscreen):not(.kx-high-contrast) #quickSidebar::before{content:"";position:absolute;z-index:1;top:0;left:100%;
+  width:calc(var(--page-frame-r,0px) + 1px);height:var(--page-frame-r,0px);pointer-events:none;
+  background-color:var(--page,var(--surface));background-image:var(--wash,linear-gradient(transparent,transparent)),var(--sheet-fill,linear-gradient(transparent,transparent));background-attachment:fixed,fixed;
+  -webkit-mask-image:radial-gradient(circle var(--page-frame-r,0px) at 100% 100%,transparent calc(100% - .5px),#000 100%);mask-image:radial-gradient(circle var(--page-frame-r,0px) at 100% 100%,transparent calc(100% - .5px),#000 100%)}
+html:not(.page-framed) body[data-kx-side="right"].kx-sidebar-auto:not(.website-fullscreen):not(.kx-high-contrast) #quickSidebar:hover::before,html:not(.page-framed) body[data-kx-side="right"].kx-keyboard-navigation.kx-sidebar-auto:not(.website-fullscreen):not(.kx-high-contrast) #quickSidebar:focus-within::before,
+html:not(.page-framed) body[data-kx-side="right"].kx-sidebar-auto.kx-sidebar-peek:not(.website-fullscreen):not(.kx-high-contrast) #quickSidebar::before{left:auto;right:100%;
+  -webkit-mask-image:radial-gradient(circle var(--page-frame-r,0px) at 0 100%,transparent calc(100% - .5px),#000 100%);mask-image:radial-gradient(circle var(--page-frame-r,0px) at 0 100%,transparent calc(100% - .5px),#000 100%)}
+/* 2. No shading when a window or a panel opens (History, Downloads, Bookmarks, Settings sheets, Customize, the league drawer):
+      nothing is laid over the bars, the tab list or the page. The sheet keeps its own shadow; the shade stays a clear
+      full-window layer, so a press outside still closes the sheet. Prompts that ask for a decision (#confirmRoot, the
+      kinan-box and the command bar) keep their light dim. */
+:is(#dialogRoot:not([data-dialog-kind="kinan-box"]):not([data-dialog-kind="command-bar"]),#customizeModal) .shade:not(#_):not(#_){background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:is(#dialogRoot:not([data-dialog-kind="kinan-box"]):not([data-dialog-kind="command-bar"]),#customizeModal) .shade:not(#_):not(#_)::before{content:none!important;display:none!important}
+/* 3. The icon rail (الوضع المتوسط), an open account group: the open tab's site tile took the current tab's white circle
+      (design-tabs.css) on its 44px-tall slot and drew a tall white oval behind the icon. It is now a rounded square the size
+      and radius of the account tiles under it, centred in the same slot (the slot keeps its height, so nothing below moves
+      and the speaker stays where it was). The strip and the vertical list are unchanged. */
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.site-group.accounts-open:not(.pinned){--site-tile-m:max(0px,calc((var(--tab-tile) - 4px - var(--mini-tab)) / 2))}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.site-group.accounts-open:not(.pinned) .tab-symbol.site-symbol{box-sizing:border-box;width:var(--mini-tab);min-width:var(--mini-tab);height:var(--mini-tab);margin-block:var(--site-tile-m);
+  border-radius:var(--zen-r-in)}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.site-group.accounts-open.has-sound:not(.pinned) .tab-symbol.site-symbol:has(>.tab-audio){margin-block-end:calc(var(--site-tile-m) + 27px)}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.site-group.current.accounts-open.has-sound:not(.pinned) .tab-symbol.site-symbol>.tab-audio{inset-block-start:calc(100% + 7px + var(--site-tile-m))!important}
+/* 4. Flush at the window edges (sami, 2026-12-04, round 3): like a website (electron/view-layout.js), the Home card has no
+      gap at the window's bottom or outer side edges; only its top corners, which meet the bars, are rounded. */
+body:not(#_){--pg-gap:0px}
+body:not(.kx-high-contrast) .homeview :is(.background,.home-shade):not(#_){border-radius:var(--zen-r-page) var(--zen-r-page) 0 0}
+/* 4b. Settings and Bookmarks are page cards too (owner 2026-12-21, «the corners differ between Settings, Bookmarks, Home and a
+      website»): the same top corners as Home and a website's view (--zen-r-page) and the same hairline edge as Home's card,
+      drawn over their content so a card scrolled under the top edge never hides it. Their sidebar column is a margin
+      (experience-v2.css), so the corner sits beside the bar. High contrast keeps the square flat page. check:page-corners */
+body:not(.kx-high-contrast) :is(#settingsView,#bookmarkExplorerView):not(#_){border-radius:var(--zen-r-page) var(--zen-r-page) 0 0;
+  outline:1px solid color-mix(in oklch,var(--text) 8%,transparent);outline-offset:-1px}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.site-group.accounts-open:not(.pinned) .tab-symbol.site-symbol>.tab-mark{display:grid;place-items:center;width:calc(var(--mini-tab) - 10px);height:calc(var(--mini-tab) - 10px)}
+body.kx-vertical-icons #verticalTabs #tabs#tabs .tab.site-group.accounts-open:not(.pinned) .tab-symbol.site-symbol>.tab-mark :is(img,svg){width:100%!important;height:100%!important}
+/* 5. Toolbar hover is plain (sami, 2026-12-04: «strange colours, like a light on the screen»): a button under the pointer
+      takes only a neutral fill of the ink (8%) on itself; its icon keeps its ink (no accent line, no accent tone), and
+      nothing around it (the bar, the address row) changes colour, shadow or filter. Keyboard focus keeps its ring. */
+@media (hover:hover){
+  body #browserChrome :is(.toolbar-button,.window-controls button:not(#windowClose),#newtab,#tabSearchButton):not(:disabled,[aria-disabled="true"]):hover{
+    background:color-mix(in oklch,var(--text) 8%,transparent)!important;background-image:none!important;box-shadow:none!important;filter:none!important}
+  body #browserChrome :is(.toolbar-button,#newtab,#tabSearchButton):not(:disabled,[aria-disabled="true"]):hover .ki.ki{color:var(--ki-ink)!important;--ki-tone:var(--ki-rest-tone,.14)!important}
+}
+/* 6. Rail expand (الوضع الموسع) by the pointer (owner 2026-12-09, real Windows: «black shows while it expands and folds on a
+      dark heavy page; it was good before»). The open list no longer floats over a raised shell (raising reorders the native
+      views and a heavy page repainted black): it pushes the page aside, and the rail's width glides once per frame with the
+      page bounds (ui/app-toolbar.js vtabsPeekGlide), like the pinned list below. During the glide (kx-vtabs-peek-glide with
+      kx-vtabs-morph) the rows keep their open width and the rail clips them; the head keeps the resting width so its buttons
+      stay put; the page frame fills its hole (1a). Names fade in after the width, out first when it folds (opacity only). */
+/* 2026-12-10 (owner, real Windows on 9f78a307: black still flashed as the rail opened and folded on dark heavy pages). The
+   page's bounds no longer follow the rail per frame (a heavy page re-laid on every frame and Windows showed its view's
+   unpainted edge black): it steps aside once to the open width as the glide starts and steps back once it has folded
+   (vtabsPeekPageWidth in ui/app-toolbar.js; --vtabs-page-w is that width meanwhile). The strip between the gliding rail and
+   the page is painted here in the rail's own layers, so it reads as the rail: never the window background. */
+body:is(.kx-vtabs-peek-glide,.kx-vtabs-peek-prep)::after,html.kx-shell-under.site-live body.kx-vtabs-morph::after{content:"";position:fixed;z-index:-1;top:0;bottom:0;width:var(--vtabs-page-w,0px);pointer-events:none;
+  background-color:var(--page,var(--surface));background-image:var(--wash,linear-gradient(transparent,transparent)),var(--sheet-fill,linear-gradient(transparent,transparent));background-attachment:fixed,fixed}
+body:is(.kx-vtabs-peek-glide,.kx-vtabs-peek-prep):not([data-vtabs-side="right"])::after,html.kx-shell-under.site-live body.kx-vtabs-morph:not([data-vtabs-side="right"])::after{left:var(--vtabs-offset,0px)}
+body:is(.kx-vtabs-peek-glide,.kx-vtabs-peek-prep)[data-vtabs-side="right"]::after,html.kx-shell-under.site-live body.kx-vtabs-morph[data-vtabs-side="right"]::after{right:var(--vtabs-offset,0px)}
+/* Before an open (two frames, vtabsPeekPrep) it already lies under the page, wider than the open list will be. */
+body.kx-vtabs-peek-prep::after,html.kx-shell-under.site-live body.kx-vtabs-morph-in::after{width:calc(var(--vtabs-page-w,0px) + 400px)}
+body.kx-vtabs-peek.kx-vtabs-peek-glide #verticalTabs.tabstrip>.vtabs-head.vtabs-head{width:var(--vtabs-rest,64px)!important;min-width:var(--vtabs-rest,64px)!important}
+body.kx-vtabs-peek:not(.kx-vtabs-folding) #verticalTabs :is(.tabname,.tab-group-heading .group-name){animation:kx-vtabs-names var(--t-quick) var(--t-instant) var(--ease-settle) both}
+@keyframes kx-vtabs-names{from{opacity:0}to{opacity:1}}
+body.kx-vtabs-peek.kx-vtabs-folding #verticalTabs :is(.tabname,.tab-group-heading .group-name){opacity:0;transition:opacity var(--t-instant) var(--ease-exit)}
+/* The pinned list glides between the icon rail and the list (vtabsMorph in ui/app-toolbar.js): the rail's width steps once
+   per frame with the page bounds; its content keeps the list's width (--vtabs-morph-w) and is clipped by the rail, anchored
+   on the window side, so no row re-flows. Names fade in after the width (opening) or out first (closing), opacity only. */
+body.kx-vtabs-morph #verticalTabs.tabstrip{overflow:hidden;contain:layout paint style}
+body.kx-vtabs-morph #verticalTabs.tabstrip>*{flex-shrink:0;box-sizing:border-box;width:var(--vtabs-morph-w)!important;min-width:var(--vtabs-morph-w)!important;max-width:none!important}
+body.kx-vtabs-morph-in #verticalTabs :is(.tabname,.tab-group-heading .group-name){animation:kx-vtabs-names var(--t-quick) var(--t-instant) var(--ease-settle) both}
+body.kx-vtabs-morph-out #verticalTabs :is(.tabname,.tab-group-heading .group-name){opacity:0;transition:opacity var(--t-instant) var(--ease-exit)}
+body.kx-reduced-motion #verticalTabs:is(*,*),body.kx-reduced-motion #verticalTabs:is(*,*)::before,body.kx-reduced-motion #verticalTabs :is(.tabname,.group-name){animation:none!important;transition:none!important}
+body.kx-reduced-motion.kx-vtabs-peek #verticalTabs.tabstrip::before{opacity:1}
+@media (prefers-reduced-motion:reduce){#verticalTabs,#verticalTabs::before,#verticalTabs :is(.tabname,.group-name){animation:none!important;transition:none!important}body.kx-vtabs-peek #verticalTabs.tabstrip::before{opacity:1}}
+/* 7. The tab list beside the page (sami, 2026-12-04: «the gap for the tabs»): one clean 8px between the page card and the
+      tabs in both vertical layouts. The list's rows start 8px from the page (was 6px) and the icon rail is its 48px tiles
+      with 8px on each side (64px, was 72px, which left 12px). The colour in that gap is the bars' own wash (.kx-page-frame). */
+body #verticalTabs[data-side="right"] #tabs#tabs{padding-left:8px}
+body #verticalTabs[data-side="left"] #tabs#tabs{padding-right:8px}
+body #verticalTabs[data-side="right"]>:not(#tabs){margin-left:8px}
+body #verticalTabs[data-side="left"]>:not(#tabs){margin-right:8px}
+body.kx-vertical-icons #verticalTabs.tabstrip.tabstrip{width:64px!important}
+body.kx-vertical-icons #verticalTabs[data-side] #tabs#tabs{padding-inline:0}
+body.kx-vertical-icons #verticalTabs[data-side]>:not(#tabs){margin-inline:0}
+body.kx-vertical-icons #verticalTabs .tabs-pins.tabs-pins{margin-inline:auto}
+body.kx-vertical-icons #verticalTabs.tabstrip.tabstrip[data-side]{padding-inline:0}
+/* The opened list keeps the rail's head (its buttons stacked at the rail side), so the rows start where the tiles did. */
+body.kx-vtabs-peek #verticalTabs .vtabs-head.vtabs-head{flex-direction:column;align-items:center;align-self:flex-start;width:var(--vtabs-rest,64px);box-sizing:border-box;margin-inline:-6px 0}
+/* The Home card's hairline is drawn only where the card meets the chrome: at the window's bottom and outer side edges it
+   runs out of the window (a flush card has no edge there). */
+body:not(.kx-high-contrast) .homeview .background:not(#_)::after{bottom:-2px;
+  left:calc(min(2px,(var(--page-inset-left,0px) + var(--hv-pl,0px)) * 1000) - 2px);right:calc(min(2px,(var(--page-inset-right,0px) + var(--hv-pr,0px)) * 1000) - 2px)}
+
+/* UI audit B2: the bookmark star's box is a popover under the star (app.js quickBookmarkDialog places it with
+   positionChromePopover), not a full-height sheet at the far edge, and it does not dim the page. Its corner is every
+   popover's (--r-lg, design-v2.css §5); it had the 12px panel corner beside 16px popovers. */
+#dialogRoot#dialogRoot[data-dialog-kind="quick-bookmark"] .shade:not(#_){display:block;padding:0}
+#dialogRoot#dialogRoot[data-dialog-kind="quick-bookmark"] .shade:not(#_)::before{display:none}
+#dialogRoot#dialogRoot[data-dialog-kind="quick-bookmark"] .modal{position:fixed;width:min(360px,calc(100vw - 16px))!important;height:auto!important;
+  max-height:calc(100vh - 120px)!important;overflow:auto;border-radius:var(--r-lg)!important;transform-origin:top center;
+  animation:kx-pop-in var(--t-med) var(--ease-spring) both}
+/* UI audit B3: a themed page/address-bar menu's tick column (checkbox rows such as Loop or Show controls). */
+#tabContext .themed-menu-check,#kxSubmenu .themed-menu-check{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;margin-inline-end:8px;color:var(--accent-text)}
+#tabContext .themed-menu-check svg,#kxSubmenu .themed-menu-check svg{width:14px;height:14px}
+/* UI audit G1: the window buttons fill the strip they sit in (the 48px strip above; the vertical layout's nav row), so
+   the close button's red hover reaches the strip's bottom edge instead of stopping 4px above it. Popup windows keep
+   their own 40px bar (popup-window.css). */
+body:not(.kx-vertical-tabs,.popup-window) .window-controls,body:not(.kx-vertical-tabs,.popup-window) .window-controls button{height:48px}
+body.kx-vertical-tabs:not(.popup-window) .window-controls button{height:var(--vtabs-nav-h,48px)}
+/* UI audit S1: one destructive red. Fills use --danger-fill (experience-v2.css); text and lines use --danger, which is
+   that red in light and a lighter red in dark, where #c33c52 text read 3.0:1 on the dark surfaces. */
+:is(body.dark,body.theme-midnight,body.private-mode){--danger:#ff8a9b}
+/* UI audit S2: every dialog sits the same: one dim behind it and one shadow on it (the dims were .14/.16/.18/.26/.28
+   and #0004, the shadows two different ones). */
+body{--dim:rgb(0 0 0/.18);--dlg-shadow:0 8px 24px -12px rgb(0 0 0/.35)}
+:is(#dialogRoot,#confirmRoot,#customizeModal) .modal:not(:has(>.kd3)){box-shadow:var(--dlg-shadow)!important} /* the v3 question card wears --elev-3 (dialogs-v3.css) */
+/* UI audit C8: in a red colour (accent hue within 25° of the danger red: theme-preferences.js apply marks it) the status
+   marks do not wear the accent, so a running download or a count never looks like a failure; red stays for errors. */
+body[data-accent-near-danger="true"] .nav-downloads.has-done .nav-badge,body[data-accent-near-danger="true"] .kc-count-badge{background:var(--icon-ink);color:var(--surface)}
+body[data-accent-near-danger="true"] .download-segments i{background:var(--icon-ink)}
+
+/* ---------- The star sits in the address field (owner, 2026-12-09) ----------
+   It is the field's own button now, next to the search lens: the same 25px target and quiet ink as the field's other
+   buttons, the accent when the page is saved. It keeps its id and its click (app-events.js); the toolbar layout leaves
+   it where the page puts it (app.js) and Customize does not offer it as a place to drag (kinan-experience.js). */
+body .address>#bookmark{order:30;flex:0 0 25px;width:25px;height:25px;padding:0;display:grid;place-items:center;border-radius:calc(7px*var(--r-k,1));background:transparent;color:var(--muted)}
+body .address>#bookmark:hover{background:var(--hover-bg);color:var(--text)}
+body .address>#bookmark:is(.is-active,.is-saved){color:var(--accent-text)}
+body .address>#bookmark:disabled{opacity:.45;cursor:default}
+body .address>#bookmark svg.ki{width:17px;height:17px}
+
+/* Text inputs match :focus-visible even on pointer clicks: no ring on them; their field recolours its own edge. */
+body input:is([type="search"],#query,#kinanFindInput,[data-kx-font-search],#address.is-typing):focus{
+  outline:none!important;box-shadow:none!important}
+body .address:has(#address.is-typing:focus):not(.suggest-open){box-shadow:none!important}
+body .kc-search:has(input:focus),body .kx-settings-search:has(input:focus),
+body .bm-search:has(input:focus),body .tab-search-field:has(input:focus){outline:none;box-shadow:none}
+/* Tab into a search field: the field recolours its own edge (no ring inside it, owner 2026-12-21). */
+.kx-font-search:has(input[data-search-tab]){border-bottom-color:var(--accent-text)}

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "fallbackDomainCount": 20,
+  "inputEncoding": "UTF-8 without leading BOM",
+  "inputs": [
+    {
+      "url": "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
+      "sha256": "72e830823b948cc113c1d76fbc88f20c64319e9c0573cd0d9267f38aa365fa27",
+      "domainCount": 90754
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/multi.txt",
+      "sha256": "72836a806967dd62c02a3b9cfbf42b08dd85d443dd7a2a3474f3af90a32fd9ae",
+      "domainCount": 177554
+    }
+  ],
+  "assets": [
+    {
+      "name": "easylist.txt",
+      "url": "https://easylist.to/easylist/easylist.txt",
+      "sha256": "5eb6a6a2dc1b08f76556b26c4140fb74486e2033ea3fa61d28033774355aaee6"
+    },
+    {
+      "name": "easyprivacy.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/easyprivacy/931fa8a3c1a5aadc8e278dcd736c2e3c6ecb018f82ed3bd5616c71a037777030/list.txt",
+      "sha256": "4056909c70d455e6175f99b796c5175318c1a982131f9b82e56c6de1b87f03aa"
+    },
+    {
+      "name": "liste-ar.txt",
+      "url": "https://easylist-downloads.adblockplus.org/Liste_AR.txt",
+      "sha256": "ad74d1c6d88359450c4c7195d4ca16633c4f6e03ca6e511360fd2ba3c9722dd0"
+    },
+    {
+      "name": "ubo-filters.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-filters/ba4ab7b94b63af32a200350e406e424023f9fa9726d505e7956d94737424b338/list.txt",
+      "sha256": "f0d56d60245b1c494e550d60bb61b7262c1429bfc21b05912157e5e9e6d81711"
+    },
+    {
+      "name": "ubo-filters-2020.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-filters-2020/74331e9d1e957498aab8100af103a8ccd44ff0b70673bc348e0a6db0bbf10f83/list.txt",
+      "sha256": "3592f6ccbb0d2118a37b23e5df969ae013f7df106f07eb052332c76fd11f551e"
+    },
+    {
+      "name": "ubo-filters-2021.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-filters-2021/c48c4825eac28d1544e7bbc63c9079e291ec47a0bd0e7d8c95688d0ced518573/list.txt",
+      "sha256": "64a7b132cf95801d6a41a6fcf23b637905965b32ae2b2ccda30ab144f04f70d9"
+    },
+    {
+      "name": "ubo-filters-2022.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-filters-2022/24e47203041ba7b07153921666c7abccb07e6b0c4ca2884274200bf2f85b4be3/list.txt",
+      "sha256": "3e64442690ee3e6ace3506f58d1a6dacf06c9d9893b274805de2cbb2314d9e5b"
+    },
+    {
+      "name": "ubo-filters-2023.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-filters-2023/c90738ebb9f44a2f6e42449a807accb4a1a0c981948822ee5b27f24ccc53d601/list.txt",
+      "sha256": "f76815c9615bf96dd9f93fa6b45916a0627a87a0134a2795a89e8a59e1d3f994"
+    },
+    {
+      "name": "ubo-filters-2024.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-filters-2024/5fa2d1523250c34934f14e4d54878cd318cdf7960be5c2d3efa3824c0ba39f48/list.txt",
+      "sha256": "9c3150bff7c5bbf63edaf47acb07a4cf856d51e5b9f63a3584df1de1986eb92f"
+    },
+    {
+      "name": "ubo-filters-2025.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-filters-2025/303dc7d381bb3f2bfb9f482013eb3a58d06a01d3e3000ec2f21eb646e65f5235/list.txt",
+      "sha256": "a0209122a12cc5ba551853bc6f51daa1a3328a4016ccdaf68ff085c828b64038"
+    },
+    {
+      "name": "ubo-filters-2026.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-filters-2026/7252c36dc19d20d8ad479386b3ff33cb0e52a83912892b57597f1f10e8473eb5/list.txt",
+      "sha256": "d275b29e90b4dafdf9fd3afda5016e3d81ee0af739612143521afee176239edb"
+    },
+    {
+      "name": "ubo-badware.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-badware/13a38e3ff4e864aa30605f7074a9d29a861f5918529408b349473cdd4d44789e/list.txt",
+      "sha256": "c9b71e87ce63f146e4d75dbeff024b0ae6fdab412e4df754f654ba4a54ba4c62"
+    },
+    {
+      "name": "ubo-privacy.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-privacy/d83209222a785f5dfd65121d73b0eca824c3fa2a369412bba79f5cb0bebb6ab6/list.txt",
+      "sha256": "e0845896721b3177c7a31d23b3461126a5d27b447182fe9508ee0fef51a6e5ae"
+    },
+    {
+      "name": "ubo-quick-fixes.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-quick-fixes/e8d298863c0126d6280f621e7d78e35a0025f0b09a0bfd1291ea124ba1edf7df/list.txt",
+      "sha256": "167ac2005800a02417c841c7ca4db0d53cfee2164c4450cc6e6bd7aea846a174"
+    },
+    {
+      "name": "ubo-resource-abuse.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-abuse/8eea2f8d9a1e13635947af1b596c34830904021e6d4f0dc5e746fda2633fe12a/list.txt",
+      "sha256": "7e00ea35f8947f8fe1d2ea38934bdbddc51919a34ef75be4a8142b8a902ff0b4"
+    },
+    {
+      "name": "easylist-cookie.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/easylist-cookie/4d7aaed411c5a3ef86cbf4e966d080e49bc806f4d87276f189c6d5f7d19be735/list.txt",
+      "sha256": "5a6e444297426395685e00e4244aeb8480d45774c59d416c266ba14bc291ca85"
+    },
+    {
+      "name": "ubo-annoyances-cookies.txt",
+      "url": "https://cdn.ghostery.com/adblocker/resources/ublock-annoyances-cookies/c4e8b9ef18a618e86e87c62e7ad56d3e0915a1c084085da5d7bcd41be4c937ea/list.txt",
+      "sha256": "5152911bcddc555a07d6458616aae8b5b594368ab43a211abdb137523beb5a0c"
+    },
+    {
+      "name": "LICENSE-StevenBlack.txt",
+      "url": "https://raw.githubusercontent.com/StevenBlack/hosts/master/license.txt",
+      "sha256": "8fea4b3d2ea66f1186ab6a029231441d6f3a9b4a36648d63711eb25f9eb72aa5"
+    },
+    {
+      "name": "LICENSE-HaGeZi.txt",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    }
+  ],
+  "reduction": {
+    "unionCount": 261070,
+    "coveredByAncestor": 48119
+  },
+  "output": {
+    "sha256": "69874215b76eb5b5dcebe0cb0073eee1496396651bd2bda11a10dd78b916e647",
+    "domainCount": 212951
+  }
+}
