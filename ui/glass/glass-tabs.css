@@ -1,0 +1,18 @@
+/* Preserve all tab dimensions, drag/drop indicators, account expansion,
+   groups, pinned tiles and icon-only density. The active gradient rim stays. */
+@media (forced-colors:none) {
+  body:has(>#customizeModal):not(.kx-high-contrast) :is(.tabstrip,#verticalTabs) #tabs {
+    --tile-loaded:color-mix(in srgb,var(--text) 7%,transparent);
+    --tile-edge:color-mix(in srgb,var(--text) 14%,transparent);
+    --tile-on:color-mix(in oklab,var(--surface) 87%,var(--accent));
+    --tile-on-ink:var(--text);
+  }
+  body:has(>#customizeModal):not(.kx-high-contrast) :is(.tabstrip,#verticalTabs) #tabs .tab:not(.current,.multi-selected,.split-tab,.site-group,.tab-drag-before,.tab-drag-after):hover {
+    box-shadow:inset 0 0 0 1px var(--glass-border),inset 0 0 0 999px var(--km-hl)!important;
+  }
+  body:has(>#customizeModal):not(.kx-high-contrast) :is(.tabstrip,#verticalTabs) #tabs .tab.current:not(.split-tab,.site-group,.multi-selected,.tab-drag-before,.tab-drag-after) {
+    box-shadow:var(--glass-shine),var(--glass-shadow-sm)!important;
+  }
+  body:has(>#customizeModal):not(.kx-high-contrast) #tabs .tabclose:hover {background-color:var(--km-hl);color:var(--text)}
+  body:has(>#customizeModal):not(.kx-high-contrast) #tabs .tabclose:active {background-color:var(--km-press)}
+}

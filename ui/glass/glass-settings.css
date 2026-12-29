@@ -1,0 +1,23 @@
+/* Keep settings groups, dependencies, expanded rows and responsive layout.
+   Tint existing surfaces only; actual check/radio/range controls retain state. */
+@media (forced-colors:none) {
+  body:not(.kx-high-contrast) :is(#settingsView,.kx-customizer,#bookmarkExplorerView,#kinanSetup) {
+    --ds-line:var(--glass-border);
+    --ds-fill:var(--glass-solid);
+    --ds-nav:color-mix(in oklab,var(--surface-2) 96%,var(--accent));
+  }
+  body:not(.kx-high-contrast) :is(#settingsView,.kx-customizer) section.kx-group:not(.kx-danger-card) {
+    background-color:var(--glass-solid);
+    border-color:var(--glass-border);
+    box-shadow:var(--glass-shine),var(--glass-shadow-sm);
+  }
+  body:not(.kx-high-contrast) :is(.kx-settings-layout,.bm-workspace,.kx-studio) {
+    box-shadow:var(--glass-shine),var(--glass-shadow-md);
+  }
+  body:not(.kx-high-contrast) :is(#settingsView,.kx-customizer,#kinanSetup) :is(.kx-select,.kx-settings-search) {
+    background-color:var(--glass-field);border-color:var(--field-border);
+  }
+  body:not(.kx-high-contrast) :is(#settingsView,.kx-customizer) :is(.kx-choices button,.kx-row-button):not(:disabled,[aria-disabled="true"],.selected,.kx-danger-btn):hover {
+    background-color:var(--km-hl);
+  }
+}

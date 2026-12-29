@@ -1,0 +1,29 @@
+/* Retain the original theme wash (including image/gradient theme packs).
+   No filter on the chrome root: it would create a containing block for fixed
+   menus and can flash when native WebContentsViews resize. */
+@media (forced-colors:none) {
+  body:has(>#customizeModal):not(.kx-high-contrast,.private-mode) #browserChrome {
+    background-image:linear-gradient(var(--glass-soft),var(--glass-soft)),var(--wash,linear-gradient(transparent,transparent)),var(--sheet-fill,linear-gradient(transparent,transparent))!important;
+    box-shadow:var(--glass-shine),0 1px 0 var(--glass-border)!important;
+  }
+  body:has(>#customizeModal):not(.kx-high-contrast,.private-mode) :is(#verticalTabs,#quickSidebar) {
+    /* Keep native-facing rails opaque, with the existing gradient still visible. */
+    box-shadow:var(--glass-shine)!important;
+  }
+  body:has(>#customizeModal):not(.kx-high-contrast) .address:not(.suggest-open) {
+    background:var(--glass-field)!important;
+    box-shadow:var(--glass-shine),inset 0 0 0 1px var(--field-border),var(--glass-shadow-sm)!important;
+  }
+  body:has(>#customizeModal):not(.kx-high-contrast) .address:not(.suggest-open):focus-within {
+    box-shadow:inset 0 0 0 1px var(--glass-focus),var(--glass-shadow-sm)!important;
+  }
+  body:has(>#customizeModal):not(.kx-high-contrast) :is(.toolbar-button,.connection-button,#quickSidebar button,#bookmarkBar button,.tab-action,.window-controls button:not(#windowClose)):not(:disabled,[aria-disabled="true"],.is-danger):hover {
+    background-color:var(--km-hl);
+  }
+  body:has(>#customizeModal):not(.kx-high-contrast) :is(.toolbar-button,.connection-button,#quickSidebar button,#bookmarkBar button,.tab-action,.window-controls button:not(#windowClose)):not(:disabled,[aria-disabled="true"],.is-danger):active {
+    background-color:var(--km-press);
+  }
+  body:has(>#customizeModal):not(.kx-high-contrast) :is(.toolbar-button,.connection-button)[aria-expanded="true"]:not(.is-danger) {
+    background-color:var(--glass-selected);
+  }
+}

@@ -1,0 +1,20 @@
+/* PDF has a separate restricted kinan: protocol. Keep styles in this
+   allowed folder, not a new protocol route. The file's paper and inks are
+   never styled by this layer. */
+@media (forced-colors:none) {
+  body:not(.kx-high-contrast) {
+    --glass-pdf-surface:color-mix(in oklab,var(--surface,Canvas) 96%,var(--accent,Highlight));
+    --glass-pdf-border:color-mix(in srgb,var(--text,CanvasText) 15%,transparent);
+    --glass-pdf-shadow:0 10px 24px -12px rgb(0 0 0 / .30);
+  }
+  body:not(.kx-high-contrast) :is(.kpdf-toolbar,.kpdf-panel,.kpdf-menu,.kpdf-findpop,.kpdf-rail,.km-select-menu) {
+    background-color:var(--glass-pdf-surface);
+    border-color:var(--glass-pdf-border);
+  }
+  body:not(.kx-high-contrast) :is(.kpdf-menu,.kpdf-findpop,.km-select-menu) {
+    box-shadow:var(--glass-pdf-shadow);
+  }
+  body:not(.kx-high-contrast) :is(.kpdf-zoom,.kpdf-menu button):not(:disabled,[aria-pressed="true"]) {
+    border-color:var(--glass-pdf-border);
+  }
+}

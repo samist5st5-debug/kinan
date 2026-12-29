@@ -1,0 +1,26 @@
+/* Popovers use a theme-dependent satin fill. An isolated native mirror has
+   no access to the site's compositor: keep it opaque to avoid white flashes,
+   incorrect seams, and contrast changes when opened over arbitrary websites. */
+@media (forced-colors:none) {
+  body:not(.kx-high-contrast) :is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,#kxSubmenu,.kn-menu,.bm-context-menu,.home-add-menu,.downloads-popover,.autofill-save-bubble,.kx-translate-hint,.zoom-bubble,.snap-layouts,.km-select-menu,.kx-font-panel,.cv-menu,.capture-editor-shape-menu,.address-suggest:not(.home-suggest),.chrome-popover):not([class~="tab-preview"],.quick-peek-card) {
+    --pop-surface:var(--glass-solid);
+    background-color:var(--glass-solid)!important;
+    border-color:var(--glass-border)!important;
+    box-shadow:var(--glass-shine),var(--glass-shadow-lg)!important;
+  }
+  body:not(.kx-high-contrast) :is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.kn-menu,.bm-context-menu,.home-add-menu,.downloads-popover,.km-select-menu) :is(button,[role="menuitem"],[role="option"]):not(:disabled,[aria-disabled="true"],.is-danger,.kx-danger-btn,.gp-color):hover {
+    background-color:var(--km-hl);
+  }
+  body:not(.kx-high-contrast) :is(.kinan-main-menu,.tab-context-menu,.toolbar-more-menu,.tab-overflow-menu,.bookmark-bar-menu,.kn-menu,.bm-context-menu,.home-add-menu,.downloads-popover,.km-select-menu) :is(button,[role="menuitem"],[role="option"]):not(:disabled,[aria-disabled="true"],.is-danger,.kx-danger-btn,.gp-color):active {
+    background-color:var(--km-press);
+  }
+  body:not(.kx-high-contrast) :is(#dialogRoot,#confirmRoot,#customizeModal) .modal {
+    background-color:var(--glass-solid);border-color:var(--glass-border);
+    box-shadow:var(--glass-shine),var(--glass-shadow-lg);
+  }
+  /* Native hints are intentionally opaque; keep theme foreground + sizing. */
+  body:not(.kx-high-contrast) .k-hint-tip {
+    background-color:var(--surface);border-color:var(--glass-border);
+    box-shadow:var(--glass-shadow-sm);
+  }
+}

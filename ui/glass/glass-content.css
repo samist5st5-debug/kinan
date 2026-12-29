@@ -1,0 +1,11 @@
+/* Browser-owned page cards only. Native WebContentsView is not CSS-clipped.
+   Keep exactly the existing 5/10/14px page geometry and native corner seal. */
+@media (forced-colors:none) {
+  body:not(.kx-high-contrast) :is(#settingsView,#bookmarkExplorerView) {
+    box-shadow:inset 0 1px 0 var(--glass-border);
+  }
+  body:not(.kx-high-contrast) #homeView .background {
+    /* No change to wallpaper, gradient, position, radius or clipping. */
+    box-shadow:inset 0 1px 0 var(--glass-border);
+  }
+}

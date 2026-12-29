@@ -1,0 +1,23 @@
+/* No global box geometry, cursor, selection, or animation overrides. Stateful
+   controls retain their original focus/pressed semantics; disabled and danger
+   controls retain their existing styling. */
+@media (forced-colors:none) {
+  body:not(.kx-high-contrast) :is(.kx-action,.kx-select,.kx-row-button,.command-row,.k-ib):not(:disabled,[aria-disabled="true"],.is-danger,.kx-danger-btn):focus-visible {
+    outline:2px solid var(--glass-focus)!important;outline-offset:-2px;
+  }
+  body:not(.kx-high-contrast) :is(.kx-settings-search,.command-input,.kx-select,.kx-choices,.kx-row-button) {
+    border-color:var(--field-border);
+  }
+  body:not(.kx-high-contrast) :is(#settingsView,.kx-customizer,#kinanSetup) :is(input[type="checkbox"],input[type="radio"],input[type="range"]) {
+    accent-color:var(--accent);
+  }
+  body:not(.kx-high-contrast) :is(#settingsView,.kx-customizer,#bookmarkExplorerView,.command-results,.browser-management) {
+    scrollbar-color:color-mix(in srgb,var(--text) 35%,transparent) transparent;
+    scrollbar-width:thin;
+  }
+  /* Only editable text uses the colored selection; never the download name,
+     menu rows, tabs or other non-editable chrome. */
+  body:not(.kx-high-contrast) :is(input,textarea,[contenteditable="true"])::selection {
+    background:var(--accent-soft);color:var(--text);
+  }
+}

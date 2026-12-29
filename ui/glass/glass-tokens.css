@@ -1,0 +1,41 @@
+/* KINAN glass: a paint-only layer. All colors come from the installed theme.
+   Native view bounds, page radii, tab sizing, layout and theme preferences stay unchanged. */
+body {
+  --glass-opacity:75%;
+  --glass-soft-opacity:68%;
+  --glass-blur:24px;
+  --glass-surface:color-mix(in srgb,var(--surface) var(--glass-opacity),transparent);
+  --glass-soft:color-mix(in srgb,var(--surface) var(--glass-soft-opacity),transparent);
+  --glass-solid:color-mix(in oklab,var(--surface) 96%,var(--accent));
+  --glass-field:color-mix(in oklab,var(--surface) 82%,var(--surface-2));
+  --glass-border:color-mix(in srgb,var(--text) 15%,transparent);
+  --glass-shine:inset 0 1px 0 color-mix(in srgb,var(--surface) 75%,transparent);
+  --glass-shadow-sm:0 2px 6px color-mix(in srgb,var(--text) 8%,transparent);
+  --glass-shadow-md:0 8px 22px -10px rgb(0 0 0 / .24);
+  --glass-shadow-lg:0 18px 46px -18px rgb(0 0 0 / .37);
+  --glass-r-xs:var(--zen-r-in);
+  --glass-r-sm:calc(10px * var(--r-k,1));
+  --glass-r-md:calc(14px * var(--r-k,1));
+  --glass-r-lg:calc(16px * var(--r-k,1));
+  --glass-r-xl:calc(22px * var(--r-k,1));
+  --glass-hover:var(--km-hl);
+  --glass-press:var(--km-press);
+  --glass-selected:color-mix(in srgb,var(--accent) 11%,transparent);
+  --glass-focus:var(--focus-ring,var(--accent));
+  --glass-fast:var(--t-quick,150ms);
+  --glass-med:var(--t-med,250ms);
+  --glass-slow:var(--t-slower,400ms);
+  --glass-ease:var(--ease-settle,cubic-bezier(.2,.8,.2,1));
+  --glass-spring:var(--ease-spring,var(--glass-ease));
+}
+body:is(.dark,.theme-midnight,.private-mode) {
+  --glass-opacity:80%;
+  --glass-soft-opacity:76%;
+  --glass-shine:inset 0 1px 0 color-mix(in srgb,var(--text) 10%,transparent);
+  --glass-shadow-md:0 10px 25px -10px rgb(0 0 0 / .48);
+  --glass-shadow-lg:0 18px 46px -16px rgb(0 0 0 / .62);
+}
+body.kx-reduced-motion {--glass-fast:0ms;--glass-med:0ms;--glass-slow:0ms}
+@media (prefers-reduced-motion:reduce) {
+  body {--glass-fast:0ms;--glass-med:0ms;--glass-slow:0ms}
+}

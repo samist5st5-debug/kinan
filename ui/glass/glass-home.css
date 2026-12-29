@@ -1,0 +1,34 @@
+/* Frosted cards on the existing wallpaper. Cards are draggable, so their
+   geometry and transform/translate remain exactly as before. Paint hover only. */
+@media (forced-colors:none) {
+  body:not(.kx-high-contrast,.private-mode) #homeView :is(.hb-card,.hb-tile,.home-search):not(.hb-wall) {
+    --hb-ink:var(--text);
+    --hb-muted:var(--text);
+    --hb-line:var(--glass-border);
+    --hb-chip:color-mix(in srgb,var(--text) 8%,transparent);
+    --hb-bg:var(--glass-surface);
+    color:var(--text);
+    background-color:var(--glass-surface);
+    box-shadow:var(--glass-shine),inset 0 0 0 1px var(--glass-border),var(--glass-shadow-md);
+  }
+  body:not(.kx-high-contrast,.private-mode) #homeView .hb-card:not(.hb-wall,.hb-dragging) {
+    border-radius:var(--glass-r-xl);
+    backdrop-filter:blur(var(--glass-blur)) saturate(170%);
+    -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(170%);
+  }
+  body:not(.kx-high-contrast,.private-mode,.hb-editing,.hb-dragging,.hb-search-focus) #homeView .hb-card:not(.hb-wall):hover {
+    box-shadow:var(--glass-shine),inset 0 0 0 1px var(--glass-border),var(--glass-shadow-lg);
+  }
+  body:not(.kx-high-contrast,.private-mode) #homeView .hb-tile {
+    border-radius:var(--glass-r-lg);
+  }
+  body:not(.kx-high-contrast,.private-mode) #homeView .hb-tile:hover {
+    box-shadow:var(--glass-shine),inset 0 0 0 999px var(--km-hl),var(--glass-shadow-md);
+  }
+  body:not(.kx-high-contrast,.private-mode) #homeView .home-search:not(.suggest-open) {
+    background:var(--glass-surface)!important;
+  }
+  body:not(.kx-high-contrast,.private-mode) #homeView .home-search.suggest-open {
+    background:var(--surface)!important;
+  }
+}

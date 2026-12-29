@@ -1,0 +1,22 @@
+/* Internal tools: paint existing surfaces; do not touch canvases, image
+   pixels, content editors, overlays, hit boxes, previews or document colors. */
+@media (forced-colors:none) {
+  body:not(.kx-high-contrast) :is(.command-input,.find-bar,.quick-peek-card,.media-clip-editor,#captureToast,.capture-editor-panel,.update-bubble,.ks-win,.cv-bar,.bm-workspace) {
+    background-color:var(--glass-solid);
+    border-color:var(--glass-border);
+    box-shadow:var(--glass-shine),var(--glass-shadow-md);
+  }
+  body:not(.kx-high-contrast) :is(.command-input,.cv-find-input,.kpdf-color,.mc-range) {
+    background-color:var(--glass-field);border-color:var(--field-border);
+  }
+  body:not(.kx-high-contrast) :is(.ks-win,.capture-editor-panel) {
+    border-radius:var(--glass-r-xl);
+  }
+  body:not(.kx-high-contrast) :is(.kn-note,.cv-card,.cv-linkcard):not(.selected,.kn-dragging) {
+    box-shadow:var(--glass-shine),var(--glass-shadow-md);
+  }
+  body:not(.kx-high-contrast) .ks-dim {backdrop-filter:blur(var(--glass-blur)) saturate(170%)}
+  body:not(.kx-high-contrast) :is(.mp-item,.command-row,.snap-layout) {
+    border-color:var(--glass-border);
+  }
+}
