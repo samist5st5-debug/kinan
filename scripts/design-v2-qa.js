@@ -32,7 +32,9 @@ assert(/body\[data-font-weight="medium"\]\{--k-fw-medium:500;font-weight:var\(--
 
 // Load order: design-v2, design-tabs, design-settings are the last three stylesheets.
 const links=[...read('index.html').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(links.slice(-6),['design-v2.css','design-tabs.css','design-settings.css','zen-sheet.css','tab-anatomy.css','dialogs-v3.css'],'design files load last, in order (the tab anatomy after the sheet, the v3 dialog cards last)');
+const glass=['tokens','base','chrome','tabs','content','popovers','panels','home','settings'].map(name=>'glass/glass-'+name+'.css');
+assert.deepEqual(links.slice(-15),['design-v2.css','design-tabs.css','design-settings.css','zen-sheet.css','tab-anatomy.css','dialogs-v3.css',...glass],'base design order is unchanged and the glass layer loads last, in its exact order');
+for(const file of glass)assert(fs.existsSync(path.join(ui,file)),'missing glass stylesheet: '+file);
 
 assert(/--bar-filter:none;--mat-filter:none/.test(css),'both materials are off: no surface blurs');
 for(const f of ['design-tabs.css','design-settings.css'])if(fs.existsSync(path.join(ui,f)))assert(!/blur\(/.test(strip(read(f))),f+': blur only through the design-v2 tokens');
